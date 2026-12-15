@@ -31,15 +31,15 @@ const defaultTransport: Transport = async (mail) => {
 
 /** Kuyruğu işler. SKIP LOCKED sayesinde iki işçi aynı postayı göndermez. */
 export async function processOutbox(transport: Transport = defaultTransport, limit = 20) {
-  const now = new Date();
+  // Zaman karşılaştırmaları veritabanı saatiyle yapılır; sunucu saatleri arasındaki fark kuyruğu etkilemez.
   const claimed = await db().transaction(async (tx) => {
     const due = await tx.select({ id: emailOutbox.id }).from(emailOutbox)
       // "sending" durumunda kalan kayıt, çöken bir işçiden artakalmıştır; kira süresi dolunca yeniden alınır.
-      .where(and(inArray(emailOutbox.status, ["pending", "sending"]), lte(emailOutbox.nextAttemptAt, now)))
+      .where(and(inArray(emailOutbox.status, ["pending", "sending"]), lte(emailOutbox.nextAttemptAt, sql`now()`)))
       .orderBy(emailOutbox.createdAt).limit(limit).for("update", { skipLocked: true });
     if (!due.length) return [];
     return tx.update(emailOutbox).set({
-      status: "sending", attempts: sql`${emailOutbox.attempts} + 1`, nextAttemptAt: new Date(now.getTime() + 5 * 60_000),
+      status: "sending", attempts: sql`${emailOutbox.attempts} + 1`, nextAttemptAt: sql`now() + interval '5 minutes'`,
     }).where(inArray(emailOutbox.id, due.map((d) => d.id))).returning();
   });
 
@@ -54,7 +54,7 @@ export async function processOutbox(transport: Transport = defaultTransport, lim
       const giveUp = mail.attempts >= MAX_ATTEMPTS;
       await db().update(emailOutbox).set({
         status: giveUp ? "failed" : "pending",
-        nextAttemptAt: new Date(Date.now() + 2 ** mail.attempts * 60_000),
+        nextAttemptAt: sql`now() + make_interval(mins => ${2 ** mail.attempts})`,
         lastError: (error instanceof Error ? error.message : "Bilinmeyen hata").slice(0, 300),
       }).where(eq(emailOutbox.id, mail.id));
     }
@@ -76,7 +76,7 @@ export async function listMail(actor: Actor | null, page = 1, pageSize = 30) {
 export async function retryMail(actor: Actor | null, id: string) {
   authorize(actor, "email.manage");
   await db().transaction(async (tx) => {
-    const updated = await tx.update(emailOutbox).set({ status: "pending", attempts: 0, nextAttemptAt: new Date() })
+    const updated = await tx.update(emailOutbox).set({ status: "pending", attempts: 0, nextAttemptAt: sql`now()` })
       .where(and(eq(emailOutbox.id, id), or(eq(emailOutbox.status, "failed"), eq(emailOutbox.status, "pending"))))
       .returning({ id: emailOutbox.id });
     if (!updated.length) throw new AppError("CONFLICT", "Bu e-posta yeniden gönderilemez.");
