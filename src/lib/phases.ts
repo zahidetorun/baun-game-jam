@@ -13,7 +13,7 @@ export function eventPhases(e: EventDates, now = new Date()): Phase[] {
     { key: "application", label: "Başvuru", start: e.applicationStart, end: e.applicationEnd, state: state(e.applicationStart, e.applicationEnd) },
     { key: "training", label: "Eğitim kampı", start: e.trainingStart, end: e.trainingEnd, state: state(e.trainingStart, e.trainingEnd) },
     { key: "jam", label: "Game Jam", start: e.jamStart, end: e.jamEnd, state: state(e.jamStart, e.jamEnd) },
-    { key: "results", label: "Sonuçlar", start: e.resultsAt, end: null, state: state(e.resultsAt, null) },
+    { key: "results", label: "Sonuçlar", start: e.resultsAt, end: null, state: state(e.resultsAt, e.resultsAt) },
   ];
 }
 
