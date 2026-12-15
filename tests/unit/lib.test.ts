@@ -15,6 +15,7 @@ describe("aşamalar", () => {
   const e = { applicationStart: d(1), applicationEnd: d(5), trainingStart: d(6), trainingEnd: d(10), jamStart: d(11), jamEnd: d(13), resultsAt: d(14) };
   it("etkin aşamayı bulur", () => expect(eventPhases(e, d(7)).map((p) => p.state)).toEqual(["done", "current", "upcoming", "upcoming"]));
   it("bitiş anında aşama kapanır", () => expect(eventPhases(e, d(5))[0]!.state).toBe("done"));
+  it("sonuçlar açıklanınca bütün aşamalar tamamlanır", () => expect(eventPhases(e, d(14)).every((p) => p.state === "done")).toBe(true));
   it("sıradaki anı verir", () => expect(nextMilestone(e, d(12))?.at).toEqual(d(13)));
   it("her şey bitince geri sayım yoktur", () => expect(nextMilestone(e, d(20))).toBeNull());
 });
