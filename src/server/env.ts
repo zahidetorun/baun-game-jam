@@ -1,0 +1,17 @@
+import { z } from "zod";
+
+const schema = z.object({
+  DATABASE_URL: z.string().min(1),
+  APP_URL: z.url().default("http://localhost:3000"),
+  SMTP_URL: z.string().optional().transform((v) => v || undefined),
+  MAIL_FROM: z.string().default("BAÜN Game Jam <jam@example.test>"),
+  TRUST_PROXY: z.enum(["0", "1"]).default("0").transform((v) => v === "1"),
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+});
+
+let cached: z.infer<typeof schema> | undefined;
+
+/** İlk kullanımda doğrulanır; böylece `next build` veritabanı bilgisi istemez. */
+export function env() {
+  return (cached ??= schema.parse(process.env));
+}
