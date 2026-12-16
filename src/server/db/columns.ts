@@ -8,3 +8,4 @@ export const createdAt = () => at().notNull().defaultNow();
 export const roleEnum = pgEnum("role", [
   "admin", "organizer", "instructor", "assistant", "jury", "participant", "applicant",
 ]);
+export const categoryEnum = pgEnum("application_category", ["programmer", "designer"]);

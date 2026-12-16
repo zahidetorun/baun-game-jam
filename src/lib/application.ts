@@ -5,7 +5,7 @@ export type Category = keyof typeof CATEGORY_LABELS;
 export const CHECK_LABELS = { pending: "Kontrol bekliyor", verified: "Doğrulandı", rejected: "Doğrulanamadı" } as const;
 export const APPLICATION_STATUS = {
   submitted: "Değerlendiriliyor", accepted: "Kabul edildi, onay bekleniyor", confirmed: "Katılımı onayladı",
-  declined: "Daveti reddetti", expired: "Onay süresi doldu", waitlisted: "Yedek listede", rejected: "Kabul edilmedi",
+  declined: "Daveti reddetti", expired: "Onay süresi doldu", waitlisted: "Yedek listede", rejected: "Kabul edilmedi", withdrawn: "Etkinlikten ayrıldı",
 } as const;
 export type ApplicationStatus = keyof typeof APPLICATION_STATUS;
 
