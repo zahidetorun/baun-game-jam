@@ -11,6 +11,7 @@ import { at, categoryEnum, createdAt, id, roleEnum } from "./columns";
 export { categoryEnum, roleEnum };
 export * from "./schema-camp";
 export * from "./schema-jam";
+export * from "./schema-community";
 
 export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "archived"]);
 export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);

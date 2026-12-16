@@ -37,6 +37,7 @@ export const settingsSchema = z.object({
   certificates: z.object({ requireAttendance: z.boolean().default(true), requireGame: z.boolean().default(false) }).prefault({}),
   media: z.object({ premoderation: z.boolean().default(false), allowPublic: z.boolean().default(true) }).prefault({}),
   reminders: z.object({ applicationHours: int(0, 336, 24), confirmHours: int(0, 336, 24), trainingHours: int(0, 336, 24), submissionHours: int(0, 336, 6), juryHours: int(0, 336, 24) }).prefault({}),
+  budget: z.object({ categories: z.array(z.string().trim().min(2, "Kategori adını yazın.").max(40)).min(1, "En az bir kategori yazın.").max(30).default(["Ulaşım", "Ödül", "Ekipman", "Tanıtım", "Kırtasiye", "Diğer"]) }).prefault({}),
   archive: z.object({ showParticipants: z.boolean().default(true) }).prefault({}),
 });
 export type EventSettings = z.infer<typeof settingsSchema>;

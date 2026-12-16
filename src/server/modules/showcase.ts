@@ -27,3 +27,24 @@ export async function listTeachers() {
     where e.status = 'published' and t.cancelled_at is null group by u.id, u.name order by min(s.role::text) desc, u.name limit 8`);
   return rows;
 }
+
+/** Arşiv: yıl ve ada göre arama; kişisel veri içermez. */
+export async function listArchive({ q, year }: { q?: string; year?: number }) {
+  const like = q && `%${q.slice(0, 80).replace(/[\\%_]/g, "\\$&")}%`;
+  const { rows } = await db().execute<{ id: string; participants: number; teams: number; games: number; winner: string | null; theme: string | null }>(sql`
+    select e.id, (select count(*)::int from role_assignments r where r.event_id = e.id and r.role = 'participant') as participants, (select count(*)::int from teams t where t.event_id = e.id) as teams, (select count(*)::int from games g where g.event_id = e.id and g.published_at is not null) as games,
+      (select g.title from game_results r join games g on g.id = r.game_id where r.event_id = e.id and r.rank = 1 order by g.title limit 1) as winner, (select t.title from jam_themes t where t.event_id = e.id and t.reveal_at <= now()) as theme
+    from events e where (e.status = 'archived' or (e.status = 'published' and e.results_at <= now() and exists (select 1 from event_results x where x.event_id = e.id)))
+      ${year ? sql`and e.year = ${year}` : sql``} ${like ? sql`and (e.name ilike ${like} or e.description ilike ${like} or exists (select 1 from games g join teams t on t.id = g.team_id where g.event_id = e.id and g.published_at is not null and (g.title ilike ${like} or t.name ilike ${like})))` : sql``} order by e.year desc, e.jam_start desc`);
+  const { rows: years } = await db().execute<{ year: number }>(sql`select distinct year from events where status = 'archived' or (status = 'published' and results_at <= now()) order by year desc`);
+  return { rows, years: years.map((y) => y.year) };
+}
+/** Etkinlik sayfasının herkese açık ek bölümleri. Kişilerden yalnızca ad ve görev gelir. */
+export async function eventShowcase(eventId: string) {
+  const [people, stats] = await Promise.all([
+    db().execute<{ name: string; role: "organizer" | "instructor" | "assistant" | "jury" }>(sql`select distinct u.name, r.role from role_assignments r join users u on u.id = r.user_id where r.event_id = ${eventId} and r.role in ('organizer','instructor','assistant','jury') order by r.role, u.name`),
+    db().execute<{ applications: number; participants: number; hours: number; teams: number; games: number; votes: number }>(sql`select (select count(*)::int from applications where event_id = ${eventId}) as applications, (select count(*)::int from role_assignments where event_id = ${eventId} and role = 'participant') as participants,
+      (select coalesce(sum(extract(epoch from ends_at - starts_at) / 3600), 0)::float8 from trainings where event_id = ${eventId} and cancelled_at is null) as hours, (select count(*)::int from teams where event_id = ${eventId}) as teams, (select count(*)::int from games where event_id = ${eventId} and published_at is not null) as games, (select count(*)::int from votes where event_id = ${eventId}) as votes`),
+  ]);
+  return { people: people.rows, stats: stats.rows[0]! };
+}

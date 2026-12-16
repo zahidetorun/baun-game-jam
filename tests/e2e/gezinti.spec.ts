@@ -14,7 +14,7 @@ for (const who of ["yonetici", "organizator2", "egitmen", "yardimci", "juri", "k
     const queue = await links(), seen = new Set<string>();
     await page.goto("/panel");
     await page.goto("/panel/etkinlikler");
-    queue.push(...await page.getByRole("main").getByRole("link", { name: /Körfez|Manyas/ }).evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).pathname)));
+    queue.push(...await page.getByRole("main").getByRole("link", { name: /Oyun Kampı|Kış Jam/ }).evaluateAll((a) => a.map((x) => (x as HTMLAnchorElement).pathname)));
     while (queue.length) {
       const path = queue.shift()!;
       if (seen.has(path)) continue;

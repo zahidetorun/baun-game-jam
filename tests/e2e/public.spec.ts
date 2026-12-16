@@ -5,7 +5,7 @@ test("ana sayfa açık etkinliği gösterir; konsol hatası ve yatay taşma yokt
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kazdağı Game Jam");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("BAÜN Game Jam");
   await expect(page.getByText("Şu an buradayız")).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);

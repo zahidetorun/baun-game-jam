@@ -69,7 +69,7 @@ test("aday bağlantıyla başvurur, hatada yazdıkları kalır, 9,9 MB transkrip
 test("organizatör kontrolü tamamlar, listeleri uygular; transkript yetkisize kapalıdır", async ({ page, browser }, info) => {
   test.skip(info.project.name === "mobil", "Durumu değiştirdiği için bir kez çalışır.");
   await signIn(page, "organizator");
-  await page.getByRole("link", { name: /Marmara Jam/ }).click();
+  await page.getByRole("link", { name: /BAÜN Mini Jam/ }).click();
   await page.getByRole("link", { name: "Başvurular" }).click();
   await page.waitForURL(/\/basvurular$/);
   const list = page.url();

@@ -54,7 +54,7 @@ export function EventHero({ event, level = "page" }: { event: EventRow; level?: 
     <div className="themed border-b border-line" style={themeStyle(theme)}>
       <Terrain seed={event.slug} />
       <div className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : "pt-14 pb-32 md:pt-24 md:pb-48"}`}>
-        <p className="font-medium flex items-center gap-2.5"><span aria-hidden="true" className="size-2 bg-[var(--e-accent)]" />{phaseLabel(event)}</p>
+        <p className="font-medium flex items-center gap-2.5"><span aria-hidden="true" className="size-2 bg-[var(--e-accent)]" />{event.year}, {phaseLabel(event).toLocaleLowerCase("tr")}</p>
         <h1 className={`${size} mt-5 leading-[.98] tracking-[-.04em] max-w-[13ch]`}>{event.name}</h1>
         <p className="mt-6 text-lg md:text-xl max-w-[44ch] opacity-85">{event.summary}</p>
         <div className="mt-8 flex flex-wrap gap-x-12 gap-y-8 items-end">

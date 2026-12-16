@@ -20,7 +20,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@expo-google-fonts/instrument-sans": "^0.4.2",
+    "@expo-google-fonts/inter": "^0.4.3",
+    "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/instrument-sans": "^5.3.1",

@@ -40,33 +40,33 @@ await db().transaction(async (tx) => {
 
   const seeded = await tx.insert(events).values([
     {
-      slug: "kazdagi-game-jam", name: "Kazdağı Game Jam", year, status: "published", ...dates(-5), theme: DEFAULT_THEME, rules,
+      slug: "baun-game-jam", name: "BAÜN Game Jam", year, status: "published", ...dates(-5), theme: DEFAULT_THEME, rules,
       summary: "On günlük eğitim kampı, ardından 48 saatte bir oyun.",
       description: "Oyun geliştirmeye başlamak isteyen programcı ve tasarımcıları bir araya getiriyoruz. Önce kampta birlikte öğreniyor, sonra takım hâlinde bir oyun tamamlıyoruz.",
       location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
     },
     {
-      slug: "korfez-oyun-kampi", name: "Körfez Oyun Kampı", year, status: "published", ...dates(-32), rules,
+      slug: "baun-oyun-kampi", name: "BAÜN Oyun Kampı", year, status: "published", ...dates(-32), rules,
       theme: theme({ background: "#0F1B3D", ink: "#F8FAFC", accent: "#5685FF", layout: "poster" }),
       summary: "Unity ve oyun tasarımı üzerine yoğun bir kamp.",
       description: "Katılımcılar eğitimlerini sürdürüyor. Yarışma, kampın bitiminden iki gün sonra başlıyor.",
       location: "Çağış Yerleşkesi, Bilgisayar Laboratuvarı 2", contactEmail: "jam@jam.test",
     },
     {
-      slug: "marmara-jam", name: "Marmara Jam", year, status: "published", ...dates(-22), rules, programmerQuota: 8, designerQuota: 4,
+      slug: "baun-mini-jam", name: "BAÜN Mini Jam", year, status: "published", ...dates(-22), rules, programmerQuota: 8, designerQuota: 4,
       theme: theme({ background: "#1D1B3A", ink: "#F8FAFC", accent: "#B79CFF", layout: "poster" }),
       summary: "Başvurular tamamlandı, adaylar değerlendiriliyor.", description: "Sonuçlar açıklandığında başvuranlara e-postayla haber verilecek.",
       location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
     },
     {
-      slug: "manyas-jam", name: "Manyas Jam", year, status: "published", ...dates(-42), rules, programmerQuota: 8, designerQuota: 4,
+      slug: "baun-kis-jam", name: "BAÜN Kış Jam", year, status: "published", ...dates(-42), rules, programmerQuota: 8, designerQuota: 4,
       applicationStart: day(-60), applicationEnd: day(-40), trainingStart: day(-20), trainingEnd: day(-10), jamStart: day(-3), jamEnd: day(-1), resultsAt: day(4),
       theme: theme({ background: "#13242E", accent: "#F6C76E", layout: "poster" }),
       summary: "Oyunlar teslim edildi. Jüri değerlendiriyor, halk oylaması sürüyor.", description: "Dört takım 48 saatte birer oyun tamamladı. Oyunları deneyip favorinize oy verebilirsiniz.",
       location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
     },
     {
-      slug: "zeytin-jam", name: "Zeytin Jam", year: year - 1, status: "archived", ...dates(-380), rules,
+      slug: "baun-game-jam-2025", name: "BAÜN Game Jam", year: year - 1, status: "archived", ...dates(-380), rules,
       theme: theme({ background: "#1E2A1C", ink: "#F8FAFC", accent: "#B7CF6A", layout: "compact", showCountdown: false }),
       summary: "İlk yılın kampı ve yarışması.", description: "Sekiz takım, hasat mevsiminde iki gün boyunca oyun geliştirdi.",
       location: "Çağış Yerleşkesi", contactEmail: "jam@jam.test",
