@@ -17,8 +17,6 @@ export const creativeSchema = (items: Creative["items"]) => z.object(Object.from
 /** Takımlar yayımlanınca girdiler kilitlenir; takım eşleşmesinden sonra değiştirilemesin. */
 async function locked(tx: Executor, eventId: string, userId: string, deadline: string | null) {
   if (deadline && new Date(deadline) <= new Date()) return "Son tarih geçti.";
-  const { rows } = await tx.execute(sql`select 1 from information_schema.tables where table_name = 'team_members'`);
-  if (!rows.length) return null;
   const member = await tx.execute(sql`select 1 from team_members where event_id = ${eventId} and user_id = ${userId} and left_at is null`);
   return member.rows.length ? "Takımınız kurulduğu için girdiler kilitlendi." : null;
 }

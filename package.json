@@ -15,6 +15,7 @@
     "db:migrate": "tsx --env-file-if-exists=.env scripts/migrate.ts",
     "db:seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "worker": "tsx --env-file-if-exists=.env scripts/worker.ts",
+    "games": "tsx --env-file-if-exists=.env scripts/game-server.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },

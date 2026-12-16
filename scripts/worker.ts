@@ -3,6 +3,9 @@ import { db } from "@/server/db";
 import { purgeTranscripts } from "@/server/modules/applications";
 import { warnAbsences } from "@/server/modules/attendance";
 import { purgeUnattached } from "@/server/modules/files";
+import { closeSubmissions, unpackPending } from "@/server/modules/games";
+import { announceThemes } from "@/server/modules/jam";
+import { announceResults } from "@/server/modules/jury";
 import { expireInvitations } from "@/server/modules/invitations";
 import { processOutbox } from "@/server/modules/mail";
 
@@ -17,6 +20,10 @@ while (running) {
     await purgeTranscripts();
     await purgeUnattached();
     await warnAbsences();
+    await announceThemes();
+    await closeSubmissions();
+    await unpackPending();
+    await announceResults();
     const result = await processOutbox();
     if (result.claimed) console.log(`${result.claimed} e-posta işlendi, ${result.sent} gönderildi.`);
     await purgeRateLimits();
