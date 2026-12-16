@@ -1,17 +1,19 @@
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { expect } from "vitest";
+import { DEFAULT_CONFIG, type ApplicationConfig } from "@/lib/application";
 import type { Role } from "@/lib/roles";
 import { DEFAULT_THEME } from "@/lib/theme";
 import { hashPassword } from "@/server/auth/crypto";
 import { db } from "@/server/db";
-import { events, roleAssignments, users } from "@/server/db/schema";
+import { applications, applicationSettings, departments, events, faculties, roleAssignments, users } from "@/server/db/schema";
+import { initSettings } from "@/server/modules/application-settings";
 import { login, resolveSession } from "@/server/modules/auth";
 
 export const PASSWORD = "uzun-bir-parola-7";
 const passwordHash = hashPassword(PASSWORD);
 let n = 0;
 
-export const resetDb = () => db().execute(sql`truncate audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
+export const resetDb = () => db().execute(sql`truncate github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
 
 export async function makeUser(...roles: [Role, string | null][]) {
   const email = `kisi${++n}@jam.test`;
@@ -27,7 +29,27 @@ export const actorWith = async (...roles: [Role, string | null][]) => (await sig
 
 export async function makeEvent(set: Partial<typeof events.$inferInsert> = {}) {
   const [event] = await db().insert(events).values({ slug: `etkinlik-${++n}`, name: "Deneme Jam", year: 2030, theme: DEFAULT_THEME, ...set }).returning();
+  await initSettings(db(), event!.id);
   return event!;
+}
+const H = 3600_000;
+/** Başvurusu açık ya da kapanmış, yayında bir etkinlik. */
+export function makePublished(open: boolean, set: Partial<typeof events.$inferInsert> = {}, config: Partial<ApplicationConfig> = {}) {
+  const t = (h: number) => new Date(Date.now() + h * H), end = open ? 24 : -1;
+  return makeEvent({ status: "published", applicationStart: t(-48), applicationEnd: t(end), trainingStart: t(end + 240), trainingEnd: t(end + 300), jamStart: t(end + 310), jamEnd: t(end + 350), resultsAt: t(end + 360), ...set })
+    .then(async (event) => { await db().update(applicationSettings).set({ config: { ...DEFAULT_CONFIG, ...config } }).where(eq(applicationSettings.eventId, event.id)); return event; });
+}
+export async function makeDepartment() {
+  const [f] = await db().insert(faculties).values({ name: `Fakülte ${++n}` }).returning();
+  return (await db().insert(departments).values({ facultyId: f!.id, name: "Bölüm" }).returning())[0]!;
+}
+export async function makeApplication(eventId: string, set: Partial<typeof applications.$inferInsert> = {}) {
+  const studentNo = String(202300000000 + ++n);
+  const [row] = await db().insert(applications).values({
+    eventId, studentNo, email: `${studentNo}@ogr.balikesir.edu.tr`, name: `Aday ${n}`, phone: "+905550000000", departmentId: set.departmentId ?? (await makeDepartment()).id,
+    classYear: 4, gpa: "3.00", category: "programmer", consentAt: new Date(), studentCheck: "verified", ...set,
+  }).returning();
+  return row!;
 }
 export const form = (set: Record<string, unknown> = {}) => ({
   name: "Deneme Jam", slug: `form-${++n}`, year: "2030", summary: "Kısa", description: "Uzun", location: "Kampüs", contactEmail: "a@jam.test", rules: "",
