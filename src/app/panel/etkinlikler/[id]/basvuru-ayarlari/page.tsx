@@ -1,5 +1,5 @@
 import { ActionForm, Check, Field, Submit } from "@/components/form";
-import { EventTabs, Page } from "@/components/ui";
+import { Page } from "@/components/ui";
 import { FIELD_MODES, OPTIONAL_FIELDS, type OptionalField } from "@/lib/application";
 import { orNotFound, requireActor } from "@/server/auth/session";
 import { getSettings } from "@/server/modules/application-settings";
@@ -14,7 +14,6 @@ export default async function SettingsPage({ params }: { params: Promise<{ id: s
   const { config, criteria } = await orNotFound(getSettings(actor, id));
   return (
     <Page title={`${event.name}: başvuru ayarları`}>
-      <EventTabs id={id} show={{ review: true, configure: true }} />
       {event.status === "archived" ? <p className="sheet">Arşivlenen etkinliğin ayarları değiştirilemez.</p> : (
         <ActionForm action={saveSettingsAction} className="grid gap-6">
           <input type="hidden" name="id" value={id} />

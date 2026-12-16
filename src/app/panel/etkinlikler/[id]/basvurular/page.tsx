@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/form";
-import { ApplicationBadge, Empty, EventTabs, Page, pageNumber, Pager } from "@/components/ui";
+import { ApplicationBadge, Empty, Page, pageNumber, Pager } from "@/components/ui";
 import { APPLICATION_STATUS, CATEGORY_LABELS, CHECK_LABELS } from "@/lib/application";
 import { orNotFound, requireActor } from "@/server/auth/session";
 import { listActiveDepartments } from "@/server/modules/catalog";
@@ -28,7 +28,6 @@ export default async function ApplicationsPage({ params, searchParams }: { param
   const quota = { programmer: event.programmerQuota, designer: event.designerQuota };
   return (
     <Page title={`${event.name}: başvurular`} aside={<div className="flex flex-wrap gap-3"><a className="btn btn-plain" href={`/panel/etkinlikler/${id}/basvurular/disa-aktar`}>CSV indir</a>{event.status === "published" && <Link className="btn btn-primary" href={`/panel/etkinlikler/${id}/basvurular/secim`}>Seçimi hazırla</Link>}</div>}>
-      <EventTabs id={id} show={{ review: true, configure: true }} />
       <section className="sheet grid gap-x-10 gap-y-5 sm:grid-cols-2">
         {(["programmer", "designer"] as const).map((c) => {
           const s = stats.find((x) => x.category === c);

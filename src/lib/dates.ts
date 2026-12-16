@@ -18,3 +18,8 @@ export const formatDate = (d: Date) =>
   new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", timeZone: TZ }).format(d);
 export const formatDateTime = (d: Date) =>
   new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(d);
+export const formatTime = (d: Date) => new Intl.DateTimeFormat("tr-TR", { hour: "2-digit", minute: "2-digit", timeZone: TZ }).format(d);
+export const formatDay = (d: Date) => new Intl.DateTimeFormat("tr-TR", { weekday: "long", day: "numeric", month: "long", timeZone: TZ }).format(d);
+/** Türkiye takvimine göre YYYY-AA-GG. */
+export const dayKey = (d: Date) => toLocalInput(d).slice(0, 10);
+export const isoFromLocal = (v: string) => (v ? parseLocal(v)?.toISOString() ?? "gecersiz" : null);

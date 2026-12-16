@@ -13,7 +13,7 @@ export default defineConfig({
   use: { baseURL: env.APP_URL, locale: "tr-TR", launchOptions },
   projects: [
     { name: "masaustu", use: { ...devices["Desktop Chrome"], launchOptions } },
-    { name: "mobil", use: { ...devices["Pixel 7"], launchOptions }, testMatch: /public|basvuru/ },
+    { name: "mobil", use: { ...devices["Pixel 7"], launchOptions }, testMatch: /public|basvuru|gezinti|yoklama/ },
   ],
   webServer: {
     command: "npx tsx tests/e2e/reset.ts && npm run db:migrate && npm run db:seed && npm run build && npx next start -p 3100",

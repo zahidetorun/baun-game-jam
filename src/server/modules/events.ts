@@ -168,7 +168,7 @@ export async function setEventStatus(actor: Actor | null, id: string, status: "d
 }
 
 export async function listStaff(actor: Actor | null, eventId: string) {
-  authorize(actor, "event.viewDraft", eventId);
+  authorize(actor, "event.member", eventId);
   return db().select({ id: roleAssignments.id, role: roleAssignments.role, name: users.name, email: users.email })
     .from(roleAssignments).innerJoin(users, eq(users.id, roleAssignments.userId))
     .where(and(eq(roleAssignments.eventId, eventId), inArray(roleAssignments.role, [...STAFF_ROLES])))
