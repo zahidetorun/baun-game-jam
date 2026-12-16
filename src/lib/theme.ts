@@ -1,6 +1,8 @@
 import { z } from "zod";
 
 export const FONTS = {
+  grotesk: { label: "Space Grotesk", css: "'Space Grotesk Variable', sans-serif" },
+  inter: { label: "Inter", css: "'Inter Variable', sans-serif" },
   bricolage: { label: "Bricolage Grotesque", css: "'Bricolage Grotesque Variable', sans-serif" },
   instrument: { label: "Instrument Sans", css: "'Instrument Sans Variable', sans-serif" },
   fraunces: { label: "Fraunces", css: "'Fraunces Variable', serif" },
@@ -49,6 +51,6 @@ export const themeSchema = z.object({
 export type EventTheme = z.infer<typeof themeSchema>;
 
 export const DEFAULT_THEME: EventTheme = {
-  background: "#143C36", ink: "#F4F7F2", accent: "#F2B544",
-  font: "bricolage", layout: "map", showCountdown: true, showQuotas: true,
+  background: "#101827", ink: "#F8FAFC", accent: "#20D6C7",
+  font: "grotesk", layout: "map", showCountdown: true, showQuotas: true,
 };

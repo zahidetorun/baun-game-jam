@@ -3,7 +3,9 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Check, ConfirmForm, Field, PdfField, Submit } from "@/components/form";
-import { Contours, themeStyle } from "@/components/event";
+import { themeStyle } from "@/components/event";
+import { Choice, Review, Wizard } from "@/components/wizard";
+import { Terrain } from "@/components/terrain";
 import { APPLICATION_STATUS, CATEGORY_LABELS, OPTIONAL_FIELDS, type OptionalField } from "@/lib/application";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/server/db";
@@ -34,7 +36,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
   const hidden = <input type="hidden" name="slug" value={slug} />;
   const app = access ? await getOwnApplication(access) : null;
   const header = (
-    <div className="themed" style={themeStyle(event.theme)}><Contours />
+    <div className="themed" style={themeStyle(event.theme)}><Terrain seed={slug} />
       <div className="mx-auto max-w-3xl px-4 py-8">
         <p><Link className="underline underline-offset-4" href={`/etkinlik/${slug}`}>{event.name}</Link></p>
         <h1 className="text-4xl mt-2">{access ? "Başvurunuz" : open ? "Başvuru" : "Başvuru sonucu"}</h1>
@@ -76,30 +78,32 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
         {editable && (
           <ActionForm action={submitAction} className="sheet">
             {hidden}
-            <h2 className="mb-4">Öğrenci bilgileri</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Ad soyad" name="name" defaultValue={app?.name} autoComplete="name" />
-              <Field label="E-posta" name="shown" defaultValue={access.email} disabled />
-              {config.studentNoFromEmail ? <Field label="Öğrenci numarası" name="shownNo" defaultValue={access.email.split("@")[0]} disabled hint="E-postanızdan alındı." />
-                : <Field label="Öğrenci numarası" name="studentNo" defaultValue={app?.studentNo} inputMode="numeric" />}
-              <Field label="Telefon" name="phone" type="tel" defaultValue={app?.phone} autoComplete="tel" placeholder="05xx xxx xx xx" />
-              <Field className="md:col-span-2" label="Fakülte ve bölüm" name="departmentId" defaultValue={app?.departmentId ?? ""} options={{ "": "Seçin" }}
-                groups={departments.map((f) => ({ label: f.name, options: Object.fromEntries(f.departments.map((d) => [d.id, d.name])) }))} />
-              <Field label="Sınıf" name="classYear" defaultValue={app?.classYear ?? ""} options={{ "": "Seçin", 1: "1. sınıf", 2: "2. sınıf", 3: "3. sınıf", 4: "4. sınıf", 5: "5. sınıf", 6: "6. sınıf" }} />
-              <Field label="Genel not ortalaması (4 üzerinden)" name="gpa" inputMode="decimal" defaultValue={app?.gpa.replace(".", ",")} placeholder="3,10" />
-              <Field label="Kategori" name="category" defaultValue={app?.category ?? ""} options={{ "": "Seçin", ...CATEGORY_LABELS }} />
-              <PdfField label="Transkript" name="transcript" maxBytes={MAX_TRANSCRIPT} hint={app?.transcriptName ? `Yüklü: ${app.transcriptName}. Değiştirmek için yeni dosya seçin.` : "OBS'den aldığınız PDF, en fazla 10 MB."} />
-            </div>
-            <h2 className="mt-8 mb-4">Deneyiminiz</h2>
-            <div className="grid gap-4">
-              {(Object.keys(OPTIONAL_FIELDS) as OptionalField[]).filter((k) => config.fields[k] !== "hidden").map((k) => (
-                <Field key={k} name={k} label={OPTIONAL_FIELDS[k] + (config.fields[k] === "optional" ? " (isteğe bağlı)" : "")} defaultValue={app?.[k] ?? ""}
-                  {...(k.endsWith("Url") ? { type: "url", placeholder: k === "githubUrl" ? "https://github.com/kullanici" : "https://" } : { rows: k === "tools" ? 2 : 4 })} />
-              ))}
-              {config.questions.map((q) => <Field key={q.id} name={`answers.${q.id}`} label={q.label + (q.required ? "" : " (isteğe bağlı)")} rows={q.long ? 4 : undefined} defaultValue={app?.answers[q.id] ?? ""} />)}
-            </div>
-            <div className="my-5"><Check name="consent" label={`Bilgilerimin yalnızca bu etkinliğin seçim sürecinde kullanılmasını ve transkriptimin sonuçlardan ${config.transcriptRetentionDays} gün sonra silinmesini kabul ediyorum.`} /></div>
-            <Submit>{app ? "Değişiklikleri kaydet" : "Başvuruyu gönder"}</Submit>
+            <Wizard steps={["Kişisel", "Akademik", "Deneyim", "Onay"]} submit={app ? "Değişiklikleri kaydet" : "Başvuruyu gönder"}>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="Ad soyad" name="name" defaultValue={app?.name} autoComplete="name" required />
+                <Field label="Telefon" name="phone" type="tel" defaultValue={app?.phone} autoComplete="tel" placeholder="05xx xxx xx xx" required />
+                <Field label="E-posta" name="shown" defaultValue={access.email} disabled />
+                {config.studentNoFromEmail ? <Field label="Öğrenci numarası" name="shownNo" defaultValue={access.email.split("@")[0]} disabled hint="E-postanızdan alındı." />
+                  : <Field label="Öğrenci numarası" name="studentNo" defaultValue={app?.studentNo} inputMode="numeric" required />}
+                <div className="md:col-span-2"><Choice label="Hangi kategoride başvuruyorsunuz?" name="category" defaultValue={app?.category} options={{ programmer: ["Programcı", "Oynanış, araçlar ve teknik altyapı"], designer: ["Tasarımcı", "Görsel, arayüz, ses ve bölüm tasarımı"] }} /></div>
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field className="md:col-span-2" label="Fakülte ve bölüm" name="departmentId" defaultValue={app?.departmentId ?? ""} options={{ "": "Seçin" }} required
+                  groups={departments.map((f) => ({ label: f.name, options: Object.fromEntries(f.departments.map((d) => [d.id, d.name])) }))} />
+                <Field label="Sınıf" name="classYear" defaultValue={app?.classYear ?? ""} options={{ "": "Seçin", 1: "1. sınıf", 2: "2. sınıf", 3: "3. sınıf", 4: "4. sınıf", 5: "5. sınıf", 6: "6. sınıf" }} required />
+                <Field label="Genel not ortalaması (4 üzerinden)" name="gpa" inputMode="decimal" defaultValue={app?.gpa.replace(".", ",")} placeholder="3,10" required />
+                <div className="md:col-span-2"><PdfField label="Transkript" name="transcript" maxBytes={MAX_TRANSCRIPT} required={!app?.transcriptName} hint={app?.transcriptName ? `Yüklü: ${app.transcriptName}. Değiştirmek için yeni dosya seçin.` : "OBS'den aldığınız PDF, en fazla 10 MB."} /></div>
+              </div>
+              <div className="grid gap-4">
+                {(Object.keys(OPTIONAL_FIELDS) as OptionalField[]).filter((k) => config.fields[k] !== "hidden").map((k) => (
+                  <Field key={k} name={k} label={OPTIONAL_FIELDS[k] + (config.fields[k] === "optional" ? " (isteğe bağlı)" : "")} defaultValue={app?.[k] ?? ""} required={config.fields[k] === "required"}
+                    {...(k.endsWith("Url") ? { type: "url", placeholder: k === "githubUrl" ? "https://github.com/kullanici" : "https://" } : { rows: k === "tools" ? 2 : 4 })} />
+                ))}
+                {config.questions.map((q) => <Field key={q.id} name={`answers.${q.id}`} label={q.label + (q.required ? "" : " (isteğe bağlı)")} rows={q.long ? 4 : undefined} defaultValue={app?.answers[q.id] ?? ""} required={q.required} />)}
+              </div>
+              <div className="grid gap-4"><Review fields={{ name: "Ad soyad", phone: "Telefon", category: "Kategori", departmentId: "Bölüm", classYear: "Sınıf", gpa: "Not ortalaması", transcript: "Transkript" }} />
+                <Check name="consent" label={`Bilgilerimin yalnızca bu etkinliğin seçim sürecinde kullanılmasını ve transkriptimin sonuçlardan ${config.transcriptRetentionDays} gün sonra silinmesini kabul ediyorum.`} /></div>
+            </Wizard>
           </ActionForm>
         )}
         {editable && app && (

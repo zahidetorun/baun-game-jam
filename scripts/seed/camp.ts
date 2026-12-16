@@ -17,7 +17,7 @@ export async function seedCamp(tx: Tx, c: Ctx) {
     const designer = n % 3 === 0;
     if (designer ? designers >= 8 : programmers >= 15) continue;
     if (designer) designers++; else programmers++;
-    const app = await c.apply(n, c.day(-20), { studentCheck: "verified" });
+    const app = await c.apply(n, c.day(-31 + ((n * 7) % 19)), { studentCheck: "verified" });
     const [user] = await tx.insert(users).values({ email: app.email, name: app.name, phone: app.phone, passwordHash: c.passwordHash }).returning();
     await tx.update(applications).set({ status: "confirmed", userId: user!.id, confirmBy: c.day(-6), decidedAt: c.day(-9), respondedAt: c.day(-8) }).where(eq(applications.id, app.id));
     await tx.insert(roleAssignments).values({ userId: user!.id, role: "participant", eventId: c.eventId });

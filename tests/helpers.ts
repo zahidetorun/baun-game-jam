@@ -90,7 +90,7 @@ export const makeZip = (entries: Record<string, string | Buffer>) => new Promise
   zip.end(); zip.outputStream.on("data", (c: Buffer) => chunks.push(c)).on("end", () => resolve(Buffer.concat(chunks))).on("error", reject);
 });
 /** Yükleme ucunu atlayıp, bağlanmamış dosya kaydı oluşturur. */
-export async function makeFile(ownerId: string, kind: "image" | "video" | "document" | "game", bytes = Buffer.from("x")) {
+export async function makeFile(ownerId: string, kind: "image" | "video" | "document" | "game", bytes: Uint8Array = Buffer.from("x")) {
   const storageKey = `test-${++n}.bin`;
   const [row] = await db().insert(files).values({ storageKey, originalName: "dosya.zip", mime: "application/zip", size: bytes.length, sha256: "0".repeat(64), kind, scope: "owner", ownerId }).returning();
   await writeFile(locate(storageKey), bytes);

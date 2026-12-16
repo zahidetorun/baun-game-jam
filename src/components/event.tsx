@@ -7,6 +7,7 @@ import { isOpen } from "@/server/modules/applications";
 import type { EventRow } from "@/server/modules/events";
 import { Countdown } from "./countdown";
 import { Icon, type IconName } from "./icons";
+import { Terrain } from "./terrain";
 
 export const themeStyle = (t: EventTheme) => ({
   "--e-bg": t.background, "--e-ink": t.ink, "--e-accent": t.accent, "--e-on-accent": readableOn(t.accent), "--e-font": FONTS[t.font].css,
@@ -22,30 +23,24 @@ export function phaseLabel(event: EventRow) {
   const phases = eventPhases(event), current = phases.find((p) => p.state === "current");
   if (current) return { application: "Başvurular açık", training: "Eğitim kampı sürüyor", jam: "Game Jam sürüyor" }[current.key] ?? "Sürüyor";
   if (phases.every((p) => p.state === "done")) return "Sonuçlar açıklandı";
-  return phases[0]!.state === "upcoming" ? "Başvurular yakında" : "Sıradaki aşama bekleniyor";
+  if (phases[2]!.state === "done") return "Değerlendirme sürüyor";
+  if (phases[1]!.state === "done") return "Game Jam yaklaşıyor";
+  return phases[0]!.state === "upcoming" ? "Başvurular yakında" : "Adaylar değerlendiriliyor";
 }
 
-/** Kazdağı'nın eş yükselti eğrilerinden gelen arka plan çizgileri; rengini temadan alır. */
-export function Contours() {
-  return (
-    <svg className="contours" viewBox="0 0 1200 500" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      {Array.from({ length: 11 }, (_, i) => {
-        const r = 60 + i * 46;
-        return <path key={i} d={`M${960 - r * 1.35} 270C${960 - r * 1.3} ${270 - r * 0.75} ${960 - r * 0.45} ${270 - r * 0.7} ${960 - r * 0.05} ${270 - r * 0.95}S${960 + r * 1.15} ${270 - r * 0.6} ${960 + r * 1.25} ${270 + r * 0.05}S${960 + r * 0.55} ${270 + r * 0.8} ${960 - r * 0.1} ${270 + r * 0.72}S${960 - r * 1.4} ${270 + r * 0.7} ${960 - r * 1.35} 270z`} />;
-      })}
-    </svg>
-  );
-}
+/** Aşamanın yüzde kaçı geçti (0–1). */
+const progress = (p: Phase, now: number) => p.state === "done" ? 1 : p.state === "upcoming" || !p.start || !p.end ? 0 : Math.max(0.125, (now - +p.start) / (+p.end - +p.start));
 
 export function PhaseSteps({ event }: { event: EventRow }) {
+  const now = Date.now();
   return (
-    <ol className="steps">
-      {eventPhases(event).map((p) => (
+    <ol className="levels">
+      {eventPhases(event).map((p) => { const on = Math.round(progress(p, now) * 8); return (
         <li key={p.key} data-state={p.state} aria-current={p.state === "current" ? "step" : undefined}>
-          <span className="step-node"><Icon name={p.state === "done" ? "check" : ICONS[p.key]!} /></span>
-          <div><h3>{p.label}</h3><p className="text-muted text-[.9375rem]">{range(p)}</p>{STATE[p.state] && <p className="mt-0.5 text-sm font-semibold text-brand">{STATE[p.state]}</p>}</div>
-        </li>
-      ))}
+          <div className="level-bar" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <i key={i} data-on={i < on || undefined} />)}</div>
+          <h3 className="flex items-center gap-2"><Icon name={p.state === "done" ? "check" : ICONS[p.key]!} className={p.state === "upcoming" ? "text-muted" : "text-brand"} />{p.label}</h3>
+          <p className="mt-1 text-sm text-muted">{range(p)}</p>{STATE[p.state] && <p className="mt-1 text-sm font-semibold text-brand">{STATE[p.state]}</p>}
+        </li>); })}
     </ol>
   );
 }
@@ -53,25 +48,35 @@ export function PhaseSteps({ event }: { event: EventRow }) {
 export function EventHero({ event, level = "page" }: { event: EventRow; level?: "page" | "home" }) {
   const { theme } = event, now = new Date();
   const milestone = event.status !== "archived" && theme.showCountdown ? nextMilestone(event, now) : null;
-  const size = theme.layout === "compact" ? "text-4xl md:text-5xl" : theme.layout === "poster" ? "text-5xl md:text-7xl" : "text-5xl md:text-6xl";
+  const size = theme.layout === "compact" ? "text-4xl md:text-5xl" : theme.layout === "poster" ? "text-5xl md:text-8xl" : "text-5xl md:text-7xl";
   const open = isOpen(event, now), closed = event.status === "published" && event.applicationEnd && now >= event.applicationEnd;
   return (
-    <div className="themed" style={themeStyle(theme)}>
-      <Contours />
-      <div className={`wrap ${theme.layout === "compact" ? "py-10 md:py-14" : "py-12 md:py-20"} grid gap-10 md:grid-cols-[1fr_auto] md:items-end`}>
-        <div>
-          <p className="font-semibold flex items-center gap-2.5"><span className="size-2.5 rounded-full bg-[var(--e-accent)]" />{phaseLabel(event)}</p>
-          <h1 className={`${size} mt-4 leading-[1.02] tracking-[-.025em] max-w-[14ch]`}>{event.name}</h1>
-          <p className="mt-5 text-lg md:text-xl max-w-[42ch] opacity-90">{event.summary}</p>
-          <div className="mt-8 flex flex-wrap gap-3">
+    <div className="themed border-b border-line" style={themeStyle(theme)}>
+      <Terrain seed={event.slug} />
+      <div className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : "pt-14 pb-32 md:pt-24 md:pb-48"}`}>
+        <p className="font-medium flex items-center gap-2.5"><span aria-hidden="true" className="size-2 bg-[var(--e-accent)]" />{phaseLabel(event)}</p>
+        <h1 className={`${size} mt-5 leading-[.98] tracking-[-.04em] max-w-[13ch]`}>{event.name}</h1>
+        <p className="mt-6 text-lg md:text-xl max-w-[44ch] opacity-85">{event.summary}</p>
+        <div className="mt-8 flex flex-wrap gap-x-12 gap-y-8 items-end">
+          <div className="flex flex-wrap gap-3">
             {open && <Link href={`/etkinlik/${event.slug}/basvuru`} className="e-btn">Başvur</Link>}
             {closed && <Link href={`/etkinlik/${event.slug}/basvuru`} className="e-btn e-btn-quiet">Başvurumu görüntüle</Link>}
             {level === "home" && <Link href={`/etkinlik/${event.slug}`} className="e-btn e-btn-quiet">Etkinliği incele</Link>}
           </div>
+          {milestone && <Countdown label={milestone.label} at={milestone.at.toISOString()} now={now.toISOString()} />}
         </div>
-        {milestone && <Countdown label={milestone.label} at={milestone.at.toISOString()} now={now.toISOString()} />}
       </div>
     </div>
+  );
+}
+
+/** Etkinlik kartı: kapak, etkinliğin kendi renkleri ve arazisiyle çizilir. */
+export function EventCard({ event }: { event: EventRow }) {
+  return (
+    <Link href={`/etkinlik/${event.slug}`} className="cover h-full flex flex-col">
+      <span className="themed block aspect-[16/8]" style={themeStyle(event.theme)}><Terrain seed={event.slug} columns={48} rows={24} height={0.6} /><span className="absolute top-4 left-4 right-4"><h3 className="text-2xl">{event.name}</h3><span className="block text-sm opacity-80">{event.year}</span></span></span>
+      <span className="p-4 flex-1 flex flex-col gap-3"><span>{event.summary}</span><span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold">{phaseLabel(event)}</span>{event.jamStart && <span className="text-muted">{formatDate(event.jamStart)}</span>}</span></span>
+    </Link>
   );
 }
 

@@ -9,7 +9,7 @@ import { login, requestPasswordReset, revokeOwnSession, setPasswordWithToken } f
 
 export async function toggleThemeAction() {
   const jar = await cookies();
-  jar.set("tema", jar.get("tema")?.value === "dark" ? "light" : "dark", { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+  jar.set("tema", jar.get("tema")?.value === "light" ? "dark" : "light", { path: "/", maxAge: 31_536_000, sameSite: "lax" });
 }
 
 export async function loginAction(_: FormState, data: FormData) {
