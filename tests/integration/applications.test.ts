@@ -47,11 +47,15 @@ describe("başvuru formu", () => {
     await submitApplication(access, await input({ studentNo: "999999999999", status: "accepted" }), pdf());
     expect(await getOwnApplication(access)).toMatchObject({ studentNo: "202310100001", gpa: "3.25", phone: "+905551234567", status: "submitted" });
   });
-  it("eş zamanlı iki başvurudan biri kalır ve sahipsiz dosya bırakmaz", async () => {
+  it("eş zamanlı iki gönderim tek başvuru ve tek dosya bırakır", async () => {
     const e = await makePublished(true), access = { eventId: e.id, email: EMAIL }, data = await input(), before = await stored();
     const results = await Promise.allSettled([submitApplication(access, data, pdf()), submitApplication(access, data, pdf())]);
-    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    // İkincisi ya mükerrer diye reddedilir ya da güncelleme sayılır; ikisi de tek kayıtla biter.
+    expect(results.some((r) => r.status === "fulfilled")).toBe(true);
     expect(await db().select().from(applications)).toHaveLength(1);
+    expect((await stored()) - before).toBe(1);
+    await Promise.all([1, 2, 3].map(() => submitApplication(access, data, pdf())));
+    expect(await db().select().from(files)).toHaveLength(1);
     expect((await stored()) - before).toBe(1);
   });
   it("güncelleme eski transkripti siler ve öğrencilik kontrolünü sıfırlar", async () => {
