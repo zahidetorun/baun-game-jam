@@ -12,8 +12,10 @@ export async function runAction(work: () => Promise<string | void>): Promise<For
     unstable_rethrow(error); // redirect() ve notFound() birer hata olarak fırlatılır
     if (error instanceof ZodError) {
       const fields: Record<string, string> = {};
-      for (const issue of error.issues) fields[String(issue.path[0] ?? "")] ??= issue.message;
-      return { ok: false, message: "İşaretli alanları düzeltin.", fields };
+      // İç içe alanlar formda "criteria.0.weight" biçiminde adlandırılır.
+      for (const issue of error.issues) fields[issue.path.join(".")] ??= issue.message;
+      const general = error.issues.find((i) => i.path.length === 0 || i.path.join(".") === "criteria");
+      return { ok: false, message: general?.message ?? "İşaretli alanları düzeltin.", fields };
     }
     if (error instanceof AppError) return { ok: false, message: error.message, fields: error.fields };
     const ref = crypto.randomUUID().slice(0, 8);

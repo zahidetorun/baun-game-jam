@@ -20,6 +20,11 @@ const MATRIX = {
   "event.update": ["organizer"],
   "event.publish": ["organizer"],
   "event.assignStaff": ["organizer"],
+  "catalog.manage": [],
+  "application.configure": ["organizer"],
+  "application.review": ["organizer"],
+  "application.decide": ["organizer"],
+  "application.export": ["organizer"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof MATRIX;
