@@ -29,6 +29,13 @@
       "when": 1797436188674,
       "tag": "0003_demo_themes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797454045180,
+      "tag": "0004_camp",
+      "breakpoints": true
     }
   ]
 }

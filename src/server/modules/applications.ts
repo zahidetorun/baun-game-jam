@@ -13,7 +13,7 @@ import { audit } from "./audit";
 import { emailField } from "./auth";
 import type { EventRow } from "./events";
 import { deleteRecord, storePdf, type Upload } from "./files";
-import { enqueueMail } from "./mail";
+import { sendTemplate } from "./templates";
 
 const LINK_MINUTES = 60;
 const ACCESS_HOURS = 3;
@@ -51,10 +51,7 @@ export async function sendAccessLink({ event, email }: { event: EventRow; email:
   const token = newToken();
   await db().transaction(async (tx) => {
     await tx.insert(applicationAccess).values({ eventId: event.id, email, linkHash: hashToken(token), linkExpiresAt: new Date(Date.now() + LINK_MINUTES * 60_000) });
-    await enqueueMail(tx, {
-      recipient: email, subject: `${event.name} başvuru bağlantınız`,
-      body: `Merhaba,\n\n${event.name} ${existing ? "başvurunuzu görüntülemek" : "başvuru formunu açmak"} için:\n${env().APP_URL}/etkinlik/${event.slug}/basvuru/ac?token=${token}\n\nBağlantı ${LINK_MINUTES} dakika geçerlidir ve bir kez kullanılabilir. Bu isteği siz yapmadıysanız bir şey yapmanız gerekmez.`,
-    });
+    await sendTemplate(tx, "application_link", email, { etkinlik: event.name, baglanti: `${env().APP_URL}/etkinlik/${event.slug}/basvuru/ac?token=${token}`, sure: `${LINK_MINUTES} dakika` }, { eventId: event.id });
   });
 }
 
@@ -145,10 +142,7 @@ export async function submitApplication(access: Access, input: unknown, transcri
         const [row] = await tx.insert(applications).values({ ...set, eventId: event.id, email: access.email }).returning({ id: applications.id });
         id = row!.id;
       }
-      await enqueueMail(tx, {
-        recipient: access.email, subject: `${event.name} başvurunuz ${existing ? "güncellendi" : "alındı"}`,
-        body: `Merhaba ${data.name},\n\n${event.name} başvurunuz ${existing ? "güncellendi" : "alındı"}. Başvurunuzu ${formatDateTime(event.applicationEnd!)} tarihine kadar değiştirebilirsiniz.\n\nDurumunu izlemek için: ${env().APP_URL}/etkinlik/${event.slug}/basvuru`,
-      });
+      await sendTemplate(tx, "application_received", access.email, { ad: data.name, etkinlik: event.name, son_tarih: formatDateTime(event.applicationEnd!), baglanti: `${env().APP_URL}/etkinlik/${event.slug}/basvuru` }, { eventId: event.id });
       await audit(tx, { actorId: null, action: existing ? "application.updated" : "application.submitted", entityType: "application", entityId: id, eventId: event.id });
     });
   } catch (error) {

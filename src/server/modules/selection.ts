@@ -10,7 +10,7 @@ import { loadSettings } from "./application-settings";
 import { audit } from "./audit";
 import { readStored } from "./files";
 import { fillFromWaitlist, freeSeats, invite, lockActiveEvent, type ApplicationRow } from "./invitations";
-import { enqueueMail } from "./mail";
+import { sendTemplate } from "./templates";
 
 export type RankedRow = {
   id: string; name: string; email: string; student_no: string; category: Category; class_year: number; gpa: number; status: ApplicationStatus;
@@ -206,12 +206,12 @@ async function nextWaitlistRank(tx: Executor, eventId: string, category: Categor
 async function waitlist(tx: Tx, eventName: string, app: ApplicationRow, actorId: string, reason: string | null) {
   const rank = await nextWaitlistRank(tx, app.eventId, app.category);
   await tx.update(applications).set({ status: "waitlisted", waitlistRank: rank, decidedAt: new Date(), decisionReason: reason }).where(eq(applications.id, app.id));
-  await enqueueMail(tx, { recipient: app.email, subject: `${eventName}: yedek listedesiniz`, body: `Merhaba ${app.name},\n\n${eventName} başvurunuz yedek listeye alındı. ${CATEGORY_LABELS[app.category]} kategorisinde ${rank}. sıradasınız. Yer açılırsa size e-postayla haber vereceğiz.` });
+  await sendTemplate(tx, "waitlisted", app.email, { ad: app.name, etkinlik: eventName, kategori: CATEGORY_LABELS[app.category], sira: String(rank) }, { eventId: app.eventId });
   await audit(tx, { actorId, action: "application.waitlisted", entityType: "application", entityId: app.id, eventId: app.eventId, data: { rank, reason } });
 }
 async function reject(tx: Tx, eventName: string, app: ApplicationRow, actorId: string, reason: string | null) {
   await tx.update(applications).set({ status: "rejected", waitlistRank: null, decidedAt: new Date(), decisionReason: reason }).where(eq(applications.id, app.id));
-  await enqueueMail(tx, { recipient: app.email, subject: `${eventName}: başvuru sonucu`, body: `Merhaba ${app.name},\n\n${eventName} için bu yıl size yer ayıramadık. Emeğiniz ve ilginiz için teşekkür ederiz. Sonraki etkinliklere yeniden başvurabilirsiniz.` });
+  await sendTemplate(tx, "rejected", app.email, { ad: app.name, etkinlik: eventName }, { eventId: app.eventId });
   await audit(tx, { actorId, action: "application.rejected", entityType: "application", entityId: app.id, eventId: app.eventId, data: { reason } });
 }
 

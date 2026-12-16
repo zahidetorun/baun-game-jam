@@ -10,7 +10,7 @@ import { loadSettings } from "./application-settings";
 import { audit } from "./audit";
 import { sendActivation } from "./auth";
 import type { EventRow } from "./events";
-import { enqueueMail } from "./mail";
+import { sendTemplate } from "./templates";
 
 export type ApplicationRow = typeof applications.$inferSelect;
 
@@ -47,10 +47,10 @@ export async function invite(tx: Tx, event: EventRow, app: ApplicationRow, actor
   await tx.update(applications).set({
     status: "accepted", userId: user!.id, confirmBy, waitlistRank: null, decidedAt: new Date(), decisionReason: reason, respondedAt: null,
   }).where(eq(applications.id, app.id));
-  await enqueueMail(tx, {
-    recipient: app.email, subject: `${event.name}: kabul edildiniz`,
-    body: `Merhaba ${app.name},\n\n${event.name} başvurunuz kabul edildi. Yerinizi ayırmak için ${formatDateTime(confirmBy)} tarihine kadar katılımınızı onaylayın:\n${env().APP_URL}/panel\n\n${user!.passwordHash ? "Var olan hesabınızla giriş yapabilirsiniz." : "Sizin için bir hesap açtık; parola belirleme bağlantısını ayrı bir e-postayla gönderdik."} Süre dolarsa yeriniz yedek listedeki adaya geçer.`,
-  });
+  await sendTemplate(tx, "accepted", app.email, {
+    ad: app.name, etkinlik: event.name, son_tarih: formatDateTime(confirmBy), baglanti: `${env().APP_URL}/panel`,
+    hesap: user!.passwordHash ? "Var olan hesabınızla giriş yapabilirsiniz." : "Sizin için bir hesap açtık; parola belirleme bağlantısını ayrı bir e-postayla gönderdik.",
+  }, { eventId: event.id });
   if (!user!.passwordHash) await sendActivation(tx, user!);
   await audit(tx, { actorId, action: "application.accepted", entityType: "application", entityId: app.id, eventId: event.id, data: { reason } });
 }
@@ -106,7 +106,7 @@ export async function expireInvitations() {
         .where(and(eq(applications.eventId, eventId), eq(applications.status, "accepted"), lte(applications.confirmBy, sql`now()`))).returning();
       for (const app of rows) {
         await tx.delete(roleAssignments).where(and(eq(roleAssignments.userId, app.userId!), eq(roleAssignments.eventId, eventId), eq(roleAssignments.role, "applicant")));
-        await enqueueMail(tx, { recipient: app.email, subject: `${event.name}: onay süresi doldu`, body: `Merhaba ${app.name},\n\nKatılım onayı süresinde gelmediği için yeriniz yedek listeye açıldı.` });
+        await sendTemplate(tx, "invite_expired", app.email, { ad: app.name, etkinlik: event.name }, { eventId });
         await audit(tx, { actorId: null, action: "application.expired", entityType: "application", entityId: app.id, eventId });
       }
       expired += rows.length;

@@ -1,18 +1,16 @@
 import { sql } from "drizzle-orm";
 import {
-  bigserial, boolean, check, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid,
+  bigserial, boolean, check, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import type { ApplicationConfig, GithubSummary } from "@/lib/application";
+import type { EventSettings } from "@/lib/settings";
 import type { EventTheme } from "@/lib/theme";
 
-const id = () => uuid().primaryKey().defaultRandom();
-const at = () => timestamp({ withTimezone: true });
-const createdAt = () => at().notNull().defaultNow();
+import { at, createdAt, id, roleEnum } from "./columns";
 
-// "Ziyaretçi" bir kayıt değildir: oturumu olmayan herkes ziyaretçidir.
-export const roleEnum = pgEnum("role", [
-  "admin", "organizer", "instructor", "assistant", "jury", "participant", "applicant",
-]);
+export { roleEnum };
+export * from "./schema-camp";
+
 export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "archived"]);
 export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);
 export const emailStatusEnum = pgEnum("email_status", ["pending", "sending", "sent", "failed"]);
@@ -136,6 +134,8 @@ export const emailOutbox = pgTable("email_outbox", {
   attempts: integer().notNull().default(0),
   nextAttemptAt: createdAt(),
   lastError: text(),
+  /** Aynı hatırlatma iki kez kuyruğa giremez. */
+  dedupeKey: text().unique(),
   sentAt: at(),
   createdAt: createdAt(),
 }, (t) => [index("email_outbox_queue_idx").on(t.status, t.nextAttemptAt)]);
@@ -160,6 +160,9 @@ export const departments = pgTable("departments", {
   isActive: boolean().notNull().default(true),
 }, (t) => [unique("departments_unique").on(t.facultyId, t.name)]);
 
+export const fileKindEnum = pgEnum("file_kind", ["transcript", "image", "video", "document", "game"]);
+export const fileScopeEnum = pgEnum("file_scope", ["private", "owner", "team", "event", "public"]);
+
 /** Dosyanın kendisi diskte, web kökünün dışında ve rastgele adla durur. */
 export const files = pgTable("files", {
   id: id(),
@@ -168,8 +171,16 @@ export const files = pgTable("files", {
   mime: text().notNull(),
   size: integer().notNull(),
   sha256: text().notNull(),
+  kind: fileKindEnum().notNull().default("transcript"),
+  /** private: yalnızca özel uç nokta; owner: henüz bir kayda bağlanmadı; team/event/public: bağlandığı yerin görünürlüğü. */
+  scope: fileScopeEnum().notNull().default("private"),
+  ownerId: uuid().references(() => users.id, { onDelete: "set null" }),
+  eventId: uuid().references(() => events.id, { onDelete: "cascade" }),
+  teamId: uuid(),
+  /** Görsellerin küçük sürümü. */
+  thumbKey: text(),
   createdAt: createdAt(),
-});
+}, (t) => [index("files_owner_idx").on(t.ownerId), index("files_scope_idx").on(t.scope, t.createdAt)]);
 
 export const applicationSettings = pgTable("application_settings", {
   eventId: uuid().primaryKey().references(() => events.id, { onDelete: "cascade" }),
@@ -267,3 +278,35 @@ export const githubCache = pgTable("github_cache", {
   data: jsonb().$type<GithubSummary>().notNull(),
   fetchedAt: createdAt(),
 });
+
+/** Yoklama, takım, jüri gibi bütün kurallar. Eksik bölümler varsayılanla tamamlanır. */
+export const eventSettings = pgTable("event_settings", {
+  eventId: uuid().primaryKey().references(() => events.id, { onDelete: "cascade" }),
+  config: jsonb().$type<Partial<EventSettings>>().notNull().default({}),
+  updatedAt: createdAt(),
+});
+
+export const emailTemplates = pgTable("email_templates", {
+  id: id(),
+  key: text().notNull(),
+  /** Boşsa sistem geneli. */
+  eventId: uuid().references(() => events.id, { onDelete: "cascade" }),
+  subject: text().notNull(),
+  body: text().notNull(),
+  updatedAt: createdAt(),
+}, (t) => [unique("email_templates_unique").on(t.key, t.eventId).nullsNotDistinct()]);
+
+export const notifications = pgTable("notifications", {
+  id: id(),
+  userId: uuid().notNull().references(() => users.id, { onDelete: "cascade" }),
+  eventId: uuid().references(() => events.id, { onDelete: "cascade" }),
+  title: text().notNull(),
+  body: text().notNull().default(""),
+  href: text().notNull().default("/panel"),
+  dedupeKey: text(),
+  readAt: at(),
+  createdAt: createdAt(),
+}, (t) => [
+  unique("notifications_dedupe_unique").on(t.userId, t.dedupeKey),
+  index("notifications_user_idx").on(t.userId, t.createdAt),
+]);
