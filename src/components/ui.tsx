@@ -1,22 +1,35 @@
 import Link from "next/link";
+import { APPLICATION_STATUS, type ApplicationStatus } from "@/lib/application";
+import { STATUS_LABELS } from "@/lib/roles";
+import { Tabs } from "./nav";
 
-export const Page = ({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) => (
-  <div className="grid gap-6 content-start">
-    <div className="flex flex-wrap items-center justify-between gap-3"><h1>{title}</h1>{aside}</div>
+export const Page = ({ title, children, aside, back }: { title: string; children: React.ReactNode; aside?: React.ReactNode; back?: { href: string; label: string } }) => (
+  <div className="grid gap-5 content-start grid-cols-[minmax(0,1fr)]">
+    <div>
+      {back && <p className="mb-2 text-sm"><Link className="link" href={back.href}>{back.label}</Link></p>}
+      <div className="flex flex-wrap items-center justify-between gap-3 min-h-11"><h1>{title}</h1>{aside}</div>
+    </div>
     {children}
   </div>
 );
 
-export const Empty = ({ children }: { children: React.ReactNode }) => <p className="sheet text-muted">{children}</p>;
+export const Empty = ({ children }: { children: React.ReactNode }) => <p className="sheet text-muted text-center py-10">{children}</p>;
+
+type Tone = "ok" | "warn" | "danger" | "quiet" | "info";
+export const Badge = ({ tone, children }: { tone: Tone; children: React.ReactNode }) => <span className={`badge ${tone === "info" ? "" : `badge-${tone}`}`}>{children}</span>;
+
+export const EventBadge = ({ status }: { status: keyof typeof STATUS_LABELS }) => <Badge tone={({ draft: "warn", published: "ok", archived: "quiet" } as const)[status]}>{STATUS_LABELS[status]}</Badge>;
+const APP_TONE: Record<ApplicationStatus, Tone> = { submitted: "info", accepted: "warn", confirmed: "ok", declined: "quiet", expired: "quiet", waitlisted: "warn", rejected: "danger" };
+const SHORT: Partial<Record<ApplicationStatus, string>> = { accepted: "Onay bekleniyor" };
+export const ApplicationBadge = ({ status }: { status: ApplicationStatus }) => <Badge tone={APP_TONE[status]}>{SHORT[status] ?? APPLICATION_STATUS[status]}</Badge>;
 
 export function Pager({ page, total, pageSize, query }: { page: number; total: number; pageSize: number; query?: Record<string, string> }) {
   const last = Math.max(1, Math.ceil(total / pageSize));
   const href = (p: number) => ({ query: { ...query, sayfa: p } });
   return (
-    <nav aria-label="Sayfalar" className="flex items-center gap-4">
-      {page > 1 && <Link className="link py-2" href={href(page - 1)}>Önceki</Link>}
+    <nav aria-label="Sayfalar" className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
       <span>{total} kayıt, sayfa {page}/{last}</span>
-      {page < last && <Link className="link py-2" href={href(page + 1)}>Sonraki</Link>}
+      {last > 1 && <span className="flex gap-2">{page > 1 && <Link className="btn btn-plain" href={href(page - 1)}>Önceki</Link>}{page < last && <Link className="btn btn-plain" href={href(page + 1)}>Sonraki</Link>}</span>}
     </nav>
   );
 }
@@ -25,5 +38,5 @@ export const pageNumber = (v: unknown) => Math.min(100_000, Math.max(1, Math.flo
 export function EventTabs({ id, show }: { id: string; show: { review: boolean; configure: boolean } }) {
   const base = `/panel/etkinlikler/${id}`;
   const tabs = [[base, "Etkinlik"], ...(show.review ? [[`${base}/basvurular`, "Başvurular"]] : []), ...(show.configure ? [[`${base}/basvuru-ayarlari`, "Başvuru ayarları"]] : [])] as [string, string][];
-  return tabs.length < 2 ? null : <nav aria-label="Etkinlik bölümleri" className="flex flex-wrap gap-x-6">{tabs.map(([href, label]) => <Link key={href} href={href} className="link py-2">{label}</Link>)}</nav>;
+  return tabs.length < 2 ? null : <Tabs tabs={tabs} label="Etkinlik bölümleri" />;
 }

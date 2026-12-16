@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Submit } from "@/components/form";
-import { Empty, EventTabs, Page, pageNumber, Pager } from "@/components/ui";
+import { ApplicationBadge, Empty, EventTabs, Page, pageNumber, Pager } from "@/components/ui";
 import { APPLICATION_STATUS, CATEGORY_LABELS, CHECK_LABELS } from "@/lib/application";
 import { orNotFound, requireActor } from "@/server/auth/session";
 import { listActiveDepartments } from "@/server/modules/catalog";
@@ -29,10 +29,16 @@ export default async function ApplicationsPage({ params, searchParams }: { param
   return (
     <Page title={`${event.name}: başvurular`} aside={<div className="flex flex-wrap gap-3"><a className="btn btn-plain" href={`/panel/etkinlikler/${id}/basvurular/disa-aktar`}>CSV indir</a>{event.status === "published" && <Link className="btn btn-primary" href={`/panel/etkinlikler/${id}/basvurular/secim`}>Seçimi hazırla</Link>}</div>}>
       <EventTabs id={id} show={{ review: true, configure: true }} />
-      <section className="sheet grid gap-3 sm:grid-cols-2">
+      <section className="sheet grid gap-x-10 gap-y-5 sm:grid-cols-2">
         {(["programmer", "designer"] as const).map((c) => {
           const s = stats.find((x) => x.category === c);
-          return <p key={c}><strong className="block text-lg">{CATEGORY_LABELS[c]}: {s?.seated ?? 0}/{quota[c]} dolu</strong>{s?.total ?? 0} başvuru, {s?.waitlisted ?? 0} yedek, {s?.pending_check ?? 0} öğrencilik kontrolü bekliyor</p>;
+          return (
+            <div key={c}>
+              <p className="font-semibold text-lg">{CATEGORY_LABELS[c]}: {s?.seated ?? 0}/{quota[c]} dolu</p>
+              <div aria-hidden="true" className="my-2 h-2 rounded-full bg-tint overflow-hidden"><div className="h-full bg-brand" style={{ width: `${Math.min(100, ((s?.seated ?? 0) / Math.max(1, quota[c])) * 100)}%` }} /></div>
+              <p className="text-sm text-muted">{s?.total ?? 0} başvuru, {s?.waitlisted ?? 0} yedek, {s?.pending_check ?? 0} öğrencilik kontrolü bekliyor</p>
+            </div>
+          );
         })}
         {stats.some((s) => s.waitlisted > 0 && s.seated < quota[s.category]) && <ActionForm action={inviteWaitlistAction}><input type="hidden" name="id" value={id} /><Submit className="btn btn-plain">Boş yerlere yedek davet et</Submit></ActionForm>}
       </section>
@@ -46,7 +52,7 @@ export default async function ApplicationsPage({ params, searchParams }: { param
         <button className="btn btn-primary">Uygula</button>
       </form>
       {rows.length === 0 ? <Empty>{Object.keys(query).length ? "Bu süzgeçlerle eşleşen başvuru yok." : "Henüz başvuru yok."}</Empty> : (
-        <div className="sheet overflow-x-auto">
+        <div className="sheet sheet-flush">
           <table className="table">
             <thead><tr><th scope="col">Aday</th><th scope="col">Bölüm</th><th scope="col">GNO</th><th scope="col">Puan</th><th scope="col">Durum</th></tr></thead>
             <tbody>{rows.map((r) => (
@@ -55,7 +61,7 @@ export default async function ApplicationsPage({ params, searchParams }: { param
                 <td>{r.department}<span className="block text-sm text-muted">{r.class_year}. sınıf</span></td>
                 <td>{r.gpa.toFixed(2).replace(".", ",")}</td>
                 <td>{r.total === null ? <span className="text-sm text-muted">{r.reviews ? "Önce siz puanlayın" : "Puanlanmadı"}</span> : <><strong>{points(r.total)}</strong><span className="block text-sm text-muted">{r.rank}. sıra, {r.reviews} değerlendirme</span></>}</td>
-                <td>{APPLICATION_STATUS[r.status]}{r.waitlist_rank && ` (${r.waitlist_rank}.)`}{r.status === "submitted" && <span className="block text-sm text-muted">Öğrencilik: {CHECK_LABELS[r.student_check].toLocaleLowerCase("tr")}</span>}</td>
+                <td><ApplicationBadge status={r.status} />{r.waitlist_rank && ` ${r.waitlist_rank}. sıra`}{r.status === "submitted" && <span className="block mt-1 text-sm text-muted">Öğrencilik: {CHECK_LABELS[r.student_check].toLocaleLowerCase("tr")}</span>}</td>
               </tr>
             ))}</tbody>
           </table>

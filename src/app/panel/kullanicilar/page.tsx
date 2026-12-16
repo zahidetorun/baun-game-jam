@@ -1,5 +1,5 @@
 import { ActionForm, ConfirmForm, Field, Submit } from "@/components/form";
-import { Empty, Page, pageNumber, Pager } from "@/components/ui";
+import { Badge, Empty, Page, pageNumber, Pager } from "@/components/ui";
 import { ROLE_LABELS } from "@/lib/roles";
 import { orNotFound, requireActor } from "@/server/auth/session";
 import { listUsers } from "@/server/modules/users";
@@ -35,7 +35,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
             return (
               <li key={u.id} className="flex flex-wrap items-start justify-between gap-3 border-t border-line first:border-0 py-4">
                 <div className="min-w-0">
-                  <p className="font-semibold">{u.name}{!u.isActive ? " (kapalı)" : !u.activated ? " (etkinleştirme bekliyor)" : ""}</p>
+                  <p className="font-semibold flex flex-wrap gap-x-3 gap-y-1">{u.name}{!u.isActive ? <Badge tone="danger">Kapalı</Badge> : !u.activated && <Badge tone="warn">Etkinleştirme bekliyor</Badge>}</p>
                   <p className="text-muted break-all">{u.email}</p>
                   {u.roles.map((r, i) => <p key={i} className="text-sm">{ROLE_LABELS[r.role]}{r.eventName ? `: ${r.eventName}` : ""}</p>)}
                 </div>

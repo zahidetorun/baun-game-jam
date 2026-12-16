@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { EventPage, themeStyle } from "@/components/event";
+import { Contours, EventHero, PhaseSteps, phaseLabel, themeStyle } from "@/components/event";
+import { formatDate } from "@/lib/dates";
 import { eventPhases, nextMilestone } from "@/lib/phases";
 import { listPublicEvents } from "@/server/modules/events";
 
@@ -15,23 +16,28 @@ export default async function Home() {
   const rest = events.filter((e) => e.id !== featured.id);
   return (
     <>
-      <EventPage event={featured} />
-      {rest.length > 0 && (
-        <section aria-labelledby="diger">
-          <h2 id="diger" className="mx-auto max-w-6xl px-4 py-8">Diğer etkinlikler</h2>
-          <ul>
-            {rest.map((e) => (
-              <li key={e.id} className="themed" style={themeStyle(e.theme)}>
-                <Link href={`/etkinlik/${e.slug}`} className="mx-auto max-w-6xl px-4 py-8 grid gap-2 md:grid-cols-[5rem_1fr_1fr] md:items-baseline">
-                  <span className="font-bold text-lg">{e.year}</span>
-                  <h3 className="text-3xl md:text-4xl">{e.name}</h3>
-                  <span>{e.summary}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <EventHero event={featured} level="home" />
+      <div className="wrap py-8 md:py-12 grid gap-10 md:gap-14">
+        <section className="sheet"><h2 className="mb-5">{featured.name} takvimi</h2><PhaseSteps event={featured} /></section>
+        {rest.length > 0 && (
+          <section id="etkinlikler" aria-labelledby="diger" className="scroll-mt-6">
+            <h2 id="diger" className="text-2xl mb-5">Diğer etkinlikler</h2>
+            <ul className="grid gap-5 md:grid-cols-3">
+              {rest.map((e) => (
+                <li key={e.id}>
+                  <Link href={`/etkinlik/${e.slug}`} className="sheet p-0! overflow-hidden h-full flex flex-col hover:border-brand">
+                    <span className="themed block px-5 pt-14 pb-4" style={themeStyle(e.theme)}><Contours /><h3 className="text-2xl">{e.name}</h3></span>
+                    <span className="p-5 flex-1 flex flex-col gap-3">
+                      <span>{e.summary}</span>
+                      <span className="mt-auto text-sm text-muted"><strong className="block text-ink font-semibold">{phaseLabel(e)}</strong>{e.jamStart && `Game Jam: ${formatDate(e.jamStart)}`}</span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
     </>
   );
 }

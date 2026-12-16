@@ -21,7 +21,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   return (
     <Page title="İşlem geçmişi">
       {rows.length === 0 ? <Empty>Henüz kayıt yok.</Empty> : (
-        <div className="sheet overflow-x-auto">
+        <div className="sheet sheet-flush">
           <table className="table">
             <thead><tr><th scope="col">Tarih</th><th scope="col">Kişi</th><th scope="col">İşlem</th><th scope="col">Ayrıntı</th></tr></thead>
             <tbody>{rows.map((r) => (

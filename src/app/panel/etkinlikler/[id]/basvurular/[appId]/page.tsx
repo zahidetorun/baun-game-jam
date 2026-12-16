@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, ConfirmForm, Field, Submit } from "@/components/form";
-import { Page } from "@/components/ui";
+import { ApplicationBadge, Page } from "@/components/ui";
 import { APPLICATION_STATUS, CATEGORY_LABELS, CHECK_LABELS } from "@/lib/application";
 import { formatDate, formatDateTime } from "@/lib/dates";
 import { orNotFound, requireActor } from "@/server/auth/session";
@@ -30,10 +29,9 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
     <ConfirmForm action={decideAction} trigger={label} title={label} text={text} confirm={label} danger={danger}>{hidden}<input type="hidden" name="decision" value={value} /><Field className="mb-4" label="Gerekçe" name="reason" rows={3} hint="İşlem geçmişine kaydedilir, adaya gönderilmez." /></ConfirmForm>
   );
   return (
-    <Page title={app.name}>
-      <p><Link className="link" href={`/panel/etkinlikler/${id}/basvurular`}>Başvurulara dön</Link></p>
+    <Page title={app.name} back={{ href: `/panel/etkinlikler/${id}/basvurular`, label: "Başvurulara dön" }} aside={<ApplicationBadge status={app.status} />}>
       <section className="sheet">
-        <h2>{CATEGORY_LABELS[app.category]}: {APPLICATION_STATUS[app.status].toLocaleLowerCase("tr")}</h2>
+        <h2>{CATEGORY_LABELS[app.category]} adayı</h2>
         {app.decisionReason && <p className="mt-2">Gerekçe: {app.decisionReason}</p>}
         {data.history.length > 0 && <p className="mt-2 font-semibold">Önceki başvurular: {data.history.map((h) => `${h.event} ${h.year} (${APPLICATION_STATUS[h.status].toLocaleLowerCase("tr")})`).join("; ")}</p>}
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">{info.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words">{v}</dd></div>)}</dl>

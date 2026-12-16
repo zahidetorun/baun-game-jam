@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Check, ConfirmForm, Field, PdfField, Submit } from "@/components/form";
-import { themeStyle } from "@/components/event";
+import { Contours, themeStyle } from "@/components/event";
 import { APPLICATION_STATUS, CATEGORY_LABELS, OPTIONAL_FIELDS, type OptionalField } from "@/lib/application";
 import { formatDateTime } from "@/lib/dates";
 import { db } from "@/server/db";
@@ -34,7 +34,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
   const hidden = <input type="hidden" name="slug" value={slug} />;
   const app = access ? await getOwnApplication(access) : null;
   const header = (
-    <div className="themed" style={themeStyle(event.theme)}>
+    <div className="themed" style={themeStyle(event.theme)}><Contours />
       <div className="mx-auto max-w-3xl px-4 py-8">
         <p><Link className="underline underline-offset-4" href={`/etkinlik/${slug}`}>{event.name}</Link></p>
         <h1 className="text-4xl mt-2">{access ? "Başvurunuz" : open ? "Başvuru" : "Başvuru sonucu"}</h1>

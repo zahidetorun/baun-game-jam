@@ -1,67 +1,98 @@
 @import "tailwindcss";
 
 :root {
-  --ground: #E9F1EE; --surface: #FFFFFF; --ink: #0C2622; --muted: #47615B; --line: #BFD1CB;
-  --brand: #0A6352; --on-brand: #FFFFFF; --danger: #B3203F; --sun: #FFC93C;
+  --ground: #F4F6F8; --surface: #FFFFFF; --raised: #F8FAFB; --ink: #15212B; --muted: #55646F; --line: #DBE1E6; --field: #8896A1;
+  --brand: #0E4F6E; --brand-hover: #0A3D56; --on-brand: #FFFFFF; --tint: #E3EEF4;
+  --danger: #B3261E; --danger-tint: #FBEAE8; --ok: #1A6B45; --ok-tint: #E2F2E9; --warn: #855000; --warn-tint: #FBEFD8;
+  --shadow: 0 1px 2px rgb(21 33 43 / .05);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --ground: #0D2420; --surface: #15332D; --ink: #E7F2EE; --muted: #A3BDB5; --line: #315149;
-  --brand: #7ADBC2; --on-brand: #0C2622; --danger: #FF9DAE;
+  --ground: #0E161D; --surface: #16212A; --raised: #1B2833; --ink: #E8EEF2; --muted: #A2B1BC; --line: #2A3944; --field: #6C7E8B;
+  --brand: #86C5E2; --brand-hover: #A6D6EC; --on-brand: #0E161D; --tint: #1D3644;
+  --danger: #FFA69E; --danger-tint: #43211F; --ok: #8AD6AE; --ok-tint: #173627; --warn: #F2C879; --warn-tint: #3D2E12;
+  --shadow: none;
   color-scheme: dark;
 }
 @theme inline {
-  --color-ground: var(--ground); --color-surface: var(--surface); --color-ink: var(--ink); --color-muted: var(--muted);
-  --color-line: var(--line); --color-brand: var(--brand); --color-on-brand: var(--on-brand); --color-danger: var(--danger); --color-sun: var(--sun);
+  --color-ground: var(--ground); --color-surface: var(--surface); --color-raised: var(--raised); --color-ink: var(--ink); --color-muted: var(--muted);
+  --color-line: var(--line); --color-brand: var(--brand); --color-on-brand: var(--on-brand); --color-tint: var(--tint);
+  --color-danger: var(--danger); --color-danger-tint: var(--danger-tint); --color-ok: var(--ok); --color-ok-tint: var(--ok-tint);
+  --color-warn: var(--warn); --color-warn-tint: var(--warn-tint);
   --font-sans: "Instrument Sans Variable", sans-serif; --font-display: "Bricolage Grotesque Variable", sans-serif;
 }
 @layer base {
-  body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); }
-  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.1; text-wrap: balance; }
-  h1 { font-size: 2rem; } h2 { font-size: 1.375rem; } h3 { font-size: 1.125rem; }
-  :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  body { background: var(--ground); color: var(--ink); font-family: var(--font-sans); line-height: 1.55; }
+  h1, h2, h3 { font-weight: 650; line-height: 1.2; letter-spacing: -.012em; text-wrap: balance; }
+  h1 { font-size: 1.75rem; } h2 { font-size: 1.1875rem; } h3 { font-size: 1rem; letter-spacing: 0; }
+  p { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: .25rem; }
+  .themed :focus-visible { outline-color: currentColor; }
   button, select, summary, input[type="color"] { cursor: pointer; }
   button:disabled { cursor: progress; opacity: .6; }
 }
 @layer components {
-  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 2.75rem; padding: .5rem 1.125rem; border-radius: .5rem; font-weight: 600; border: 2px solid var(--brand); }
+  .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1.25rem; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .375rem 1.125rem; border-radius: .5rem; font-weight: 600; font-size: .9375rem; border: 1px solid transparent; transition: background-color .12s, border-color .12s; }
   .btn-primary { background: var(--brand); color: var(--on-brand); }
-  .btn-plain { color: var(--brand); }
-  .btn-danger { border-color: var(--danger); color: var(--danger); }
-  .input { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1.5px solid var(--muted); border-radius: .375rem; background: var(--surface); color: var(--ink); }
+  .btn-primary:hover { background: var(--brand-hover); }
+  .btn-plain { background: var(--surface); color: var(--ink); border-color: var(--field); }
+  .btn-plain:hover { background: var(--tint); border-color: var(--brand); }
+  .btn-danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+  .btn-danger:hover { background: var(--danger-tint); }
+  .input { width: 100%; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid var(--field); border-radius: .5rem; background: var(--surface); color: var(--ink); }
+  .input::placeholder { color: var(--muted); opacity: .85; }
+  .input:focus-visible { outline: 3px solid var(--tint); outline-offset: 0; border-color: var(--brand); border-radius: .5rem; }
+  .input:disabled { background: var(--raised); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
   .input[aria-invalid="true"] { border-color: var(--danger); }
-  .sheet { background: var(--surface); border-radius: .75rem; padding: clamp(1rem, 3vw, 1.75rem); }
-  .link { color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-  .table { width: 100%; text-align: left; border-collapse: collapse; }
-  .table th { font-size: .875rem; color: var(--muted); font-weight: 600; padding: .5rem .75rem .5rem 0; }
-  .table td { border-top: 1px solid var(--line); padding: .75rem .75rem .75rem 0; vertical-align: top; }
+  .input[type="file"] { padding: .3125rem; }
+  .input[type="file"]::file-selector-button { border: 0; border-radius: .3125rem; background: var(--tint); color: var(--ink); font-weight: 600; min-height: 2rem; padding: 0 .875rem; margin-right: .75rem; cursor: pointer; }
+  input[type="checkbox"] { accent-color: var(--brand); }
+  .sheet { background: var(--surface); border: 1px solid var(--line); border-radius: .75rem; padding: clamp(1.125rem, 2.5vw, 1.625rem); box-shadow: var(--shadow); }
+  .sheet-flush { padding: 0; overflow-x: auto; }
+  .link { color: var(--brand); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px; }
+  .link:hover { text-decoration-color: currentColor; }
+  .table { width: 100%; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .table th { font-size: .8125rem; color: var(--muted); font-weight: 600; padding: .6875rem 1rem; background: var(--raised); border-bottom: 1px solid var(--line); white-space: nowrap; }
+  .table td { padding: .8125rem 1rem; vertical-align: top; border-top: 1px solid var(--line); }
+  .table tbody tr:first-child td { border-top: 0; }
+  .table tbody tr:hover { background: var(--raised); }
+  .table :is(th, td):first-child { padding-left: 1.5rem; }
+  .badge { display: inline-flex; align-items: center; min-height: 1.5rem; padding: .0625rem .5625rem; border-radius: .375rem; font-size: .8125rem; font-weight: 600; background: var(--tint); color: var(--ink); white-space: nowrap; }
+  .badge-ok { background: var(--ok-tint); color: var(--ok); }
+  .badge-warn { background: var(--warn-tint); color: var(--warn); }
+  .badge-danger { background: var(--danger-tint); color: var(--danger); }
+  .badge-quiet { background: var(--raised); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  .icon { width: 1.25rem; height: 1.25rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .side-link { display: flex; align-items: center; gap: .6875rem; min-height: 2.75rem; padding: .375rem .75rem; border-radius: .5rem; font-weight: 550; color: var(--muted); white-space: nowrap; }
+  .side-link:hover { background: var(--raised); color: var(--ink); }
+  .side-link[aria-current] { background: var(--tint); color: var(--ink); font-weight: 650; }
+  .tab { display: inline-flex; align-items: center; min-height: 2.75rem; border-bottom: 2px solid transparent; margin-bottom: -1px; font-weight: 550; color: var(--muted); white-space: nowrap; }
+  .tab:hover { color: var(--ink); }
+  .tab[aria-current] { color: var(--ink); border-color: var(--brand); font-weight: 650; }
 }
 
-/* Etkinlik temasının bütün renkleri .themed içinde kalır; panelin renklerine karışmaz. */
-.themed { background: var(--e-bg); color: var(--e-ink); }
+/* Etkinliğin kendi renkleri yalnızca .themed bölümünde geçerlidir; sitenin geri kalanına karışmaz. */
+.themed { background: var(--e-bg); color: var(--e-ink); position: relative; isolation: isolate; overflow: hidden; }
 .themed h1, .themed h2, .themed h3 { font-family: var(--e-font); }
+.e-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 3rem; padding: .5rem 1.5rem; border-radius: .5rem; font-weight: 650; border: 1px solid var(--e-accent); background: var(--e-accent); color: var(--e-on-accent); }
+.e-btn:hover { filter: brightness(1.07); }
+.e-btn-quiet { background: transparent; color: var(--e-ink); border-color: color-mix(in srgb, var(--e-ink) 55%, transparent); }
+.contours { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; fill: none; stroke: currentColor; stroke-width: 1.25; opacity: .13; }
 
-.e-btn { display: inline-flex; align-items: center; min-height: 3.25rem; padding: .5rem 1.75rem; border-radius: .75rem; font-weight: 700; font-size: 1.125rem; background: var(--e-ink); color: var(--e-bg); }
-
-/* Yol haritası: kampın dört aşaması, bir oyunun dünya haritası gibi. */
-.map { position: relative; display: grid; gap: 1.25rem; }
-.map-path { display: none; }
-.map li { display: grid; grid-template-columns: 4rem 1fr; gap: 1rem; align-items: center; position: relative; }
-.map li:not(:last-child)::after { content: ""; position: absolute; left: 1.875rem; top: 4rem; height: calc(100% - 2.75rem); border-left: 4px dotted currentColor; }
-.map-node { width: 4rem; height: 4rem; display: grid; place-items: center; border: 4px solid currentColor; border-radius: 1.25rem; background: var(--e-bg); position: relative; z-index: 1; }
-.map-node svg { width: 2rem; height: 2rem; }
-.map [data-state="done"] .map-node { background: var(--e-ink); color: var(--e-bg); border-color: var(--e-ink); }
-.map [data-state="current"] .map-node { background: var(--e-accent); color: var(--e-on-accent); border-color: var(--e-ink); }
-@media (min-width: 48rem) {
-  .map { grid-template-columns: repeat(4, 1fr); gap: 1rem; }
-  .map-path { display: block; position: absolute; inset: 0 0 auto 0; width: 100%; height: 11rem; overflow: visible; }
-  .map li { display: block; text-align: center; padding-top: 0; }
-  .map li:nth-of-type(even) .map-node { margin-top: 5rem; }
-  .map li:nth-of-type(odd) .map-node { margin-top: 1rem; margin-bottom: 4rem; }
-  .map li:not(:last-child)::after { content: none; }
-  .map-node { width: 5.5rem; height: 5.5rem; border-radius: 1.75rem; margin-inline: auto; margin-bottom: 0; }
-  .map-text { margin-top: 1rem; }
+/* Takvim: dört aşama gerçekten sıralı olduğu için bir çizgi üzerinde durur. */
+.steps { display: grid; }
+.steps li { position: relative; display: grid; grid-template-columns: 2.5rem 1fr; gap: 1rem; padding-bottom: 1.5rem; }
+.steps li:last-child { padding-bottom: 0; }
+.steps li:not(:last-child)::before { content: ""; position: absolute; left: calc(1.25rem - 1px); top: 2.5rem; bottom: 0; border-left: 2px solid var(--line); }
+.steps li[data-state="done"]::before { border-color: var(--brand) !important; }
+.step-node { width: 2.5rem; height: 2.5rem; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); color: var(--muted); }
+[data-state="done"] .step-node { border-color: var(--brand); color: var(--brand); }
+[data-state="current"] .step-node { background: var(--brand); border-color: var(--brand); color: var(--on-brand); box-shadow: 0 0 0 5px var(--tint); }
+@media (min-width: 52rem) {
+  .steps { grid-template-columns: repeat(4, 1fr); }
+  .steps li { display: block; padding: 0 1.25rem 0 0; }
+  .steps li:not(:last-child)::before { left: 2.5rem; right: 0; top: calc(1.25rem - 1px); bottom: auto; border-left: 0; border-top: 2px solid var(--line); }
+  .step-node { position: relative; margin-bottom: .875rem; }
 }
-.map [data-state="current"] .map-node { animation: arrive .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes arrive { from { transform: translateY(-1.5rem) rotate(-8deg); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

@@ -24,8 +24,7 @@ export default async function SelectionPage({ params, searchParams }: { params: 
     </section>
   );
   return (
-    <Page title={`${event.name}: seçim ön izlemesi`}>
-      <p><Link className="link" href={`/panel/etkinlikler/${id}/basvurular`}>Başvurulara dön</Link></p>
+    <Page title={`${event.name}: seçim ön izlemesi`} back={{ href: `/panel/etkinlikler/${id}/basvurular`, label: "Başvurulara dön" }}>
       <form className="flex flex-wrap items-end gap-3"><label className="grid gap-1 font-semibold">Kategori başına yedek<input className="input font-normal max-w-40" type="number" name="yedek" min={0} max={200} defaultValue={p.waitlistSize} /></label><button className="btn btn-plain">Yeniden hesapla</button></form>
       <section className="sheet">
         {!p.closed ? <p>Listeler, başvuru süresi bittikten sonra uygulanabilir.</p>

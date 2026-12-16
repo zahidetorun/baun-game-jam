@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Giriş yap" };
 export default async function Page({ searchParams }: { searchParams: Promise<{ durum?: string }> }) {
   if (await getActor()) redirect("/panel");
   return (
-    <div className="sheet w-[min(100%-2rem,26rem)] m-auto">
+    <div className="sheet w-[min(100%-2rem,26rem)] m-auto my-12 md:my-auto">
       <h1 className="mb-5">Giriş yap</h1>
       {(await searchParams).durum === "parola-belirlendi" && <p role="status" className="mb-4 font-semibold text-brand">Parolanız belirlendi. Şimdi giriş yapabilirsiniz.</p>}
       <ActionForm action={loginAction}>

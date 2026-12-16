@@ -8,7 +8,7 @@ export const metadata = { title: "Başvuruyu aç", robots: { index: false } };
 export default async function OpenPage({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: Promise<{ token?: string }> }) {
   const { slug } = await params, { token } = await searchParams;
   return (
-    <div className="sheet w-[min(100%-2rem,26rem)] m-auto">
+    <div className="sheet w-[min(100%-2rem,26rem)] m-auto my-12 md:my-auto">
       <h1 className="mb-4">Başvuru formu</h1>
       <p className="mb-5">E-postanız doğrulandı. Formu bu cihazda 3 saat boyunca açık tutabilirsiniz.</p>
       <ActionForm action={openLinkAction}>
