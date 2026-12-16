@@ -6,10 +6,11 @@ import type { ApplicationConfig, GithubSummary } from "@/lib/application";
 import type { EventSettings } from "@/lib/settings";
 import type { EventTheme } from "@/lib/theme";
 
-import { at, createdAt, id, roleEnum } from "./columns";
+import { at, categoryEnum, createdAt, id, roleEnum } from "./columns";
 
-export { roleEnum };
+export { categoryEnum, roleEnum };
 export * from "./schema-camp";
+export * from "./schema-jam";
 
 export const eventStatusEnum = pgEnum("event_status", ["draft", "published", "archived"]);
 export const tokenPurposeEnum = pgEnum("token_purpose", ["activation", "password_reset"]);
@@ -142,10 +143,9 @@ export const emailOutbox = pgTable("email_outbox", {
 
 // ───────────── Başvuru ve seçim ─────────────
 
-export const categoryEnum = pgEnum("application_category", ["programmer", "designer"]);
 export const studentCheckEnum = pgEnum("student_check", ["pending", "verified", "rejected"]);
 export const applicationStatusEnum = pgEnum("application_status", [
-  "submitted", "accepted", "confirmed", "declined", "expired", "waitlisted", "rejected",
+  "submitted", "accepted", "confirmed", "declined", "expired", "waitlisted", "rejected", "withdrawn",
 ]);
 
 export const faculties = pgTable("faculties", {

@@ -12,6 +12,11 @@ const ACTIONS: Record<string, string> = {
   "application.submitted": "Başvuru yapıldı", "application.updated": "Başvuru güncellendi", "application.withdrawn": "Başvuru geri çekildi", "application.reviewed": "Adayı puanladı",
   "application.student_check": "Öğrencilik kontrolü yaptı", "application.accepted": "Aday davet edildi", "application.waitlisted": "Aday yedeğe alındı", "application.rejected": "Başvuru kabul edilmedi",
   "application.confirmed": "Katılımını onayladı", "application.declined": "Daveti reddetti", "application.expired": "Davetin süresi doldu", "application.exported": "Başvuruları dışa aktardı", "transcript.viewed": "Transkript açtı",
+  "event.settings_changed": "Etkinlik kuralını değiştirdi", "template.changed": "E-posta şablonunu değiştirdi", "training.created": "Eğitim ekledi", "training.updated": "Eğitimi düzenledi", "training.cancelled": "Eğitimi iptal etti",
+  "pay.rate_changed": "Ücret tarifesini değiştirdi", "pay.minutes_recorded": "Eğitim süresi girdi", "pay.approved": "Hakediş onayladı", "pay.paid": "Ödeme işaretledi", "pay.corrected": "Hakediş düzeltti",
+  "team.generated": "Takım taslağı oluşturdu", "team.applied": "Takımları kurdu", "team.member_moved": "Takım üyesini taşıdı", "participant.left": "Katılımcı ayrıldı", "jam.theme_set": "Yarışma temasını ayarladı", "jam.extended": "Süre uzattı",
+  "game.version_submitted": "Oyun sürümü teslim etti", "game.finalized": "Sürüm kesinleşti", "game.unfinalized": "Kesinleştirmeyi geri aldı", "game.published": "Oyunu yayımladı", "game.unpublished": "Oyunu yayından kaldırdı",
+  "jury.criteria_changed": "Jüri kriterlerini değiştirdi", "jury.submitted": "Jüri değerlendirmesini onayladı", "jury.reopened": "Jüri değerlendirmesini yeniden açtı", "jury.results_finalized": "Sonuçları kesinleştirdi",
   "email.retry": "E-postayı yeniden gönderdi",
 };
 

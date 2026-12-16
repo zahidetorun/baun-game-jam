@@ -11,6 +11,10 @@ export function eventMenu(actor: Actor, eventId: string): NavItem[] {
     [has("organizer", "participant"), { href: "/yoklama", label: "Devam durumu", icon: "check" }],
     [has("organizer", "instructor", "assistant"), { href: "/hakedis", label: "Hakediş", icon: "wallet" }],
     [has("organizer", "participant"), { href: "/girdiler", label: "Yaratıcı girdiler", icon: "bulb" }],
+    [true, { href: "/takimlar", label: "Takımlar", icon: "users" }],
+    [true, { href: "/yarisma", label: "Yarışma", icon: "gamepad" }],
+    [can(actor, "jam.monitor", eventId), { href: "/oyunlar", label: "Oyunlar", icon: "box" }],
+    [has("organizer", "jury"), { href: "/juri", label: "Jüri ve sonuçlar", icon: "scale" }],
     [can(actor, "application.configure", eventId), { href: "/basvuru-ayarlari", label: "Başvuru ayarları", icon: "form" }],
     [can(actor, "event.update", eventId), { href: "/kurallar", label: "Kurallar", icon: "sliders" }],
   ];
