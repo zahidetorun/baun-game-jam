@@ -1,19 +1,22 @@
 import { eq, sql } from "drizzle-orm";
+import { writeFile } from "node:fs/promises";
+import yazl from "yazl";
 import { expect } from "vitest";
 import { DEFAULT_CONFIG, type ApplicationConfig } from "@/lib/application";
 import type { Role } from "@/lib/roles";
 import { DEFAULT_THEME } from "@/lib/theme";
 import { hashPassword } from "@/server/auth/crypto";
 import { db } from "@/server/db";
-import { applications, applicationSettings, departments, events, faculties, roleAssignments, users } from "@/server/db/schema";
+import { applications, applicationSettings, departments, events, faculties, files, teamMembers, teams, roleAssignments, users } from "@/server/db/schema";
 import { initSettings } from "@/server/modules/application-settings";
 import { login, resolveSession } from "@/server/modules/auth";
+import { locate } from "@/server/modules/files";
 
 export const PASSWORD = "uzun-bir-parola-7";
 const passwordHash = hashPassword(PASSWORD);
 let n = 0;
 
-export const resetDb = () => db().execute(sql`truncate pay_corrections, pay_entries, attendance_history, trainings, notifications, email_templates, creative_inputs, event_settings, github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
+export const resetDb = () => db().execute(sql`truncate votes, vote_links, event_results, game_results, award_winners, awards, jury_scores, jury_reviews, jury_criteria, game_versions, games, jam_extensions, jam_themes, support_requests, teams, team_runs, pay_corrections, pay_entries, attendance_history, trainings, notifications, email_templates, creative_inputs, event_settings, github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
 
 export async function makeUser(...roles: [Role, string | null][]) {
   const email = `kisi${++n}@jam.test`;
@@ -63,3 +66,33 @@ const iso = (d: Date) => new Date(d.getTime() + 3 * H).toISOString().slice(0, 16
 export const trainingForm = (offset: number, staff: string[] = [], set: Record<string, unknown> = {}) => ({
   title: "Unity'ye giriş", description: "", location: "Lab 2", startsAt: iso(new Date(Date.now() + offset * H)), endsAt: iso(new Date(Date.now() + (offset + 2) * H)), countsAttendance: true, staff, ...set,
 });
+
+/** Yarışması süren (veya bitmiş) etkinlik. */
+export const makeJam = (state: "running" | "ended" | "results", config: Partial<ApplicationConfig> = {}) => {
+  const t = (h: number) => new Date(Date.now() + h * H), end = state === "running" ? 10 : state === "ended" ? -1 : -5;
+  return makePublished(false, { applicationStart: t(-900), applicationEnd: t(-800), trainingStart: t(-700), trainingEnd: t(-500), jamStart: t(-48), jamEnd: t(end), resultsAt: t(state === "results" ? -1 : 24) }, config);
+};
+/** Katılımını onaylamış, kategorisi belli kişi. */
+export async function makeParticipant(eventId: string, category: "programmer" | "designer" = "programmer", set: Partial<typeof applications.$inferInsert> = {}) {
+  const user = await makeUser(["participant", eventId]);
+  await makeApplication(eventId, { category, status: "confirmed", userId: user.id, confirmBy: new Date(), ...set });
+  return user;
+}
+export async function makeTeam(eventId: string, name = `Takım ${++n}`) {
+  const user = await makeParticipant(eventId);
+  const [team] = await db().insert(teams).values({ eventId, name }).returning();
+  await db().insert(teamMembers).values({ teamId: team!.id, eventId, userId: user.id, category: "programmer" });
+  return { team: team!, user, actor: (await signIn(user.email)).actor };
+}
+export const makeZip = (entries: Record<string, string | Buffer>) => new Promise<Buffer>((resolve, reject) => {
+  const zip = new yazl.ZipFile(), chunks: Buffer[] = [];
+  for (const [name, body] of Object.entries(entries)) zip.addBuffer(Buffer.from(body), name);
+  zip.end(); zip.outputStream.on("data", (c: Buffer) => chunks.push(c)).on("end", () => resolve(Buffer.concat(chunks))).on("error", reject);
+});
+/** Yükleme ucunu atlayıp, bağlanmamış dosya kaydı oluşturur. */
+export async function makeFile(ownerId: string, kind: "image" | "video" | "document" | "game", bytes = Buffer.from("x")) {
+  const storageKey = `test-${++n}.bin`;
+  const [row] = await db().insert(files).values({ storageKey, originalName: "dosya.zip", mime: "application/zip", size: bytes.length, sha256: "0".repeat(64), kind, scope: "owner", ownerId }).returning();
+  await writeFile(locate(storageKey), bytes);
+  return row!.id;
+}
