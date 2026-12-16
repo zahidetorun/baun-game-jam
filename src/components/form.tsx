@@ -1,5 +1,5 @@
 "use client";
-import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef } from "react";
+import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState } from "react";
 import type { FormAction, FormState } from "@/lib/form-state";
 
 const Context = createContext<{ state: FormState; pending: boolean }>({ state: null, pending: false });
@@ -31,10 +31,10 @@ export function Submit({ children, className = "btn btn-primary" }: { children: 
   return <button className={className} disabled={pending}>{pending ? "Bekleyin…" : children}</button>;
 }
 
-type FieldProps = { label: string; name: string; hint?: string; options?: Record<string, string>; rows?: number }
+type FieldProps = { label: string; name: string; hint?: string; options?: Record<string, string>; groups?: { label: string; options: Record<string, string> }[]; rows?: number }
   & Omit<React.ComponentProps<"input">, "name">;
 
-export function Field({ label, name, hint, options, rows, className = "", ...rest }: FieldProps) {
+export function Field({ label, name, hint, options, groups, rows, className = "", ...rest }: FieldProps) {
   const id = useId();
   const error = useContext(Context).state?.fields?.[name];
   const described = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(" ") || undefined;
@@ -42,14 +42,46 @@ export function Field({ label, name, hint, options, rows, className = "", ...res
   return (
     <div className={className}>
       <label htmlFor={id} className="block font-semibold mb-1">{label}</label>
-      {options ? (
+      {options || groups ? (
         <select {...common} defaultValue={rest.defaultValue}>
-          {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          {Object.entries(options ?? {}).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+          {groups?.map((g) => <optgroup key={g.label} label={g.label}>{Object.entries(g.options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}</optgroup>)}
         </select>
       ) : rows ? <textarea {...common} rows={rows} defaultValue={rest.defaultValue} />
         : <input {...rest} {...common} className={rest.type === "color" ? "input p-1" : "input"} />}
       {hint && <p id={`${id}-h`} className="text-sm text-muted mt-1">{hint}</p>}
       {error && <p id={`${id}-e`} className="text-sm text-danger font-semibold mt-1">{error}</p>}
+    </div>
+  );
+}
+
+export function Check({ label, name, defaultChecked, value }: { label: React.ReactNode; name: string; defaultChecked?: boolean; value?: string }) {
+  const id = useId();
+  const error = useContext(Context).state?.fields?.[name];
+  return (
+    <div>
+      <label className="flex items-start gap-3 py-2"><input type="checkbox" className="size-5 mt-0.5 shrink-0" name={name} value={value} defaultChecked={defaultChecked} aria-invalid={!!error} aria-describedby={error && id} /><span>{label}</span></label>
+      {error && <p id={id} className="text-sm text-danger font-semibold">{error}</p>}
+    </div>
+  );
+}
+
+export function PdfField({ label, name, hint, maxBytes }: { label: string; name: string; hint?: string; maxBytes: number }) {
+  const id = useId();
+  const [problem, setProblem] = useState("");
+  const serverError = useContext(Context).state?.fields?.[name];
+  const error = problem || serverError;
+  return (
+    <div>
+      <label htmlFor={id} className="block font-semibold mb-1">{label}</label>
+      <input id={id} name={name} type="file" accept="application/pdf,.pdf" className="input" aria-invalid={!!error} aria-describedby={`${id}-h ${id}-e`} onChange={(e) => {
+        // Sunucu yeniden denetler; buradaki kontrol büyük dosyanın boşuna yüklenmesini önler.
+        const tooBig = (e.target.files?.[0]?.size ?? 0) > maxBytes;
+        setProblem(tooBig ? "Dosya çok büyük. En fazla 10 MB olabilir." : "");
+        if (tooBig) e.target.value = "";
+      }} />
+      <p id={`${id}-h`} className="text-sm text-muted mt-1">{hint}</p>
+      <p id={`${id}-e`} className="text-sm text-danger font-semibold mt-1 empty:hidden">{error}</p>
     </div>
   );
 }

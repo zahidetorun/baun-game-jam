@@ -9,9 +9,9 @@ export const Page = ({ title, children, aside }: { title: string; children: Reac
 
 export const Empty = ({ children }: { children: React.ReactNode }) => <p className="sheet text-muted">{children}</p>;
 
-export function Pager({ page, total, pageSize, q }: { page: number; total: number; pageSize: number; q?: string }) {
+export function Pager({ page, total, pageSize, query }: { page: number; total: number; pageSize: number; query?: Record<string, string> }) {
   const last = Math.max(1, Math.ceil(total / pageSize));
-  const href = (p: number) => ({ query: { ...(q && { q }), sayfa: p } });
+  const href = (p: number) => ({ query: { ...query, sayfa: p } });
   return (
     <nav aria-label="Sayfalar" className="flex items-center gap-4">
       {page > 1 && <Link className="link py-2" href={href(page - 1)}>Önceki</Link>}
@@ -21,3 +21,9 @@ export function Pager({ page, total, pageSize, q }: { page: number; total: numbe
   );
 }
 export const pageNumber = (v: unknown) => Math.min(100_000, Math.max(1, Math.floor(Number(v)) || 1));
+
+export function EventTabs({ id, show }: { id: string; show: { review: boolean; configure: boolean } }) {
+  const base = `/panel/etkinlikler/${id}`;
+  const tabs = [[base, "Etkinlik"], ...(show.review ? [[`${base}/basvurular`, "Başvurular"]] : []), ...(show.configure ? [[`${base}/basvuru-ayarlari`, "Başvuru ayarları"]] : [])] as [string, string][];
+  return tabs.length < 2 ? null : <nav aria-label="Etkinlik bölümleri" className="flex flex-wrap gap-x-6">{tabs.map(([href, label]) => <Link key={href} href={href} className="link py-2">{label}</Link>)}</nav>;
+}

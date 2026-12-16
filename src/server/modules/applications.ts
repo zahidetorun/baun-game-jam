@@ -118,8 +118,8 @@ export function applicationSchema(config: ApplicationConfig, email: string) {
 export async function submitApplication(access: Access, input: unknown, transcript: Upload | null) {
   const { config } = await loadSettings(db(), access.eventId);
   const { consent: _, ...data } = applicationSchema(config, access.email).parse(input);
-  const [existing] = await ownApplication(db(), access);
-  if (!transcript && !existing?.transcriptId) throw new AppError("INVALID", "İşaretli alanları düzeltin.", { transcript: "Transkriptinizi PDF olarak ekleyin." });
+  const [known] = await ownApplication(db(), access);
+  if (!transcript && !known?.transcriptId) throw new AppError("INVALID", "İşaretli alanları düzeltin.", { transcript: "Transkriptinizi PDF olarak ekleyin." });
   const stored = transcript ? await storePdf(transcript) : null;
   let cleanup = async () => {};
   try {
@@ -127,6 +127,9 @@ export async function submitApplication(access: Access, input: unknown, transcri
       // Paylaşımlı kilit: süre kontrolüyle kayıt arasında etkinlik değiştirilemez, başvurular birbirini bekletmez.
       const [event] = await tx.select().from(events).where(eq(events.id, access.eventId)).for("share");
       if (!event || !isOpen(event)) throw new AppError("CONFLICT", "Başvuru süresi dışında işlem yapılamaz.");
+      // Kilitli ve güncel okuma: eş zamanlı iki güncelleme aynı eski dosyayı silmeye çalışmaz.
+      const [existing] = await ownApplication(tx, access).for("update");
+      if (!existing && !stored) throw new AppError("CONFLICT", "Başvurunuz bu sırada geri çekildi. Transkriptinizi ekleyip yeniden gönderin.");
       const [department] = await tx.select({ id: departments.id }).from(departments).where(and(eq(departments.id, data.departmentId), eq(departments.isActive, true)));
       if (!department) throw new AppError("INVALID", "İşaretli alanları düzeltin.", { departmentId: "Bölümünüzü listeden seçin." });
       const [file] = stored ? await tx.insert(files).values(stored.record).returning({ id: files.id }) : [];

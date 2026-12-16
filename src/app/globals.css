@@ -41,6 +41,8 @@
 .themed { background: var(--e-bg); color: var(--e-ink); }
 .themed h1, .themed h2, .themed h3 { font-family: var(--e-font); }
 
+.e-btn { display: inline-flex; align-items: center; min-height: 3.25rem; padding: .5rem 1.75rem; border-radius: .75rem; font-weight: 700; font-size: 1.125rem; background: var(--e-ink); color: var(--e-bg); }
+
 /* Yol haritası: kampın dört aşaması, bir oyunun dünya haritası gibi. */
 .map { position: relative; display: grid; gap: 1.25rem; }
 .map-path { display: none; }

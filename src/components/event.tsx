@@ -1,8 +1,10 @@
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { formatDate } from "@/lib/dates";
 import { eventPhases, nextMilestone, type Phase } from "@/lib/phases";
 import { FONTS, readableOn, type EventTheme } from "@/lib/theme";
 import type { EventRow } from "@/server/modules/events";
+import { isOpen } from "@/server/modules/applications";
 import { Countdown } from "./countdown";
 
 export const themeStyle = (t: EventTheme) => ({
@@ -55,6 +57,9 @@ export function EventPage({ event }: { event: EventRow }) {
           <div>
             <h1 className={compact ? "text-4xl" : poster ? "text-[clamp(3rem,13vw,9rem)] leading-[.9]" : "text-[clamp(2.75rem,8vw,5.5rem)] leading-[.95]"}>{event.name}</h1>
             <p className="mt-6 text-xl max-w-[40ch]">{event.summary}</p>
+            {event.status === "published" && (isOpen(event, now)
+              ? <Link href={`/etkinlik/${event.slug}/basvuru`} className="e-btn mt-6">Başvur</Link>
+              : event.applicationEnd && now >= event.applicationEnd && <Link href={`/etkinlik/${event.slug}/basvuru`} className="inline-block mt-5 py-2 font-semibold underline underline-offset-4">Başvurumu görüntüle</Link>)}
           </div>
           {milestone && <Countdown label={milestone.label} at={milestone.at.toISOString()} now={now.toISOString()} />}
         </header>
