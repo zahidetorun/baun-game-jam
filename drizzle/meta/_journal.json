@@ -15,6 +15,13 @@
       "when": 1797370074303,
       "tag": "0001_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797433786710,
+      "tag": "0002_applications",
+      "breakpoints": true
     }
   ]
 }

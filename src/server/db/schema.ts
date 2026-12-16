@@ -1,7 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
-  bigserial, boolean, check, index, integer, jsonb, pgEnum, pgTable, text, timestamp, unique, uniqueIndex, uuid,
+  bigserial, boolean, check, index, integer, jsonb, numeric, pgEnum, pgTable, primaryKey, text, timestamp, unique, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
+import type { ApplicationConfig, GithubSummary } from "@/lib/application";
 import type { EventTheme } from "@/lib/theme";
 
 const id = () => uuid().primaryKey().defaultRandom();
@@ -138,3 +139,131 @@ export const emailOutbox = pgTable("email_outbox", {
   sentAt: at(),
   createdAt: createdAt(),
 }, (t) => [index("email_outbox_queue_idx").on(t.status, t.nextAttemptAt)]);
+
+// ───────────── Başvuru ve seçim ─────────────
+
+export const categoryEnum = pgEnum("application_category", ["programmer", "designer"]);
+export const studentCheckEnum = pgEnum("student_check", ["pending", "verified", "rejected"]);
+export const applicationStatusEnum = pgEnum("application_status", [
+  "submitted", "accepted", "confirmed", "declined", "expired", "waitlisted", "rejected",
+]);
+
+export const faculties = pgTable("faculties", {
+  id: id(),
+  name: text().notNull().unique(),
+  isActive: boolean().notNull().default(true),
+});
+export const departments = pgTable("departments", {
+  id: id(),
+  facultyId: uuid().notNull().references(() => faculties.id, { onDelete: "restrict" }),
+  name: text().notNull(),
+  isActive: boolean().notNull().default(true),
+}, (t) => [unique("departments_unique").on(t.facultyId, t.name)]);
+
+/** Dosyanın kendisi diskte, web kökünün dışında ve rastgele adla durur. */
+export const files = pgTable("files", {
+  id: id(),
+  storageKey: text().notNull().unique(),
+  originalName: text().notNull(),
+  mime: text().notNull(),
+  size: integer().notNull(),
+  sha256: text().notNull(),
+  createdAt: createdAt(),
+});
+
+export const applicationSettings = pgTable("application_settings", {
+  eventId: uuid().primaryKey().references(() => events.id, { onDelete: "cascade" }),
+  config: jsonb().$type<ApplicationConfig>().notNull(),
+  updatedAt: createdAt(),
+});
+
+export const evaluationCriteria = pgTable("evaluation_criteria", {
+  id: id(),
+  eventId: uuid().notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text().notNull(),
+  maxScore: integer().notNull(),
+  weight: integer().notNull(),
+  position: integer().notNull(),
+}, (t) => [
+  unique("evaluation_criteria_position_unique").on(t.eventId, t.position),
+  check("evaluation_criteria_check", sql`${t.maxScore} between 1 and 100 and ${t.weight} between 1 and 100`),
+]);
+
+/** E-posta sahipliğini kanıtlayan bağlantı; açılınca kısa ömürlü bir başvuru oturumuna dönüşür. */
+export const applicationAccess = pgTable("application_access", {
+  id: id(),
+  eventId: uuid().notNull().references(() => events.id, { onDelete: "cascade" }),
+  email: text().notNull(),
+  linkHash: text().notNull().unique(),
+  linkExpiresAt: at().notNull(),
+  usedAt: at(),
+  sessionHash: text().unique(),
+  sessionExpiresAt: at(),
+  createdAt: createdAt(),
+}, (t) => [index("application_access_email_idx").on(t.eventId, t.email)]);
+
+export const applications = pgTable("applications", {
+  id: id(),
+  eventId: uuid().notNull().references(() => events.id, { onDelete: "restrict" }),
+  email: text().notNull(),
+  studentNo: text().notNull(),
+  name: text().notNull(),
+  phone: text().notNull(),
+  departmentId: uuid().notNull().references(() => departments.id, { onDelete: "restrict" }),
+  classYear: integer().notNull(),
+  gpa: numeric({ precision: 3, scale: 2 }).notNull(),
+  category: categoryEnum().notNull(),
+  transcriptId: uuid().references(() => files.id, { onDelete: "set null" }),
+  githubUrl: text(),
+  portfolioUrl: text(),
+  experience: text(),
+  tools: text(),
+  motivation: text(),
+  /** Etkinliğe özel soruların yanıtları: soru kimliği → yanıt. */
+  answers: jsonb().$type<Record<string, string>>().notNull().default({}),
+  consentAt: at().notNull(),
+  studentCheck: studentCheckEnum().notNull().default("pending"),
+  status: applicationStatusEnum().notNull().default("submitted"),
+  waitlistRank: integer(),
+  decisionReason: text(),
+  decidedAt: at(),
+  confirmBy: at(),
+  respondedAt: at(),
+  userId: uuid().references(() => users.id, { onDelete: "restrict" }),
+  createdAt: createdAt(),
+  updatedAt: createdAt(),
+}, (t) => [
+  unique("applications_student_unique").on(t.eventId, t.studentNo),
+  uniqueIndex("applications_email_unique").on(t.eventId, sql`lower(${t.email})`),
+  uniqueIndex("applications_waitlist_unique").on(t.eventId, t.category, t.waitlistRank).where(sql`${t.status} = 'waitlisted'`),
+  index("applications_list_idx").on(t.eventId, t.category, t.status),
+  index("applications_student_idx").on(t.studentNo),
+  index("applications_confirm_idx").on(t.confirmBy).where(sql`${t.status} = 'accepted'`),
+  check("applications_gpa_check", sql`${t.gpa} between 0 and 4`),
+  check("applications_class_check", sql`${t.classYear} between 1 and 6`),
+  check("applications_invite_check", sql`${t.status} not in ('accepted', 'confirmed') or (${t.userId} is not null and ${t.confirmBy} is not null)`),
+  check("applications_waitlist_check", sql`(${t.status} = 'waitlisted') = (${t.waitlistRank} is not null)`),
+]);
+
+export const reviews = pgTable("reviews", {
+  id: id(),
+  applicationId: uuid().notNull().references(() => applications.id, { onDelete: "cascade" }),
+  reviewerId: uuid().notNull().references(() => users.id, { onDelete: "restrict" }),
+  /** Yalnızca yazan görür. */
+  privateNote: text().notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: createdAt(),
+}, (t) => [unique("reviews_unique").on(t.applicationId, t.reviewerId)]);
+
+export const reviewScores = pgTable("review_scores", {
+  reviewId: uuid().notNull().references(() => reviews.id, { onDelete: "cascade" }),
+  criterionId: uuid().notNull().references(() => evaluationCriteria.id, { onDelete: "restrict" }),
+  score: integer().notNull(),
+}, (t) => [primaryKey({ columns: [t.reviewId, t.criterionId] }), check("review_scores_check", sql`${t.score} >= 0`)]);
+
+/** GitHub kapalıyken son bilinen özet gösterilir. */
+export const githubCache = pgTable("github_cache", {
+  login: text().primaryKey(),
+  data: jsonb().$type<GithubSummary>().notNull(),
+  fetchedAt: createdAt(),
+});

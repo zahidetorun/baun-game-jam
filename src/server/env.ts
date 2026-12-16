@@ -5,6 +5,10 @@ const schema = z.object({
   APP_URL: z.url().default("http://localhost:3000"),
   SMTP_URL: z.string().optional().transform((v) => v || undefined),
   MAIL_FROM: z.string().default("BAÜN Game Jam <jam@example.test>"),
+  STORAGE_DIR: z.string().default("./storage"),
+  /** clamd adresi, örn. localhost:3310. Tanımlıysa her yükleme taranır; tarayıcı yanıt vermezse dosya reddedilir. */
+  CLAMAV_HOST: z.string().optional().transform((v) => v || undefined),
+  GITHUB_TOKEN: z.string().optional().transform((v) => v || undefined),
   TRUST_PROXY: z.enum(["0", "1"]).default("0").transform((v) => v === "1"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });
