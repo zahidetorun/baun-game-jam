@@ -56,7 +56,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
           })}
         </ul>
       )}
-      <Pager page={page} total={total} pageSize={pageSize} q={q} />
+      <Pager page={page} total={total} pageSize={pageSize} query={q ? { q } : {}} />
     </Page>
   );
 }

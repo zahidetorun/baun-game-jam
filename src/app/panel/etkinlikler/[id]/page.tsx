@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ActionForm, ConfirmForm, Field, Submit } from "@/components/form";
-import { Page } from "@/components/ui";
+import { EventTabs, Page } from "@/components/ui";
 import { toLocalInput } from "@/lib/dates";
 import { ROLE_LABELS, STAFF_ROLES, STATUS_LABELS } from "@/lib/roles";
 import { FONTS, LAYOUTS } from "@/lib/theme";
@@ -31,6 +31,7 @@ export default async function EventEditPage({ params }: { params: Promise<{ id: 
   );
   return (
     <Page title={`${event.name} ${event.year}`} aside={<Link className="btn btn-plain" href={`/panel/etkinlikler/${id}/onizleme`}>Ön izle</Link>}>
+      <EventTabs id={id} show={{ review: can(actor, "application.review", id), configure: can(actor, "application.configure", id) }} />
       <section className="sheet flex flex-wrap items-center gap-3">
         <p className="mr-auto"><strong>{STATUS_LABELS[event.status]}</strong>{event.status !== "draft" && <> <Link className="link" href={`/etkinlik/${event.slug}`}>Sayfayı aç</Link></>}</p>
         {editable && event.status === "draft" && status("published", "Yayınla", "Etkinlik sayfası herkese açılır.")}

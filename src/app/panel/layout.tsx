@@ -9,6 +9,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const links = actor.mustChangePassword ? [] : [
     ["/panel", "Genel bakış"], ["/panel/etkinlikler", "Etkinlikler"],
     ...(can(actor, "user.manage") ? [["/panel/kullanicilar", "Kullanıcılar"]] : []),
+    ...(can(actor, "catalog.manage") ? [["/panel/fakulteler", "Fakülteler"]] : []),
     ...(can(actor, "email.manage") ? [["/panel/epostalar", "E-postalar"]] : []),
     ...(can(actor, "audit.view") ? [["/panel/denetim", "İşlem geçmişi"]] : []),
     ["/panel/profil", "Profilim"],
