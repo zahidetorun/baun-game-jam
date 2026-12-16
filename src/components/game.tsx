@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Player } from "./player";
 import { Facts } from "./ui";
 import { CATEGORY_LABELS } from "@/lib/application";
-import { formatDateTime } from "@/lib/dates";
+import { formatDateTime, formatSize } from "@/lib/dates";
 import { playUrl, youtubeId, type GameDetails } from "@/server/modules/games";
 
 /** Yetki denetimi /dosya ucunda yapılır; next/image yeniden sıkıştırmaz, dosya zaten WebP'dir. */
@@ -24,7 +24,7 @@ export function GameView({ d, showPeople = true }: { d: GameDetails; showPeople?
         </div>
         <div className="grid gap-6">
           <div className="sheet grid gap-4"><dl className="grid gap-3">{([["Takım", d.team.name], ["Tür", g.genre], ["Oyun motoru", g.engine], ["Teknolojiler", g.technologies]] as [string, string][]).filter(([, v]) => v).map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="font-medium break-words">{v}</dd></div>)}</dl>
-            {final?.fileId && <a className="btn btn-primary" href={`/dosya/${final.fileId}`}>Oyunu indir ({Math.max(1, Math.round((final.size ?? 0) / 1048576))} MB)</a>}
+            {final?.fileId && <a className="btn btn-primary" href={`/dosya/${final.fileId}`}>Oyunu indir ({formatSize(final.size ?? 0)})</a>}
             {final?.downloadUrl && <a className="btn btn-plain" href={final.downloadUrl} target="_blank" rel="noopener noreferrer nofollow">İndirme sayfası</a>}
             {g.repoUrl && <a className="link break-all" href={g.repoUrl} target="_blank" rel="noopener noreferrer nofollow">Kaynak kodu</a>}
             {final && <p className="text-sm text-muted">Sürüm {final.number}, {formatDateTime(final.createdAt)}</p>}</div>

@@ -2,7 +2,7 @@
 import { createContext, startTransition, useActionState, useContext, useEffect, useId, useRef, useState } from "react";
 import type { FormAction, FormState } from "@/lib/form-state";
 
-const Context = createContext<{ state: FormState; pending: boolean }>({ state: null, pending: false });
+export const FormContext = createContext<{ state: FormState; pending: boolean }>({ state: null, pending: false });
 
 export function ActionForm({ action, children, className, resetOnSuccess }: {
   action: FormAction; children: React.ReactNode; className?: string; resetOnSuccess?: boolean;
@@ -20,14 +20,14 @@ export function ActionForm({ action, children, className, resetOnSuccess }: {
       const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
       startTransition(() => dispatch(data));
     }}>
-      <Context value={{ state, pending }}>{children}</Context>
+      <FormContext value={{ state, pending }}>{children}</FormContext>
       <p role="status" className={`mt-3 font-semibold empty:hidden ${state?.ok ? "text-brand" : "text-danger"}`}>{state?.message}</p>
     </form>
   );
 }
 
 export function Submit({ children, className = "btn btn-primary" }: { children: React.ReactNode; className?: string }) {
-  const { pending } = useContext(Context);
+  const { pending } = useContext(FormContext);
   return <button className={className} disabled={pending}>{pending ? "Bekleyin…" : children}</button>;
 }
 
@@ -36,9 +36,9 @@ type FieldProps = { label: string; name: string; hint?: string; options?: Record
 
 export function Field({ label, name, hint, options, groups, rows, className = "", ...rest }: FieldProps) {
   const id = useId();
-  const error = useContext(Context).state?.fields?.[name];
+  const error = useContext(FormContext).state?.fields?.[name];
   const described = [hint && `${id}-h`, error && `${id}-e`].filter(Boolean).join(" ") || undefined;
-  const common = { id, name, "aria-invalid": !!error, "aria-describedby": described, className: "input" };
+  const common = { id, name, required: rest.required, "aria-invalid": !!error, "aria-describedby": described, className: "input" };
   return (
     <div className={className}>
       <label htmlFor={id} className="block font-semibold mb-1">{label}</label>
@@ -57,7 +57,7 @@ export function Field({ label, name, hint, options, groups, rows, className = ""
 
 export function Check({ label, name, defaultChecked, value }: { label: React.ReactNode; name: string; defaultChecked?: boolean; value?: string }) {
   const id = useId();
-  const error = useContext(Context).state?.fields?.[name];
+  const error = useContext(FormContext).state?.fields?.[name];
   return (
     <div>
       <label className="flex items-start gap-3 py-2"><input type="checkbox" className="size-5 mt-0.5 shrink-0" name={name} value={value} defaultChecked={defaultChecked} aria-invalid={!!error} aria-describedby={error && id} /><span>{label}</span></label>
@@ -66,15 +66,15 @@ export function Check({ label, name, defaultChecked, value }: { label: React.Rea
   );
 }
 
-export function PdfField({ label, name, hint, maxBytes }: { label: string; name: string; hint?: string; maxBytes: number }) {
+export function PdfField({ label, name, hint, maxBytes, required }: { label: string; name: string; hint?: string; maxBytes: number; required?: boolean }) {
   const id = useId();
   const [problem, setProblem] = useState("");
-  const serverError = useContext(Context).state?.fields?.[name];
+  const serverError = useContext(FormContext).state?.fields?.[name];
   const error = problem || serverError;
   return (
     <div>
       <label htmlFor={id} className="block font-semibold mb-1">{label}</label>
-      <input id={id} name={name} type="file" accept="application/pdf,.pdf" className="input" aria-invalid={!!error} aria-describedby={`${id}-h ${id}-e`} onChange={(e) => {
+      <input id={id} name={name} type="file" required={required} accept="application/pdf,.pdf" className="input" aria-invalid={!!error} aria-describedby={`${id}-h ${id}-e`} onChange={(e) => {
         // Sunucu yeniden denetler; buradaki kontrol büyük dosyanın boşuna yüklenmesini önler.
         const tooBig = (e.target.files?.[0]?.size ?? 0) > maxBytes;
         setProblem(tooBig ? "Dosya çok büyük. En fazla 10 MB olabilir." : "");

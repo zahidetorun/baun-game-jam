@@ -9,6 +9,7 @@ import {
   applications, applicationSettings, departments, evaluationCriteria, events, faculties, files, reviews, reviewScores, roleAssignments, users,
 } from "@/server/db/schema";
 import { seedCamp } from "./seed/camp";
+import { memberFactory, NEW_GAMES, OLD_GAMES, seedJam } from "./seed/jam";
 import { storePdf } from "@/server/modules/files";
 
 // Bütün kişiler uydurmadır; .test uzantısı gerçek bir adrese e-posta gitmesini engeller.
@@ -32,7 +33,7 @@ await db().transaction(async (tx) => {
   const passwordHash = await hashPassword(password);
   const people: [string, string][] = [
     ["yonetici", "Derya Aksu"], ["organizator", "Mert Yalın"], ["organizator2", "Selin Koru"], ["egitmen", "Onur Tekin"],
-    ["yardimci", "Ece Bulut"], ["juri", "Kaan Ersoy"], ["katilimci", "Nehir Uslu"], ["basvuran", "Arda Çınar"],
+    ["yardimci", "Ece Bulut"], ["juri", "Kaan Ersoy"], ["juri2", "Defne Arslan"], ["katilimci", "Nehir Uslu"], ["basvuran", "Arda Çınar"],
   ];
   const rows = await tx.insert(users).values(people.map(([key, name]) => ({ email: `${key}@jam.test`, name, passwordHash }))).returning();
   const id = (key: string) => rows.find((r) => r.email === `${key}@jam.test`)!.id;
@@ -46,27 +47,34 @@ await db().transaction(async (tx) => {
     },
     {
       slug: "korfez-oyun-kampi", name: "Körfez Oyun Kampı", year, status: "published", ...dates(-32), rules,
-      theme: theme({ background: "#12365C", ink: "#F2F7FB", accent: "#FF9F6B", font: "instrument", layout: "poster" }),
+      theme: theme({ background: "#0F1B3D", ink: "#F8FAFC", accent: "#5685FF", layout: "poster" }),
       summary: "Unity ve oyun tasarımı üzerine yoğun bir kamp.",
       description: "Katılımcılar eğitimlerini sürdürüyor. Yarışma, kampın bitiminden iki gün sonra başlıyor.",
       location: "Çağış Yerleşkesi, Bilgisayar Laboratuvarı 2", contactEmail: "jam@jam.test",
     },
     {
       slug: "marmara-jam", name: "Marmara Jam", year, status: "published", ...dates(-22), rules, programmerQuota: 8, designerQuota: 4,
-      theme: theme({ background: "#4A1F3D", ink: "#FBF3F7", accent: "#F0A6C0", layout: "poster" }),
+      theme: theme({ background: "#1D1B3A", ink: "#F8FAFC", accent: "#B79CFF", layout: "poster" }),
       summary: "Başvurular tamamlandı, adaylar değerlendiriliyor.", description: "Sonuçlar açıklandığında başvuranlara e-postayla haber verilecek.",
       location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
     },
     {
+      slug: "manyas-jam", name: "Manyas Jam", year, status: "published", ...dates(-42), rules, programmerQuota: 8, designerQuota: 4,
+      applicationStart: day(-60), applicationEnd: day(-40), trainingStart: day(-20), trainingEnd: day(-10), jamStart: day(-3), jamEnd: day(-1), resultsAt: day(4),
+      theme: theme({ background: "#13242E", accent: "#F6C76E", layout: "poster" }),
+      summary: "Oyunlar teslim edildi. Jüri değerlendiriyor, halk oylaması sürüyor.", description: "Dört takım 48 saatte birer oyun tamamladı. Oyunları deneyip favorinize oy verebilirsiniz.",
+      location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
+    },
+    {
       slug: "zeytin-jam", name: "Zeytin Jam", year: year - 1, status: "archived", ...dates(-380), rules,
-      theme: theme({ background: "#2F3E1F", ink: "#F3F1D8", accent: "#E9C46A", font: "fraunces", layout: "compact", showCountdown: false }),
+      theme: theme({ background: "#1E2A1C", ink: "#F8FAFC", accent: "#B7CF6A", layout: "compact", showCountdown: false }),
       summary: "İlk yılın kampı ve yarışması.", description: "Sekiz takım, hasat mevsiminde iki gün boyunca oyun geliştirdi.",
       location: "Çağış Yerleşkesi", contactEmail: "jam@jam.test",
     },
   ]).returning();
-  const [open, running, deciding, old] = seeded.map((e) => e.id) as [string, string, string, string];
+  const [open, running, deciding, judging, old] = seeded.map((e) => e.id) as [string, string, string, string, string];
   const roles: [string, Role, string | null][] = [
-    ["yonetici", "admin", null], ["organizator", "organizer", deciding], ["organizator2", "organizer", deciding], ["organizator", "organizer", open], ["organizator", "organizer", old], ["organizator2", "organizer", running],
+    ["yonetici", "admin", null], ["organizator", "organizer", deciding], ["organizator", "organizer", judging], ["organizator2", "organizer", judging], ["egitmen", "instructor", judging], ["organizator2", "organizer", deciding], ["organizator", "organizer", open], ["organizator", "organizer", old], ["organizator2", "organizer", running],
     ["egitmen", "instructor", running], ["yardimci", "assistant", running], ["juri", "jury", running],
     ["organizator2", "jury", open], ["katilimci", "participant", running], ["basvuran", "applicant", open],
   ];
@@ -101,10 +109,10 @@ await db().transaction(async (tx) => {
     }).returning();
     return row!;
   }
-  for (let n = 1; n <= 6; n++) await apply(open, n, day(-2));
+  for (let n = 1; n <= 14; n++) await apply(open, n, day(-5 + ((n * 7) % 5)));
   for (let n = 20; n < 26; n++) await apply(old, n, day(-370), { status: "rejected", studentCheck: "verified", decidedAt: day(-355) });
   for (let n = 20; n < 44; n++) {
-    const app = await apply(deciding, n, day(-10), { studentCheck: "verified" });
+    const app = await apply(deciding, n, day(-21 + ((n * 11) % 19)), { studentCheck: "verified" });
     if (n >= 42) { await tx.update(applications).set({ studentCheck: "pending" }).where(sql`id = ${app.id}`); continue; }
     for (const [k, key] of ["organizator", "organizator2"].entries()) {
       const [review] = await tx.insert(reviews).values({ applicationId: app.id, reviewerId: id(key) }).returning();
@@ -112,6 +120,9 @@ await db().transaction(async (tx) => {
     }
   }
   await seedCamp(tx, { eventId: running, passwordHash, apply: (n, when, extra) => apply(running, n, when, extra), id, day });
+  const jam = { passwordHash, id };
+  await seedJam(tx, jam, { eventId: old, specs: OLD_GAMES, finished: true, jamEnd: seeded[4]!.jamEnd!, theme: "Hasat", makeMember: memberFactory(tx, jam, old, 200, (n) => apply(old, n, day(-378 + ((n * 5) % 16)))) });
+  await seedJam(tx, jam, { eventId: judging, specs: NEW_GAMES, finished: false, jamEnd: seeded[3]!.jamEnd!, theme: "Sessizlik", makeMember: memberFactory(tx, jam, judging, 230, (n) => apply(judging, n, day(-58 + ((n * 5) % 16))), { 0: id("katilimci") }) });
   await apply(running, 60, day(-20), { name: "Nehir Uslu", studentCheck: "verified", status: "confirmed", userId: id("katilimci"), confirmBy: day(-6), decidedAt: day(-9), respondedAt: day(-8) });
   console.log(`${people.length} kişi ve ${seeded.length} etkinlik eklendi.`);
 });

@@ -23,3 +23,4 @@ export const formatDay = (d: Date) => new Intl.DateTimeFormat("tr-TR", { weekday
 /** Türkiye takvimine göre YYYY-AA-GG. */
 export const dayKey = (d: Date) => toLocalInput(d).slice(0, 10);
 export const isoFromLocal = (v: string) => (v ? parseLocal(v)?.toISOString() ?? "gecersiz" : null);
+export const formatSize = (bytes: number) => (bytes >= 1048576 ? `${(bytes / 1048576).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);

@@ -25,6 +25,10 @@ const PATHS = {
   chart: "M4 20h16M7 20v-7M12 20V5M17 20v-10",
   sliders: "M4 7h9M17 7h3M4 17h3M11 17h9M15 9.500v-5M9 19.500v-5",
   archive: "M4 4h16v4H4zM5.500 8v12h13V8M10 12h4",
+  menu: "M4 7h16M4 12h16M4 17h16",
+  close: "M6 6l12 12M18 6L6 18",
+  logout: "M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9",
+  arrow: "M9 6l6 6-6 6",
   check: "M5 12.500l4.500 4.500L19 7.500",
   pin: "M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
 } as const;
@@ -33,6 +37,9 @@ export type IconName = keyof typeof PATHS;
 export const Icon = ({ name, className = "" }: { name: IconName; className?: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" className={`icon ${className}`}><path d={PATHS[name]} /></svg>
 );
-export const Mark = () => (
-  <span className="grid place-items-center size-9 rounded-lg bg-brand text-on-brand"><Icon name="gamepad" /></span>
+/** Marka işareti: piksellerden kurulmuş bir dağ ve tepesindeki bayrak. */
+export const Mark = ({ className = "size-8" }: { className?: string }) => (
+  <svg viewBox="0 0 9 9" aria-hidden="true" shapeRendering="crispEdges" className={`shrink-0 ${className}`}>
+    <path fill="var(--surface)" d="M0 0h9v9H0z" /><path fill="var(--ink)" d="M4 3h1v1h1v1h1v1h1v2H1V6h1V5h1V4h1z" /><path fill="var(--surface)" d="M4 5h1v1H4zM3 6h1v1H3zM5 6h1v1H5z" /><path fill="var(--brand)" d="M4 1h1v2H4zM5 1h2v1H5z" />
+  </svg>
 );

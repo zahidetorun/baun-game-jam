@@ -33,22 +33,32 @@ test("aday bağlantıyla başvurur, hatada yazdıkları kalır, 9,9 MB transkrip
   await page.goto(await linkFor(email));
   await page.getByRole("button", { name: "Formu aç" }).click();
 
+  const next = page.getByRole("button", { name: "Devam et" });
+  await next.click();
+  await expect(page.getByText("Ad soyad: doldurun.")).toBeVisible();
   await page.getByLabel("Ad soyad").fill("Deneme Aday");
-  await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
-  await expect(page.getByText("Bölümünüzü seçin.")).toBeVisible();
-  await expect(page.getByLabel("Ad soyad")).toHaveValue("Deneme Aday");
-  await page.getByLabel("Telefon").fill("0555 111 22 33");
+  await page.getByLabel("Telefon").fill("12345");
+  await page.getByRole("radio", { name: /Programcı/ }).check();
+  await next.click();
   await page.getByLabel("Fakülte ve bölüm").selectOption({ label: "Bilgisayar Mühendisliği" });
   await page.getByLabel("Sınıf").selectOption("2");
   await page.getByLabel(/Genel not/).fill("3,10");
-  await page.getByLabel("Kategori").selectOption("programmer");
   await page.getByLabel("Transkript", { exact: true }).setInputFiles({ name: "t.pdf", mimeType: "application/pdf", buffer: Buffer.from("<script>alert(1)</script>") });
+  await next.click(); await next.click();
+  await expect(page.getByRole("definition").filter({ hasText: "Bilgisayar Mühendisliği" })).toBeVisible();
   await page.getByLabel(/kabul ediyorum/).check();
+  await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
+  // Sunucunun reddettiği alanın adımı kendiliğinden açılır; diğer adımlardaki değerler durur.
+  await expect(page.getByText("Telefonu 05xx xxx xx xx biçiminde yazın.")).toBeVisible();
+  await expect(page.getByLabel("Ad soyad")).toHaveValue("Deneme Aday");
+  await page.getByLabel("Telefon").fill("0555 111 22 33");
+  await next.click(); await next.click(); await next.click();
   await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
   await expect(page.getByText("Transkript geçerli bir PDF dosyası olmalı.").first()).toBeVisible();
 
   const body = samplePdf("Transkript"), big = Buffer.concat([body.subarray(0, 9), Buffer.from(`%${" ".repeat(9.9 * 1024 * 1024 - body.length)}\n`), body.subarray(9)]);
   await page.getByLabel("Transkript", { exact: true }).setInputFiles({ name: "transkript.pdf", mimeType: "application/pdf", buffer: big });
+  await next.click(); await next.click();
   await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
   await expect(page.getByRole("heading", { name: "Değerlendiriliyor" })).toBeVisible();
   const row = await sqlOne("select a.student_no, f.size from applications a join files f on f.id = a.transcript_id where a.email = $1", [email]);

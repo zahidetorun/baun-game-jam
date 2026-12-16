@@ -1,3 +1,5 @@
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/inter";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/fraunces";
 import "@fontsource-variable/instrument-sans";
@@ -7,44 +9,43 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { Icon, Mark } from "@/components/icons";
+import { Mark } from "@/components/icons";
+import { Drawer, HideInPanel } from "@/components/shell";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { getActor } from "@/server/auth/session";
-import { unreadCount } from "@/server/modules/notifications";
-import { logoutAction, toggleThemeAction } from "./actions";
 
 export const metadata: Metadata = {
   title: { default: "BAÜN Game Jam", template: "%s | BAÜN Game Jam" },
   description: "Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri.",
 };
+const LINKS = [["/#etkinlikler", "Etkinlikler"], ["/oyunlar", "Oyunlar"]] as const;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const dark = (await cookies()).get("tema")?.value === "dark";
-  const actor = await getActor();
-  const unread = actor ? await unreadCount(actor) : 0;
+  const light = (await cookies()).get("tema")?.value === "light", actor = await getActor();
+  const account = actor ? <Link href="/panel" className="btn btn-plain">Panele git</Link> : <Link href="/giris" className="btn btn-plain">Giriş yap</Link>;
   return (
-    <html lang="tr" data-theme={dark ? "dark" : "light"}>
+    <html lang="tr" data-theme={light ? "light" : "dark"}>
       <body className="min-h-dvh flex flex-col">
         <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">İçeriğe geç</a>
-        <header className="bg-surface border-b border-line">
-          <nav aria-label="Ana menü" className="wrap flex items-center gap-1 sm:gap-3 h-16">
-            <Link href="/" className="flex items-center gap-2.5 font-semibold mr-auto min-h-11"><Mark /><span className={actor ? "max-sm:sr-only" : ""}>BAÜN Game Jam</span></Link>
-            <form action={toggleThemeAction}><button className="grid place-items-center size-11 rounded-lg text-muted hover:bg-raised hover:text-ink" aria-label={dark ? "Açık tema" : "Koyu tema"} title={dark ? "Açık tema" : "Koyu tema"}><Icon name={dark ? "sun" : "moon"} /></button></form>
-            {actor ? (
-              <>
-                <Link href="/panel/bildirimler" aria-label={unread ? `Bildirimler, ${unread} okunmamış` : "Bildirimler"} className="relative grid place-items-center size-11 rounded-lg text-muted hover:bg-raised hover:text-ink"><Icon name="bell" />{unread > 0 && <span aria-hidden="true" className="absolute top-1 right-1 min-w-5 h-5 px-1 grid place-items-center rounded-full bg-danger text-surface text-xs font-semibold">{unread > 99 ? "99+" : unread}</span>}</Link>
-                <Link href="/panel" className="px-2 sm:px-3 min-h-11 inline-flex items-center rounded-lg font-semibold hover:bg-raised">Panel</Link>
-                <form action={logoutAction}><button className="px-2 sm:px-3 min-h-11 rounded-lg font-semibold text-muted hover:bg-raised hover:text-ink">Çıkış<span className="max-sm:sr-only"> yap</span></button></form>
-              </>
-            ) : <Link href="/giris" className="btn btn-primary">Giriş yap</Link>}
-          </nav>
-        </header>
+        <HideInPanel>
+          <header className="sticky top-0 z-20 bg-ground border-b border-line">
+            <div className="wrap flex items-center gap-2 h-16">
+              <Link href="/" className="flex items-center gap-3 font-display font-semibold text-[1.0625rem] mr-auto min-h-11 whitespace-nowrap"><Mark />BAÜN Game Jam</Link>
+              <nav aria-label="Ana menü" className="hidden md:flex items-center gap-1 mr-3">{LINKS.map(([href, label]) => <Link key={href} href={href} className="px-3 min-h-11 inline-flex items-center rounded-lg font-medium text-muted hover:text-ink">{label}</Link>)}</nav>
+              <div className="hidden md:block"><ThemeToggle light={light} /></div>{account}
+              <div className="md:hidden"><Drawer label="Menü"><nav aria-label="Site menüsü" className="grid gap-1 mt-2">{LINKS.map(([href, label]) => <Link key={href} href={href} className="side-link text-base!">{label}</Link>)}<div className="pt-3 mt-3 border-t border-line"><ThemeToggle light={light} /></div></nav></Drawer></div>
+            </div>
+          </header>
+        </HideInPanel>
         <main id="icerik" className="flex-1 flex flex-col">{children}</main>
-        <footer className="bg-surface border-t border-line">
-          <div className="wrap py-6 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-            <p>Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri</p>
-            <p>İleri İnternet Programlama dönem projesi</p>
-          </div>
-        </footer>
+        <HideInPanel>
+          <footer className="border-t border-line">
+            <div className="wrap py-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
+              <div className="flex items-start gap-3"><Mark /><p className="text-sm text-muted max-w-[46ch]">Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri. İleri İnternet Programlama dönem projesi.</p></div>
+              <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5">{LINKS.map(([href, label]) => <Link key={href} href={href} className="py-2 text-sm font-medium text-muted hover:text-ink">{label}</Link>)}</nav>
+            </div>
+          </footer>
+        </HideInPanel>
       </body>
     </html>
   );
