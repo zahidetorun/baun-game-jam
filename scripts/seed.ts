@@ -1,9 +1,14 @@
 import { sql } from "drizzle-orm";
+import { DEFAULT_CONFIG, DEFAULT_CRITERIA } from "@/lib/application";
+import { samplePdf } from "@/lib/sample-pdf";
 import { DEFAULT_THEME, type EventTheme } from "@/lib/theme";
 import type { Role } from "@/lib/roles";
 import { hashPassword } from "@/server/auth/crypto";
 import { db } from "@/server/db";
-import { events, roleAssignments, users } from "@/server/db/schema";
+import {
+  applications, applicationSettings, departments, evaluationCriteria, events, faculties, files, reviews, reviewScores, roleAssignments, users,
+} from "@/server/db/schema";
+import { storePdf } from "@/server/modules/files";
 
 // Bütün kişiler uydurmadır; .test uzantısı gerçek bir adrese e-posta gitmesini engeller.
 const password = process.env.SEED_PASSWORD;
@@ -46,19 +51,66 @@ await db().transaction(async (tx) => {
       location: "Çağış Yerleşkesi, Bilgisayar Laboratuvarı 2", contactEmail: "jam@jam.test",
     },
     {
+      slug: "marmara-jam", name: "Marmara Jam", year, status: "published", ...dates(-22), rules, programmerQuota: 8, designerQuota: 4,
+      theme: theme({ background: "#F7B9C4", ink: "#3A1030", accent: "#1F5FA8", layout: "poster" }),
+      summary: "Başvurular tamamlandı, adaylar değerlendiriliyor.", description: "Sonuçlar açıklandığında başvuranlara e-postayla haber verilecek.",
+      location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
+    },
+    {
       slug: "zeytin-jam", name: "Zeytin Jam", year: year - 1, status: "archived", ...dates(-380), rules,
       theme: theme({ background: "#2F3E1F", ink: "#F3F1D8", accent: "#E9C46A", font: "fraunces", layout: "compact", showCountdown: false }),
       summary: "İlk yılın kampı ve yarışması.", description: "Sekiz takım, hasat mevsiminde iki gün boyunca oyun geliştirdi.",
       location: "Çağış Yerleşkesi", contactEmail: "jam@jam.test",
     },
   ]).returning();
-  const [open, running, old] = seeded.map((e) => e.id) as [string, string, string];
+  const [open, running, deciding, old] = seeded.map((e) => e.id) as [string, string, string, string];
   const roles: [string, Role, string | null][] = [
-    ["yonetici", "admin", null], ["organizator", "organizer", open], ["organizator", "organizer", old], ["organizator2", "organizer", running],
+    ["yonetici", "admin", null], ["organizator", "organizer", deciding], ["organizator2", "organizer", deciding], ["organizator", "organizer", open], ["organizator", "organizer", old], ["organizator2", "organizer", running],
     ["egitmen", "instructor", running], ["yardimci", "assistant", running], ["juri", "jury", running],
     ["organizator2", "jury", open], ["katilimci", "participant", running], ["basvuran", "applicant", open],
   ];
   await tx.insert(roleAssignments).values(roles.map(([key, role, eventId]) => ({ userId: id(key), role, eventId })));
+
+  // ── Başvurular ──
+  const catalog: Record<string, string[]> = {
+    "Mühendislik Fakültesi": ["Bilgisayar Mühendisliği", "Elektrik-Elektronik Mühendisliği", "Endüstri Mühendisliği"],
+    "Güzel Sanatlar Fakültesi": ["Görsel İletişim Tasarımı", "Resim"],
+    "Balıkesir Meslek Yüksekokulu": ["Bilgisayar Programcılığı", "Grafik Tasarımı"],
+  };
+  const deps: { id: string; name: string }[] = [];
+  for (const [name, list] of Object.entries(catalog)) {
+    const [f] = await tx.insert(faculties).values({ name }).returning();
+    deps.push(...await tx.insert(departments).values(list.map((d) => ({ facultyId: f!.id, name: d }))).returning());
+  }
+  const config = { ...DEFAULT_CONFIG, emailDomains: ["ogr.balikesir.edu.tr", "ogr.jam.test"], questions: [{ id: "ekip", label: "Ekip çalışmasında hangi görevi üstlenirsin?", long: false, required: false }] };
+  await tx.insert(applicationSettings).values(seeded.map((e) => ({ eventId: e.id, config })));
+  const criteria = await tx.insert(evaluationCriteria).values(seeded.flatMap((e) => DEFAULT_CRITERIA.map((c, position) => ({ ...c, eventId: e.id, position })))).returning();
+
+  const first = ["Aylin", "Berk", "Ceren", "Deniz", "Emir", "Feyza", "Gökhan", "Hazal", "İlker", "Jale", "Kerem", "Lale", "Murat", "Naz", "Oğuz", "Pınar", "Rüzgar", "Sude", "Tolga", "Umay"];
+  const last = ["Akın", "Balcı", "Coşar", "Durmaz", "Eren", "Fidan", "Güler", "Işık", "Kılıç", "Öztaş", "Parlak", "Sarı", "Türkmen"];
+  type Extra = Partial<typeof applications.$inferInsert>;
+  async function apply(eventId: string, n: number, when: Date, extra: Extra = {}) {
+    const name = `${first[n % first.length]} ${last[n % last.length]}`, studentNo = String(202300000000 + n);
+    const designer = n % 3 === 0, stored = await storePdf({ name: "transkript.pdf", bytes: samplePdf(`Ornek transkript ${studentNo} (sentetik veri)`) });
+    const [file] = await tx.insert(files).values(stored.record).returning();
+    const [row] = await tx.insert(applications).values({
+      eventId, email: `${studentNo}@ogr.jam.test`, studentNo, name, phone: `+90555${String(1000000 + n)}`, departmentId: deps[designer ? 3 + (n % 2) : n % 3]!.id,
+      classYear: 1 + (n % 4), gpa: (2 + ((n * 37) % 200) / 100).toFixed(2), category: designer ? "designer" : "programmer", transcriptId: file!.id, consentAt: when, createdAt: when, updatedAt: when,
+      tools: designer ? "Figma, Blender" : "C#, Unity", motivation: "Bir oyunu baştan sona tamamlamak ve takımla çalışmayı öğrenmek istiyorum.", ...extra,
+    }).returning();
+    return row!;
+  }
+  for (let n = 1; n <= 6; n++) await apply(open, n, day(-2));
+  for (let n = 20; n < 26; n++) await apply(old, n, day(-370), { status: "rejected", studentCheck: "verified", decidedAt: day(-355) });
+  for (let n = 20; n < 44; n++) {
+    const app = await apply(deciding, n, day(-10), { studentCheck: "verified" });
+    if (n >= 42) { await tx.update(applications).set({ studentCheck: "pending" }).where(sql`id = ${app.id}`); continue; }
+    for (const [k, key] of ["organizator", "organizator2"].entries()) {
+      const [review] = await tx.insert(reviews).values({ applicationId: app.id, reviewerId: id(key) }).returning();
+      await tx.insert(reviewScores).values(criteria.filter((c) => c.eventId === deciding).map((c, i) => ({ reviewId: review!.id, criterionId: c.id, score: 4 + ((n * 7 + i * 3 + k) % 7) })));
+    }
+  }
+  await apply(running, 60, day(-20), { name: "Nehir Uslu", studentCheck: "verified", status: "confirmed", userId: id("katilimci"), confirmBy: day(-6), decidedAt: day(-9), respondedAt: day(-8) });
   console.log(`${people.length} kişi ve ${seeded.length} etkinlik eklendi.`);
 });
 await db().$client.end();

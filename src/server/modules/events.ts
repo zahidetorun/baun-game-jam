@@ -5,8 +5,9 @@ import { STAFF_ROLES } from "@/lib/roles";
 import { DEFAULT_THEME, themeSchema } from "@/lib/theme";
 import { authorize, can, isAdmin, type Actor } from "@/server/auth/permissions";
 import { db, isUniqueViolation, type Tx } from "@/server/db";
-import { events, roleAssignments, users } from "@/server/db/schema";
+import { applications, events, roleAssignments, users } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
+import { initSettings } from "./application-settings";
 import { audit } from "./audit";
 import { emailField } from "./auth";
 
@@ -97,6 +98,7 @@ export async function createEvent(actor: Actor | null, input: unknown) {
           rules: source.rules, programmerQuota: source.programmerQuota, designerQuota: source.designerQuota,
         }),
       }).returning();
+      await initSettings(tx, event!.id, source?.id);
       await audit(tx, { actorId: actor.id, action: "event.created", entityType: "event", entityId: event!.id, eventId: event!.id, data: { copyFromId } });
       return event!.id;
     });
@@ -113,6 +115,10 @@ async function update(actor: Actor, id: string, version: number, set: Partial<ty
       assertEditable(event, version);
       const next = { ...event, ...set };
       if (event.status === "published") assertPublishable(next);
+      for (const [category, key] of [["programmer", "programmerQuota"], ["designer", "designerQuota"]] as const) {
+        const seated = await tx.$count(applications, and(eq(applications.eventId, id), eq(applications.category, category), inArray(applications.status, ["accepted", "confirmed"])));
+        if (next[key] < seated) throw new AppError("INVALID", "Kontenjan, kabul edilen aday sayısından az olamaz.", { [key]: `En az ${seated} olmalı.` });
+      }
       await tx.update(events).set({ ...set, version: sql`${events.version} + 1`, updatedAt: new Date() }).where(eq(events.id, id));
       const changed = Object.keys(set).filter((k) =>
         JSON.stringify(event[k as keyof EventRow]) !== JSON.stringify(set[k as keyof typeof set]));
