@@ -18,7 +18,7 @@ type Tone = "ok" | "warn" | "danger" | "quiet" | "info";
 export const Badge = ({ tone, children }: { tone: Tone; children: React.ReactNode }) => <span className={`badge ${tone === "info" ? "" : `badge-${tone}`}`}>{children}</span>;
 
 export const EventBadge = ({ status }: { status: keyof typeof STATUS_LABELS }) => <Badge tone={({ draft: "warn", published: "ok", archived: "quiet" } as const)[status]}>{STATUS_LABELS[status]}</Badge>;
-const APP_TONE: Record<ApplicationStatus, Tone> = { submitted: "info", accepted: "warn", confirmed: "ok", declined: "quiet", expired: "quiet", waitlisted: "warn", rejected: "danger" };
+const APP_TONE: Record<ApplicationStatus, Tone> = { submitted: "info", accepted: "warn", confirmed: "ok", declined: "quiet", expired: "quiet", waitlisted: "warn", rejected: "danger", withdrawn: "quiet" };
 const SHORT: Partial<Record<ApplicationStatus, string>> = { accepted: "Onay bekleniyor" };
 export const ApplicationBadge = ({ status }: { status: ApplicationStatus }) => <Badge tone={APP_TONE[status]}>{SHORT[status] ?? APPLICATION_STATUS[status]}</Badge>;
 

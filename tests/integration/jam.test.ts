@@ -168,7 +168,7 @@ describe("oyun teslimi", () => {
     await unpackPending();
     expect((await db().select().from(gameVersions).where(eq(gameVersions.id, g.version.id)))[0]).toMatchObject({ play: "ready", playInfo: "index.html" });
     const dir = await mkdtemp(path.join(tmpdir(), "ac-"));
-    const attempt = async (entries: Record<string, string | Buffer>, edit = (b: Buffer): Buffer => b) => { const zip = path.join(dir, "a.zip"); await writeFile(zip, edit(await makeZip(entries))); return unpackGame(zip, path.join(dir, "cikti")); };
+    const attempt = async (entries: Record<string, string | Buffer>, edit: (b: Buffer) => Buffer = (b) => b) => { const zip = path.join(dir, "a.zip"); await writeFile(zip, edit(await makeZip(entries))); return unpackGame(zip, path.join(dir, "cikti")); };
     const rename = (from: string, to: string) => (b: Buffer) => Buffer.from(b.toString("latin1").replaceAll(from, to), "latin1");
     await expect(attempt({ "index.html": "x", "AAAAAAAAA.js": "x" }, rename("AAAAAAAAA.js", "../../kac.js"))).rejects.toThrow();
     await expect(attempt({ "index.html": "x", "kur.exe": "MZ" })).rejects.toThrow("izin verilmez");
