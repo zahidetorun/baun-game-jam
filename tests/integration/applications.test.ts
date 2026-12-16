@@ -8,7 +8,7 @@ import { db } from "@/server/db";
 import { applicationAccess, applications, emailOutbox, events, files } from "@/server/db/schema";
 import { saveSettings } from "@/server/modules/application-settings";
 import { getOwnApplication, openAccess, prepareAccess, purgeTranscripts, resolveAccess, sendAccessLink, submitApplication, withdrawApplication } from "@/server/modules/applications";
-import { assertSafePdf, scan } from "@/server/modules/files";
+import { assertSafePdf, scan, storePdf } from "@/server/modules/files";
 import { refreshGithub, cachedGithub } from "@/server/modules/github";
 import { readTranscript } from "@/server/modules/selection";
 import { actorWith, expectCode, makeApplication, makeDepartment, makePublished, resetDb } from "../helpers";
@@ -95,8 +95,9 @@ describe("dosya güvenliği", () => {
     expect(() => assertSafePdf(pdf())).not.toThrow();
     for (const bytes of [Buffer.alloc(0), Buffer.from("<script>alert(1)</script>%%EOF"), Buffer.from("MZ program"), evil("<< /S /JavaScript /JS (app.alert(1)) >>"), evil("<< /S /#4AavaScript >>"), evil("<< /S /Launch >>")])
       expect(() => assertSafePdf({ name: "a.pdf", bytes })).toThrow();
-    expect(() => assertSafePdf({ name: "a.pdf", bytes: Buffer.concat([samplePdf("x"), Buffer.alloc(10 * 1024 * 1024)]) })).toThrow("10 MB");
   });
+  it("10 MB üzerindeki transkripti reddeder", () =>
+    expect(storePdf({ name: "a.pdf", bytes: Buffer.concat([samplePdf("x"), Buffer.alloc(10 * 1024 * 1024)]) })).rejects.toThrow("10 MB"));
   it("ClamAV yanıtını yorumlar; tarayıcı kapalıysa hata verir", async () => {
     for (const [reply, clean] of [["stream: OK\0", true], ["stream: Eicar-Test FOUND\0", false]] as const) {
       const server = createServer((s) => { let n = 0; s.on("data", (d) => { n += d.length; if (n >= 10 + 4 + 5 + 4) s.end(reply); }); });
