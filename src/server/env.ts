@@ -6,6 +6,8 @@ const schema = z.object({
   SMTP_URL: z.string().optional().transform((v) => v || undefined),
   MAIL_FROM: z.string().default("BAÜN Game Jam <jam@example.test>"),
   STORAGE_DIR: z.string().default("./storage"),
+  USER_QUOTA_MB: z.coerce.number().positive().default(500),
+  STORAGE_QUOTA_MB: z.coerce.number().positive().default(20_000),
   /** clamd adresi, örn. localhost:3310. Tanımlıysa her yükleme taranır; tarayıcı yanıt vermezse dosya reddedilir. */
   CLAMAV_HOST: z.string().optional().transform((v) => v || undefined),
   GITHUB_TOKEN: z.string().optional().transform((v) => v || undefined),

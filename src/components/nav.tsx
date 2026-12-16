@@ -5,18 +5,28 @@ import { Icon, type IconName } from "./icons";
 
 export type NavItem = { href: string; label: string; icon: IconName };
 
-export function SideNav({ items }: { items: NavItem[] }) {
+type Menus = { byEvent: Record<string, NavItem[]>; all: NavItem[] | null };
+
+/** Bir etkinliğin içindeyken o etkinliğin bölümleri, "Etkinlikler"in altında açılır. */
+export function SideNav({ items, menus }: { items: NavItem[]; menus: Menus }) {
   const path = usePathname();
-  return items.map((i) => {
-    const active = i.href === "/panel" ? path === i.href : path === i.href || path.startsWith(`${i.href}/`);
-    return <Link key={i.href} href={i.href} className="side-link" aria-current={active ? "page" : undefined}><Icon name={i.icon} />{i.label}</Link>;
-  });
-}
-export function Tabs({ tabs, label }: { tabs: [string, string][]; label: string }) {
-  const path = usePathname();
+  const id = path.match(/^\/panel\/etkinlikler\/([0-9a-f-]{36})/)?.[1];
+  const sub = id ? menus.byEvent[id] ?? menus.all : null;
   return (
-    <nav aria-label={label} className="flex gap-6 overflow-x-auto overflow-y-hidden border-b border-line">
-      {tabs.map(([href, text], i) => <Link key={href} href={href} className="tab" aria-current={(i === 0 ? path === href : path.startsWith(href)) ? "page" : undefined}>{text}</Link>)}
-    </nav>
+    <>
+      <div className="flex md:flex-col gap-1 overflow-x-auto"><Items items={items} path={path} /></div>
+      {id && sub && (
+        <div className="mt-2 pt-2 md:mt-4 md:pt-4 border-t border-line">
+          <p className="hidden md:block px-3 pb-2 text-sm font-semibold">Bu etkinlik</p>
+          <div className="flex md:flex-col gap-1 overflow-x-auto"><Items items={sub.map((s) => ({ ...s, href: `/panel/etkinlikler/${id}${s.href}` }))} path={path} exact={`/panel/etkinlikler/${id}`} compact /></div>
+        </div>
+      )}
+    </>
   );
+}
+function Items({ items, path, exact, compact }: { items: NavItem[]; path: string; exact?: string; compact?: boolean }) {
+  return items.map((i) => {
+    const active = i.href === "/panel" || i.href === exact ? path === i.href : path === i.href || path.startsWith(`${i.href}/`);
+    return <Link key={i.href} href={i.href} className={`side-link ${compact ? "md:min-h-9 md:text-[.9375rem]" : ""}`} aria-current={active ? "page" : undefined}><Icon name={i.icon} />{i.label}</Link>;
+  });
 }

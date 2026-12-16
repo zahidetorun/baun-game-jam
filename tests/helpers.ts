@@ -13,7 +13,7 @@ export const PASSWORD = "uzun-bir-parola-7";
 const passwordHash = hashPassword(PASSWORD);
 let n = 0;
 
-export const resetDb = () => db().execute(sql`truncate github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
+export const resetDb = () => db().execute(sql`truncate pay_corrections, pay_entries, attendance_history, trainings, notifications, email_templates, creative_inputs, event_settings, github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
 
 export async function makeUser(...roles: [Role, string | null][]) {
   const email = `kisi${++n}@jam.test`;
@@ -57,3 +57,9 @@ export const form = (set: Record<string, unknown> = {}) => ({
   jamStart: "2030-02-12T09:00", jamEnd: "2030-02-14T09:00", resultsAt: "2030-02-15T18:00", programmerQuota: "16", designerQuota: "8", ...set,
 });
 export const expectCode = (p: Promise<unknown>, code: string) => expect(p).rejects.toMatchObject({ code });
+
+const iso = (d: Date) => new Date(d.getTime() + 3 * H).toISOString().slice(0, 16);
+/** offset: saat cinsinden, şimdiye göre başlangıç. */
+export const trainingForm = (offset: number, staff: string[] = [], set: Record<string, unknown> = {}) => ({
+  title: "Unity'ye giriş", description: "", location: "Lab 2", startsAt: iso(new Date(Date.now() + offset * H)), endsAt: iso(new Date(Date.now() + (offset + 2) * H)), countsAttendance: true, staff, ...set,
+});

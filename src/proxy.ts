@@ -23,4 +23,5 @@ export function proxy(request: NextRequest) {
   if (!dev) response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
   return response;
 }
-export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"] };
+// Dosya uçları kendi başlıklarını ekler ve gövdeyi belleğe almadan akıtır.
+export const config = { matcher: ["/((?!_next/static|_next/image|favicon.ico|api/dosya|dosya/).*)"] };

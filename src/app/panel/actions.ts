@@ -1,12 +1,7 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { nest, rows } from "@/lib/form-data";
 import type { FormState } from "@/lib/form-state";
-import { runAction } from "@/server/action";
-import type { Actor } from "@/server/auth/permissions";
-import { getActor } from "@/server/auth/session";
-import { AppError } from "@/server/errors";
 import { saveSettings } from "@/server/modules/application-settings";
 import * as auth from "@/server/modules/auth";
 import * as catalog from "@/server/modules/catalog";
@@ -15,20 +10,10 @@ import { refreshGithub } from "@/server/modules/github";
 import { respond } from "@/server/modules/invitations";
 import { retryMail } from "@/server/modules/mail";
 import * as selection from "@/server/modules/selection";
+import { markRead } from "@/server/modules/notifications";
+import { saveTemplate } from "@/server/modules/templates";
 import * as users from "@/server/modules/users";
-
-/** Oturumu doğrular, işi servise bırakır. Yetki kararı servislerdedir; eylemler doğrudan çağrılsa da geçerlidir. */
-async function act(work: (actor: Actor) => Promise<string | void>, allowTemporary = false): Promise<FormState> {
-  return runAction(async () => {
-    const actor = await getActor();
-    if (!actor) throw new AppError("UNAUTHENTICATED", "Oturumunuz sona erdi. Yeniden giriş yapın.");
-    if (actor.mustChangePassword && !allowTemporary) throw new AppError("FORBIDDEN", "Önce parolanızı değiştirin.");
-    const message = await work(actor);
-    revalidatePath("/", "layout");
-    return message;
-  });
-}
-const text = (d: FormData, k: string) => { const v = d.get(k); return typeof v === "string" ? v : ""; };
+import { act, text } from "./act";
 
 export const createEventAction = async (_: FormState, d: FormData) => act(async (a) => redirect(`/panel/etkinlikler/${await events.createEvent(a, Object.fromEntries(d))}`));
 export const updateEventAction = async (_: FormState, d: FormData) =>
@@ -86,3 +71,6 @@ export const applySelectionAction = async (_: FormState, d: FormData) =>
 export const inviteWaitlistAction = async (_: FormState, d: FormData) =>
   act(async (a) => { const n = await selection.inviteFromWaitlist(a, text(d, "id")); return n ? `${n} yedek aday davet edildi.` : "Boş kontenjan veya bekleyen yedek yok."; });
 export const respondAction = async (_: FormState, d: FormData) => act((a) => respond(a, text(d, "id"), text(d, "attend") === "1"));
+
+export const readNotificationsAction = async (_: FormState, d: FormData) => act(async (a) => { await markRead(a, text(d, "id") || undefined); });
+export const saveTemplateAction = async (_: FormState, d: FormData) => act(async (a) => { await saveTemplate(a, text(d, "eventId") || null, Object.fromEntries(d)); return "Şablon kaydedildi."; });

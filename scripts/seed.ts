@@ -8,6 +8,7 @@ import { db } from "@/server/db";
 import {
   applications, applicationSettings, departments, evaluationCriteria, events, faculties, files, reviews, reviewScores, roleAssignments, users,
 } from "@/server/db/schema";
+import { seedCamp } from "./seed/camp";
 import { storePdf } from "@/server/modules/files";
 
 // Bütün kişiler uydurmadır; .test uzantısı gerçek bir adrese e-posta gitmesini engeller.
@@ -110,6 +111,7 @@ await db().transaction(async (tx) => {
       await tx.insert(reviewScores).values(criteria.filter((c) => c.eventId === deciding).map((c, i) => ({ reviewId: review!.id, criterionId: c.id, score: 4 + ((n * 7 + i * 3 + k) % 7) })));
     }
   }
+  await seedCamp(tx, { eventId: running, passwordHash, apply: (n, when, extra) => apply(running, n, when, extra), id, day });
   await apply(running, 60, day(-20), { name: "Nehir Uslu", studentCheck: "verified", status: "confirmed", userId: id("katilimci"), confirmBy: day(-6), decidedAt: day(-9), respondedAt: day(-8) });
   console.log(`${people.length} kişi ve ${seeded.length} etkinlik eklendi.`);
 });

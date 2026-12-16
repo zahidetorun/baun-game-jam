@@ -8,7 +8,7 @@ import { oneTimeTokens, roleAssignments, sessions, users } from "@/server/db/sch
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { audit } from "./audit";
-import { enqueueMail } from "./mail";
+import { sendTemplate } from "./templates";
 
 export const SESSION_HOURS = 12;
 const ACTIVATION_HOURS = 72;
@@ -90,10 +90,7 @@ async function issueToken(tx: Executor, userId: string, purpose: "activation" | 
 
 export async function sendActivation(tx: Executor, user: { id: string; email: string; name: string }) {
   const token = await issueToken(tx, user.id, "activation", ACTIVATION_HOURS * 3600_000);
-  await enqueueMail(tx, {
-    recipient: user.email, subject: "Hesabınızı etkinleştirin",
-    body: `Merhaba ${user.name},\n\nBAÜN Game Jam hesabınız açıldı. Parolanızı belirlemek için:\n${env().APP_URL}/parola-belirle?token=${token}\n\nBağlantı ${ACTIVATION_HOURS} saat geçerlidir ve bir kez kullanılabilir.`,
-  });
+  await sendTemplate(tx, "activation", user.email, { ad: user.name, baglanti: `${env().APP_URL}/parola-belirle?token=${token}`, sure: `${ACTIVATION_HOURS} saat` });
 }
 
 /** Hesap olsa da olmasa da aynı sonucu döndürür. */
@@ -106,10 +103,7 @@ export async function requestPasswordReset(input: unknown, ip: string | null) {
   await db().transaction(async (tx) => {
     if (!user.passwordHash) return sendActivation(tx, user);
     const token = await issueToken(tx, user.id, "password_reset", RESET_MINUTES * 60_000);
-    await enqueueMail(tx, {
-      recipient: user.email, subject: "Parola sıfırlama",
-      body: `Merhaba ${user.name},\n\nYeni parola belirlemek için:\n${env().APP_URL}/parola-belirle?token=${token}\n\nBağlantı ${RESET_MINUTES} dakika geçerlidir. Bu isteği siz yapmadıysanız bir şey yapmanız gerekmez.`,
-    });
+    await sendTemplate(tx, "password_reset", user.email, { ad: user.name, baglanti: `${env().APP_URL}/parola-belirle?token=${token}`, sure: `${RESET_MINUTES} dakika` });
     await audit(tx, { actorId: user.id, action: "auth.reset_requested", entityType: "user", entityId: user.id });
   });
 }

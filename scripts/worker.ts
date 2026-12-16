@@ -1,6 +1,8 @@
 import { purgeRateLimits } from "@/server/auth/rate-limit";
 import { db } from "@/server/db";
 import { purgeTranscripts } from "@/server/modules/applications";
+import { warnAbsences } from "@/server/modules/attendance";
+import { purgeUnattached } from "@/server/modules/files";
 import { expireInvitations } from "@/server/modules/invitations";
 import { processOutbox } from "@/server/modules/mail";
 
@@ -13,6 +15,8 @@ while (running) {
     const expired = await expireInvitations();
     if (expired) console.log(`${expired} davetin süresi doldu.`);
     await purgeTranscripts();
+    await purgeUnattached();
+    await warnAbsences();
     const result = await processOutbox();
     if (result.claimed) console.log(`${result.claimed} e-posta işlendi, ${result.sent} gönderildi.`);
     await purgeRateLimits();

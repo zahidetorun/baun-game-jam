@@ -1,0 +1,18 @@
+import type { NavItem } from "@/components/nav";
+import { can, type Actor } from "@/server/auth/permissions";
+
+/** Etkinlik içi menü; yalnızca kişinin yetkisi olan bölümleri gösterir. Yetki yine serviste denetlenir. */
+export function eventMenu(actor: Actor, eventId: string): NavItem[] {
+  const has = (...roles: string[]) => actor.roles.some((r) => r.role === "admin" || (r.eventId === eventId && roles.includes(r.role)));
+  const items: [boolean, NavItem][] = [
+    [true, { href: "", label: "Etkinlik", icon: "flag" }],
+    [can(actor, "application.review", eventId), { href: "/basvurular", label: "Başvurular", icon: "clipboard" }],
+    [true, { href: "/egitimler", label: "Eğitimler", icon: "book" }],
+    [has("organizer", "participant"), { href: "/yoklama", label: "Devam durumu", icon: "check" }],
+    [has("organizer", "instructor", "assistant"), { href: "/hakedis", label: "Hakediş", icon: "wallet" }],
+    [has("organizer", "participant"), { href: "/girdiler", label: "Yaratıcı girdiler", icon: "bulb" }],
+    [can(actor, "application.configure", eventId), { href: "/basvuru-ayarlari", label: "Başvuru ayarları", icon: "form" }],
+    [can(actor, "event.update", eventId), { href: "/kurallar", label: "Kurallar", icon: "sliders" }],
+  ];
+  return items.filter(([show]) => show).map(([, item]) => item);
+}

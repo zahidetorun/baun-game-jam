@@ -10,6 +10,7 @@ import { AppError } from "@/server/errors";
 import { initSettings } from "./application-settings";
 import { audit } from "./audit";
 import { emailField } from "./auth";
+import { copySettings } from "./settings";
 
 export type EventRow = typeof events.$inferSelect;
 const DATE_KEYS = ["applicationStart", "applicationEnd", "trainingStart", "trainingEnd", "jamStart", "jamEnd", "resultsAt"] as const;
@@ -71,14 +72,14 @@ export async function getPublicEvent(slug: string) {
 
 export async function listManagedEvents(actor: Actor) {
   if (actor.mustChangePassword) return [];
-  const ids = [...new Set(actor.roles.flatMap((r) => (r.eventId && can(actor, "event.viewDraft", r.eventId) ? [r.eventId] : [])))];
+  const ids = [...new Set(actor.roles.flatMap((r) => (r.eventId && can(actor, "event.member", r.eventId) ? [r.eventId] : [])))];
   if (!isAdmin(actor) && !ids.length) return [];
   return db().select().from(events).where(isAdmin(actor) ? undefined : inArray(events.id, ids)).orderBy(desc(events.year), asc(events.name));
 }
 
 export async function getManagedEvent(actor: Actor | null, id: string) {
   // Yetkisiz kişiye "yok" deriz: taslak etkinliğin varlığı da gizlidir.
-  if (!z.uuid().safeParse(id).success || !can(actor, "event.viewDraft", id)) throw new AppError("NOT_FOUND", "Etkinlik bulunamadı.");
+  if (!z.uuid().safeParse(id).success || !can(actor, "event.member", id)) throw new AppError("NOT_FOUND", "Etkinlik bulunamadı.");
   const [event] = await db().select().from(events).where(eq(events.id, id));
   if (!event) throw new AppError("NOT_FOUND", "Etkinlik bulunamadı.");
   return event;
@@ -99,6 +100,7 @@ export async function createEvent(actor: Actor | null, input: unknown) {
         }),
       }).returning();
       await initSettings(tx, event!.id, source?.id);
+      if (source) await copySettings(tx, event!.id, source.id);
       await audit(tx, { actorId: actor.id, action: "event.created", entityType: "event", entityId: event!.id, eventId: event!.id, data: { copyFromId } });
       return event!.id;
     });
@@ -166,7 +168,7 @@ export async function setEventStatus(actor: Actor | null, id: string, status: "d
 }
 
 export async function listStaff(actor: Actor | null, eventId: string) {
-  authorize(actor, "event.viewDraft", eventId);
+  authorize(actor, "event.member", eventId);
   return db().select({ id: roleAssignments.id, role: roleAssignments.role, name: users.name, email: users.email })
     .from(roleAssignments).innerJoin(users, eq(users.id, roleAssignments.userId))
     .where(and(eq(roleAssignments.eventId, eventId), inArray(roleAssignments.role, [...STAFF_ROLES])))

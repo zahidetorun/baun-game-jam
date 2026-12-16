@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { APPLICATION_STATUS, type ApplicationStatus } from "@/lib/application";
 import { STATUS_LABELS } from "@/lib/roles";
-import { Tabs } from "./nav";
 
 export const Page = ({ title, children, aside, back }: { title: string; children: React.ReactNode; aside?: React.ReactNode; back?: { href: string; label: string } }) => (
   <div className="grid gap-5 content-start grid-cols-[minmax(0,1fr)]">
@@ -35,8 +34,13 @@ export function Pager({ page, total, pageSize, query }: { page: number; total: n
 }
 export const pageNumber = (v: unknown) => Math.min(100_000, Math.max(1, Math.floor(Number(v)) || 1));
 
-export function EventTabs({ id, show }: { id: string; show: { review: boolean; configure: boolean } }) {
-  const base = `/panel/etkinlikler/${id}`;
-  const tabs = [[base, "Etkinlik"], ...(show.review ? [[`${base}/basvurular`, "Başvurular"]] : []), ...(show.configure ? [[`${base}/basvuru-ayarlari`, "Başvuru ayarları"]] : [])] as [string, string][];
-  return tabs.length < 2 ? null : <Tabs tabs={tabs} label="Etkinlik bölümleri" />;
-}
+/** Ad–değer çiftleri. */
+export const Facts = ({ items }: { items: [string, React.ReactNode][] }) => (
+  <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{items.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}</dl>
+);
+export const DataTable = ({ head, children }: { head: string[]; children: React.ReactNode }) => (
+  <div className="sheet sheet-flush"><table className="table"><thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
+);
+export const Meter = ({ value, max = 100, tone }: { value: number; max?: number; tone?: "danger" }) => (
+  <div aria-hidden="true" className="h-2 rounded-full bg-tint overflow-hidden"><div className={`h-full ${tone ? "bg-danger" : "bg-brand"}`} style={{ width: `${Math.max(0, Math.min(100, (value / Math.max(max, 0.0001)) * 100))}%` }} /></div>
+);
