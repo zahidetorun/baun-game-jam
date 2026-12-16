@@ -8,7 +8,7 @@ export const FONTS = {
 } as const;
 
 export const LAYOUTS = {
-  map: "Yol haritası önde",
+  map: "Takvim önde",
   poster: "Afiş (büyük başlık)",
   compact: "Sade",
 } as const;
@@ -49,6 +49,6 @@ export const themeSchema = z.object({
 export type EventTheme = z.infer<typeof themeSchema>;
 
 export const DEFAULT_THEME: EventTheme = {
-  background: "#FFC93C", ink: "#0C2622", accent: "#E2365B",
+  background: "#143C36", ink: "#F4F7F2", accent: "#F2B544",
   font: "bricolage", layout: "map", showCountdown: true, showQuotas: true,
 };

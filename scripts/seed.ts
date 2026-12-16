@@ -45,14 +45,14 @@ await db().transaction(async (tx) => {
     },
     {
       slug: "korfez-oyun-kampi", name: "Körfez Oyun Kampı", year, status: "published", ...dates(-32), rules,
-      theme: theme({ background: "#BFE3F2", ink: "#10284A", accent: "#C2410C", font: "instrument", layout: "poster" }),
+      theme: theme({ background: "#12365C", ink: "#F2F7FB", accent: "#FF9F6B", font: "instrument", layout: "poster" }),
       summary: "Unity ve oyun tasarımı üzerine yoğun bir kamp.",
       description: "Katılımcılar eğitimlerini sürdürüyor. Yarışma, kampın bitiminden iki gün sonra başlıyor.",
       location: "Çağış Yerleşkesi, Bilgisayar Laboratuvarı 2", contactEmail: "jam@jam.test",
     },
     {
       slug: "marmara-jam", name: "Marmara Jam", year, status: "published", ...dates(-22), rules, programmerQuota: 8, designerQuota: 4,
-      theme: theme({ background: "#F7B9C4", ink: "#3A1030", accent: "#1F5FA8", layout: "poster" }),
+      theme: theme({ background: "#4A1F3D", ink: "#FBF3F7", accent: "#F0A6C0", layout: "poster" }),
       summary: "Başvurular tamamlandı, adaylar değerlendiriliyor.", description: "Sonuçlar açıklandığında başvuranlara e-postayla haber verilecek.",
       location: "Çağış Yerleşkesi, Mühendislik Fakültesi", contactEmail: "jam@jam.test",
     },
