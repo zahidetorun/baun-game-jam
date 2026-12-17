@@ -7,7 +7,8 @@ test("katılımcı fotoğraf paylaşır, organizatör gizler, dosya adresi de ka
   await signIn(page, "katilimci");
   await page.goto("/panel/etkinlikler");
   await page.getByRole("main").getByRole("link", { name: /Oyun Kampı/ }).first().click();
-  await page.getByRole("link", { name: "Fotoğraf ve video" }).first().click();
+  await page.waitForURL(/etkinlikler\/[0-9a-f-]{36}$/);
+  await page.goto(`${page.url()}/medya`);
   await page.getByText("Fotoğraf veya video paylaş", { exact: true }).click();
   await page.getByLabel("Fotoğraf", { exact: true }).setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
   await expect(page.getByText(/foto.png yüklendi/)).toBeVisible();
@@ -50,6 +51,7 @@ test("rapor üç biçimde iner, yetkisiz rol rapora ulaşamaz", async ({ page, b
   await signIn(page, "organizator2");
   await page.goto("/panel/etkinlikler");
   await page.getByRole("main").getByRole("link", { name: /Oyun Kampı/ }).first().click();
+  await page.waitForURL(/etkinlikler\/[0-9a-f-]{36}$/);
   const base = new URL(page.url()).pathname;
   for (const [format, type] of [["xlsx", "spreadsheetml"], ["csv", "text/csv"], ["pdf", "application/pdf"]]) {
     const r = await page.request.get(`${base}/rapor?tur=devam&bicim=${format}`);

@@ -23,7 +23,7 @@ async function signIn(page: Page, who: string) {
 test("aday bağlantıyla başvurur, hatada yazdıkları kalır, 9,9 MB transkript yüklenir", async ({ page }, info) => {
   const email = `${info.project.name === "mobil" ? "202399000001" : "202399000002"}@ogr.jam.test`;
   await page.goto("/");
-  await page.getByRole("link", { name: "Başvur", exact: true }).click();
+  await page.getByRole("link", { name: "Başvur", exact: true }).first().click();
   await page.getByLabel("Öğrenci e-postası").fill("biri@gmail.com");
   await page.getByRole("button", { name: "Bağlantı gönder" }).click();
   await expect(page.getByText(/^Adres @/)).toBeVisible();
