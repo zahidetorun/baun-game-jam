@@ -72,6 +72,6 @@ export async function eventPageData(event: EventRow) {
     readAssets(db(), id), readFaqs(db(), id), publicSponsors(db(), id), publicProgramme(id), readTheme(db(), id), readResults(db(), id), eventShowcase(id),
     listGallery({ event: event.slug, limit: 60 }), publicMedia({ eventId: id, limit: 8 }), ended ? teamsWithMembers(db(), id) : [], loadEventSettings(db(), id),
   ]);
-  return { assets, faqs, sponsors, programme, theme, results, ...show, games: games.rows, media: media.rows, teams: teams.map((t) => ({ id: t.id, name: t.name, members: settings.archive.showParticipants ? t.members.map((m) => m.name) : [] })) };
+  return { teamSize: settings.teams.programmersPerTeam + settings.teams.designersPerTeam, assets, faqs, sponsors, programme, theme, results, ...show, games: games.rows, media: media.rows, teams: teams.map((t) => ({ id: t.id, name: t.name, members: settings.archive.showParticipants ? t.members.map((m) => m.name) : [] })) };
 }
 export type EventPageData = Awaited<ReturnType<typeof eventPageData>>;
