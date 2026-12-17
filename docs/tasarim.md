@@ -18,7 +18,7 @@ Başlık yazı tipi Archivo (geniş kesim), gövde Inter. Fosforlu yeşil açık
 - **Küp** (`voxel-cube.tsx`): çerçeve içinde piksellerden kurulu oyun kolu. Etkinliğin kendi rengini alır, imleci izler, tıklanınca dağılıp toplanır. Kütüphanesizdir.
 - **Başlık** (`headline.tsx`): iki renkli, kaydırdıkça sözcük sözcük aydınlanır. Yalnızca CSS kullanır; desteklemeyen tarayıcı başlığı doğrudan gösterir.
 - **Köşeli hücre** (`.cell`), **ızgara zemin** (`.grid-floor`), **piksel arazi** (`terrain.tsx`) ve **seviye çubuğu** (`PhaseSteps`).
-- **Üniversite logosu** (`uni-logo.tsx`): yalnızca resmî dosyadan gelir. `public/baun-logo.svg` veya `public/baun-logo.png` yoksa ad yazıyla gösterilir. Logonun rengi ve oranı değiştirilmez.
+- **Üniversite logosu** (`uni-logo.tsx`): yalnızca resmî dosyadan gelir. `public/baun-logo.svg` veya `public/baun-logo.png` yoksa etkinliğin kendi işareti görünür. Logonun rengi ve oranı değiştirilmez.
 
 ## Kurallar
 

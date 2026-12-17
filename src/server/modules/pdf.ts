@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import path from "node:path";
 import PDFDocument from "pdfkit";
 import QRCode from "qrcode";
@@ -26,8 +27,9 @@ export async function certificatePdf(number: string, s: CertificateSnapshot, iss
   // Alt kenarda belge numarasından üretilen piksel arazi.
   let h = 5, seed = [...number].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
   for (let x = 0; x < 106; x++) { seed = (seed * 1664525 + 1013904223) >>> 0; h = Math.max(2, Math.min(9, h + ((seed >>> 16) % 3) - 1)); doc.rect(x * 8, H - h * 8, 8.2, h * 8).fill("#EEF7D6"); if ((seed >>> 8) % 11 === 0) doc.rect(x * 8, H - Math.max(1, h - 2) * 8, 8, 8).fill("#B5E61D"); }
-  mark(doc, 60, 52, 5);
-  doc.font("strong").fontSize(13).fillColor(NAVY).text("BAÜN Game Jam", 108, 58).font("body").fontSize(10).fillColor(MUTED).text("Balıkesir Üniversitesi", 108, 75);
+  const seal = path.join(process.cwd(), "public/baun-logo.png");
+  if (existsSync(seal)) doc.image(seal, 56, 46, { width: 46 }); else mark(doc, 60, 52, 5);
+  doc.font("strong").fontSize(13).fillColor(NAVY).text("BAÜN Game Jam", 114, 54).font("body").fontSize(10).fillColor(MUTED).text("Balıkesir Üniversitesi", 114, 71);
   doc.font("display").fontSize(38).fillColor(NAVY).text(s.title, 60, 150, { width: 720 });
   doc.font("body").fontSize(12).fillColor(MUTED).text("Sayın", 60, 214);
   doc.font("display").fontSize(30).fillColor(TEAL).text(s.name, 60, 232, { width: 720 });

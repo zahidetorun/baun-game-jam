@@ -1,12 +1,17 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { Mark } from "./icons";
 
-// Üniversite logosu yalnızca resmî dosyadan gelir: public/baun-logo.svg veya .png. Dosya yoksa ad yazıyla gösterilir.
+// Üniversite mührü yalnızca resmî dosyadan gelir: public/baun-logo.svg veya .png. Dosya yoksa etkinliğin kendi işareti görünür.
 const file = ["baun-logo.svg", "baun-logo.png"].find((f) => existsSync(path.join(process.cwd(), "public", f)));
 
-/** Logo renkleri değiştirilmez; koyu zeminde okunması için açık bir plaka üzerinde durur. */
-export function UniLogo({ size = "md" }: { size?: "md" | "lg" }) {
-  const box = size === "lg" ? "h-20 px-4 py-2.5" : "h-10 px-2 py-1";
-  if (!file) return <span className={`inline-flex items-center rounded-md border border-line font-semibold leading-tight text-muted ${size === "lg" ? "h-20 px-5 text-base" : "h-10 px-3 text-xs"}`}><span>Balıkesir<br />Üniversitesi</span></span>;
-  return <span className={`inline-flex items-center rounded-md bg-white ${box}`}><img src={`/${file}`} alt="Balıkesir Üniversitesi" className="h-full w-auto" /></span>;
+/** Mührün rengi ve oranı değiştirilmez. İçindeki yazı küçük boyda okunmadığı için üniversitenin adı hep yanında yazar. */
+export function Brand({ size = "md" }: { size?: "md" | "lg" }) {
+  const big = size === "lg";
+  return (
+    <span className={`inline-flex items-center ${big ? "gap-4" : "gap-3"}`}>
+      {file ? <img src={`/${file}`} alt="" width={big ? 72 : 44} height={big ? 72 : 44} className={`shrink-0 ${big ? "size-18" : "size-11"}`} /> : <Mark className={big ? "size-14" : "size-8"} />}
+      <span className="leading-tight whitespace-nowrap"><span className={`block font-display font-bold ${big ? "text-xl" : "text-[.9375rem]"}`}>BAÜN Game Jam</span><span className={`block font-sans font-medium text-muted ${big ? "text-base" : "text-xs"}`}>Balıkesir Üniversitesi</span></span>
+    </span>
+  );
 }
