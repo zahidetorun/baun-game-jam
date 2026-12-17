@@ -40,7 +40,7 @@ services:
     command: ["npx", "tsx", "scripts/game-server.ts"]
     volumes: ["storage:/data/storage:ro"]
   clamav:
-    image: clamav/clamav:stable
+    image: clamav/clamav-debian:stable # ARM sunucuda da çalışır
     restart: unless-stopped
     volumes: ["clamav:/var/lib/clamav"]
   caddy:
