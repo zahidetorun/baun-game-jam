@@ -1,35 +1,31 @@
 import { purgeRateLimits } from "@/server/auth/rate-limit";
 import { db } from "@/server/db";
+import { dispatchAnnouncements, sendReminders } from "@/server/modules/announcements";
 import { purgeTranscripts } from "@/server/modules/applications";
 import { warnAbsences } from "@/server/modules/attendance";
+import { issueAutomatically } from "@/server/modules/certificates";
 import { purgeUnattached } from "@/server/modules/files";
 import { closeSubmissions, unpackPending } from "@/server/modules/games";
+import { expireInvitations } from "@/server/modules/invitations";
 import { announceThemes } from "@/server/modules/jam";
 import { announceResults } from "@/server/modules/jury";
-import { expireInvitations } from "@/server/modules/invitations";
 import { processOutbox } from "@/server/modules/mail";
 
-// Web sunucusundan ayrı süreç: yavaş veya kapalı SMTP, kullanıcı isteklerini bekletmez.
+/** Web sunucusundan ayrı süreç: yavaş işler istekleri bekletmez. Her iş tekrar çalışmaya dayanıklıdır; biri hata verse de diğerleri sürer. */
+const JOBS: [string, number, () => Promise<unknown>][] = [
+  ["davet süresi", 5, expireInvitations], ["yarışma teması", 5, announceThemes], ["teslim kapanışı", 5, closeSubmissions], ["oyun arşivi", 5, unpackPending], ["duyurular", 5, dispatchAnnouncements], ["e-postalar", 5, processOutbox],
+  ["sonuçlar", 15, announceResults], ["belgeler", 30, issueAutomatically], ["hatırlatmalar", 60, sendReminders], ["devamsızlık", 60, warnAbsences], ["transkript saklama", 600, purgeTranscripts], ["sahipsiz dosyalar", 600, purgeUnattached], ["hız sınırı kayıtları", 600, purgeRateLimits],
+];
+const once = process.argv.includes("--once"), next = new Map<string, number>();
 let running = true;
 for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => { running = false; });
 console.log("Arka plan işçisi başladı.");
-while (running) {
-  try {
-    const expired = await expireInvitations();
-    if (expired) console.log(`${expired} davetin süresi doldu.`);
-    await purgeTranscripts();
-    await purgeUnattached();
-    await warnAbsences();
-    await announceThemes();
-    await closeSubmissions();
-    await unpackPending();
-    await announceResults();
-    const result = await processOutbox();
-    if (result.claimed) console.log(`${result.claimed} e-posta işlendi, ${result.sent} gönderildi.`);
-    await purgeRateLimits();
-  } catch (error) {
-    console.error("Arka plan işi tamamlanamadı:", error instanceof Error ? error.message : error);
+do {
+  for (const [name, seconds, job] of JOBS) {
+    if (!running || (next.get(name) ?? 0) > Date.now()) continue;
+    next.set(name, Date.now() + seconds * 1000);
+    try { const result = await job(); if (typeof result === "number" && result > 0) console.log(`${name}: ${result}`); } catch (error) { console.error(`${name} tamamlanamadı:`, error instanceof Error ? error.message.split("\nparams:")[0] : "hata"); }
   }
-  await new Promise((r) => setTimeout(r, 5000));
-}
+  if (running && !once) await new Promise((r) => setTimeout(r, 1000));
+} while (running && !once);
 await db().$client.end();

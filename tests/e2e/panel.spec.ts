@@ -41,12 +41,12 @@ test("organizatör yalnızca kendi etkinliğini yönetir", async ({ page, browse
   await signIn(admin, "yonetici");
   await expect(admin.getByRole("heading", { name: "Merhaba, Derya" })).toBeVisible();
   await admin.goto("/panel/etkinlikler");
-  const foreign = await admin.getByRole("link", { name: "Körfez Oyun Kampı" }).getAttribute("href");
+  const foreign = await admin.getByRole("link", { name: "BAÜN Oyun Kampı" }).getAttribute("href");
   await signIn(page, "organizator");
   await expect(page.getByRole("heading", { name: "Merhaba, Mert" })).toBeVisible();
   const response = await page.request.get(foreign!);
   expect(response.status()).toBe(404);
-  expect(await response.text()).not.toContain("Körfez");
+  expect(await response.text()).not.toContain("Oyun Kampı");
   expect((await page.request.get("/panel/kullanicilar")).status()).toBe(404);
   expect((await page.request.get("/panel/denetim")).status()).toBe(404);
 });

@@ -17,6 +17,9 @@ const ACTIONS: Record<string, string> = {
   "team.generated": "Takım taslağı oluşturdu", "team.applied": "Takımları kurdu", "team.member_moved": "Takım üyesini taşıdı", "participant.left": "Katılımcı ayrıldı", "jam.theme_set": "Yarışma temasını ayarladı", "jam.extended": "Süre uzattı",
   "game.version_submitted": "Oyun sürümü teslim etti", "game.finalized": "Sürüm kesinleşti", "game.unfinalized": "Kesinleştirmeyi geri aldı", "game.published": "Oyunu yayımladı", "game.unpublished": "Oyunu yayından kaldırdı",
   "jury.criteria_changed": "Jüri kriterlerini değiştirdi", "jury.submitted": "Jüri değerlendirmesini onayladı", "jury.reopened": "Jüri değerlendirmesini yeniden açtı", "jury.results_finalized": "Sonuçları kesinleştirdi",
+  "event.asset_changed": "Etkinlik görselini değiştirdi", "sponsor.saved": "Sponsor kaydetti", "sponsor.deleted": "Sponsoru sildi", "announcement.created": "Duyuru yaptı",
+  "media.show": "Paylaşımı yayımladı", "media.hide": "Paylaşımı gizledi", "media.dismiss": "Bildirimi kapattı", "media.hideComment": "Yorumu gizledi", "media.deleted": "Paylaşımı sildi", "certificate.issued": "Belge oluşturdu", "certificate.revoked": "Belgeyi iptal etti",
+  "org.created": "Organizasyon kaydı ekledi", "org.updated": "Organizasyon kaydını düzenledi", "org.deleted": "Organizasyon kaydını sildi", "report.exported": "Rapor indirdi",
   "email.retry": "E-postayı yeniden gönderdi",
 };
 

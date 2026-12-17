@@ -32,7 +32,7 @@ Uygulama http://localhost:3000 adresinde açılır. SMTP tanımlı değilse e-po
 
 Demo hesapları (hepsinin parolası `SEED_PASSWORD`): `yonetici`, `organizator`, `organizator2`, `egitmen`, `yardimci`, `juri`, `katilimci`, `basvuran`; hepsi `@jam.test` ile biter. Kişiler uydurmadır.
 
-Başvuruyu denemek için Kazdağı Game Jam sayfasında `202300000001@ogr.jam.test` yazın; bağlantı `.mail/` klasörüne düşer. Aday seçimini denemek için `organizator` ile Marmara Jam başvurularını açın.
+Başvuruyu denemek için BAÜN Game Jam sayfasında `202300000001@ogr.jam.test` yazın; bağlantı `.mail/` klasörüne düşer. Aday seçimini denemek için `organizator` ile BAÜN Mini Jam başvurularını açın.
 
 ## Testler
 

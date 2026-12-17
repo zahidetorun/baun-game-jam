@@ -16,7 +16,7 @@ export const PASSWORD = "uzun-bir-parola-7";
 const passwordHash = hashPassword(PASSWORD);
 let n = 0;
 
-export const resetDb = () => db().execute(sql`truncate votes, vote_links, event_results, game_results, award_winners, awards, jury_scores, jury_reviews, jury_criteria, game_versions, games, jam_extensions, jam_themes, support_requests, teams, team_runs, pay_corrections, pay_entries, attendance_history, trainings, notifications, email_templates, creative_inputs, event_settings, github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
+export const resetDb = () => db().execute(sql`truncate certificates, certificate_templates, media_posts, albums, announcements, sponsors, event_faqs, event_assets, budget_items, equipment, workspaces, meals, org_tasks, votes, vote_links, event_results, game_results, award_winners, awards, jury_scores, jury_reviews, jury_criteria, game_versions, games, jam_extensions, jam_themes, support_requests, teams, team_runs, pay_corrections, pay_entries, attendance_history, trainings, notifications, email_templates, creative_inputs, event_settings, github_cache, reviews, applications, application_access, application_settings, evaluation_criteria, departments, faculties, files, audit_logs, email_outbox, rate_limits, role_assignments, one_time_tokens, sessions, events, users cascade`);
 
 export async function makeUser(...roles: [Role, string | null][]) {
   const email = `kisi${++n}@jam.test`;

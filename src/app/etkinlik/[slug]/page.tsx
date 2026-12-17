@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EventPage } from "@/components/event";
 import { getPublicEvent } from "@/server/modules/events";
+import { eventPageData } from "@/server/modules/showcase";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -12,5 +13,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Page({ params }: Props) {
   const event = await getPublicEvent((await params).slug);
   if (!event) notFound();
-  return <EventPage event={event} />;
+  return <EventPage event={event} data={await eventPageData(event)} />;
 }

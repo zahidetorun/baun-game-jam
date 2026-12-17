@@ -3,9 +3,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { Icon } from "./icons";
 
-/** Panelin kendi çerçevesi vardır; site üst ve alt bilgisi orada gösterilmez. */
+/** Panelin ve canlı duvarın kendi çerçevesi vardır; site üst ve alt bilgisi orada gösterilmez. */
 export function HideInPanel({ children }: { children: React.ReactNode }) {
-  return usePathname().startsWith("/panel") ? null : children;
+  const path = usePathname();
+  return path.startsWith("/panel") || path.endsWith("/duvar") ? null : children;
 }
 /** Küçük ekranda menüyü yan çekmecede açar; sayfa değişince kapanır. */
 export function Drawer({ label, children }: { label: string; children: React.ReactNode }) {

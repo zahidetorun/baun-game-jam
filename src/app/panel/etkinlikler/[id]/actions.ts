@@ -47,6 +47,7 @@ export const saveRulesAction = async (_: FormState, d: FormData) => act(async (a
   if (text(d, "section") === "certificates") Object.assign(input, { requireAttendance: flag("requireAttendance"), requireGame: flag("requireGame") });
   if (text(d, "section") === "media") Object.assign(input, { premoderation: flag("premoderation"), allowPublic: flag("allowPublic") });
   if (text(d, "section") === "archive") Object.assign(input, { showParticipants: flag("showParticipants") });
+  if (text(d, "section") === "budget") Object.assign(input, { categories: [...new Set(text(d, "categories").split(",").map((c) => c.trim()).filter(Boolean))] });
   await saveSection(a, text(d, "eventId"), section, input);
   return "Kurallar kaydedildi.";
 });

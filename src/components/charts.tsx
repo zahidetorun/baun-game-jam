@@ -23,5 +23,5 @@ export function BarList({ data, unit = "" }: { data: { label: string; value: num
 }
 /** Sayı kartları: hepsi aynı çizgide, aralarında ince ayraç. */
 export function Stats({ items }: { items: { label: string; value: string; note?: string }[] }) {
-  return <dl className="sheet p-0! grid grid-cols-2 lg:grid-cols-4 overflow-hidden">{items.map((s) => <div key={s.label} className="p-5 border-line -mt-px -ml-px border-t border-l"><dt className="text-sm text-muted">{s.label}</dt><dd className="mt-1.5 font-display text-[1.75rem] font-semibold leading-none tabular-nums">{s.value}</dd>{s.note && <dd className="mt-1.5 text-sm text-muted">{s.note}</dd>}</div>)}</dl>;
+  return <dl className="sheet p-0! grid grid-cols-2 lg:grid-cols-4 overflow-hidden">{items.map((s) => <div key={s.label} className="p-5 border-line -mt-px -ml-px border-t border-l"><dt className="text-sm text-muted">{s.label}</dt><dd className="mt-1.5 font-display text-xl sm:text-[1.75rem] whitespace-nowrap font-semibold leading-none tabular-nums">{s.value}</dd>{s.note && <dd className="mt-1.5 text-sm text-muted">{s.note}</dd>}</div>)}</dl>;
 }

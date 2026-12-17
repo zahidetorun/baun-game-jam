@@ -43,6 +43,13 @@
       "when": 1797454704525,
       "tag": "0005_jam",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797456128786,
+      "tag": "0006_community",
+      "breakpoints": true
     }
   ]
 }

@@ -18,9 +18,10 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   const [unread, events, jar] = await Promise.all([unreadCount(actor), listManagedEvents(actor), cookies()]);
   const main: NavItem[] = actor.mustChangePassword ? [] : [
     { href: "/panel", label: "Genel bakış", icon: "home" }, { href: "/panel/etkinlikler", label: "Etkinlikler", icon: "calendar" },
-    { href: "/panel/bildirimler", label: "Bildirimler", icon: "bell", count: unread }, { href: "/panel/profil", label: "Profilim", icon: "user" },
+    { href: "/panel/bildirimler", label: "Bildirimler", icon: "bell", count: unread }, { href: "/panel/belgelerim", label: "Belgelerim", icon: "award" }, { href: "/panel/profil", label: "Profilim", icon: "user" },
   ];
   const system: NavItem[] = actor.mustChangePassword ? [] : [
+    ...(isAdmin(actor) || actor.roles.some((r) => r.role === "organizer") ? [{ href: "/panel/karsilastirma", label: "Yıllar arası rapor", icon: "chart" } as const] : []),
     ...(can(actor, "user.manage") ? [{ href: "/panel/kullanicilar", label: "Kullanıcılar", icon: "users" } as const] : []),
     ...(can(actor, "catalog.manage") ? [{ href: "/panel/fakulteler", label: "Fakülteler", icon: "school" } as const] : []),
     ...(can(actor, "email.manage") ? [{ href: "/panel/epostalar", label: "E-postalar", icon: "mail" } as const, { href: "/panel/sablonlar", label: "E-posta şablonları", icon: "form" } as const] : []),

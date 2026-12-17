@@ -5,7 +5,7 @@ import { connect } from "node:net";
 import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { and, eq, lt, sql } from "drizzle-orm";
+import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import sharp from "sharp";
 import { can, type Actor } from "@/server/auth/permissions";
 import { db, type Executor } from "@/server/db";
@@ -146,7 +146,7 @@ export async function receiveUpload(actor: Actor, kind: Kind, name: string, body
 
 /** Yüklenen dosyayı bir kayda bağlar. Yalnızca yükleyen, yalnızca bir kez bağlayabilir. */
 export async function attachFile(tx: Executor, actor: Actor, fileId: string, kind: Kind, place: { scope: "team" | "event" | "public"; eventId: string; teamId?: string }) {
-  const [row] = await tx.update(files).set(place).where(and(eq(files.id, fileId), eq(files.ownerId, actor.id), eq(files.scope, "owner"), eq(files.kind, kind))).returning();
+  const [row] = await tx.update(files).set(place).where(and(eq(files.id, fileId), eq(files.ownerId, actor.id), eq(files.scope, "owner"), isNull(files.eventId), eq(files.kind, kind))).returning();
   if (!row) throw bad("Yüklenen dosya bulunamadı. Yeniden yükleyin.");
   return row;
 }
@@ -155,7 +155,7 @@ export async function attachFile(tx: Executor, actor: Actor, fileId: string, kin
 export async function readableFile(actor: Actor | null, id: string, isTeamMember: (actor: Actor, teamId: string) => Promise<boolean>) {
   const [file] = await db().select().from(files).where(eq(files.id, id));
   const allowed = !!file && (file.scope === "public"
-    || (file.scope === "owner" && !!actor && file.ownerId === actor.id)
+    || (file.scope === "owner" && !!actor && (file.ownerId === actor.id || (!!file.eventId && can(actor, "media.moderate", file.eventId))))
     || (file.scope === "event" && !!file.eventId && can(actor, "event.member", file.eventId))
     || (file.scope === "team" && !!actor && !!file.eventId && !!file.teamId && (can(actor, "jam.monitor", file.eventId) || await isTeamMember(actor, file.teamId))));
   if (!allowed) throw new AppError("NOT_FOUND", "Dosya bulunamadı.");
@@ -175,7 +175,7 @@ export async function deleteRecord(tx: Executor, fileId: string) {
 }
 /** Bir gün içinde hiçbir kayda bağlanmayan yüklemeleri temizler. */
 export async function purgeUnattached() {
-  const rows = await db().select({ id: files.id }).from(files).where(and(eq(files.scope, "owner"), lt(files.createdAt, new Date(Date.now() - 86_400_000)))).limit(200);
+  const rows = await db().select({ id: files.id }).from(files).where(and(eq(files.scope, "owner"), isNull(files.eventId), lt(files.createdAt, new Date(Date.now() - 86_400_000)))).limit(200);
   for (const { id } of rows) await (await deleteRecord(db(), id))();
   return rows.length;
 }
