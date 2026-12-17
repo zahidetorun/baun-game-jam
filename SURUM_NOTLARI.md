@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 1.1.0 (17 Aralık 2026)
+- Ana sayfada kaydırmayla hareket eden 3B karakter sahnesi, buzlu cam üst menü
+- Üniversite logosu, erişilebilirlik taraması, sayfa yükleniyor çubuğu
+
 ## 1.0.0 (17 Aralık 2026)
 - Yeni arayüz: 3B küp, iki renkli büyük başlıklar, koyu ve açık tema; üniversite logosu alanı
 - Eş zamanlı yük, HTML5 yalıtımı ve performans testleri; 24 kabul testinin eşleştirmesi

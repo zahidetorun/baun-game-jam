@@ -6,6 +6,7 @@ import { FileImage } from "@/components/game";
 import { GameCardView } from "@/components/game-card";
 import { Headline } from "@/components/headline";
 import { Icon, type IconName } from "@/components/icons";
+import { ScrollCharacter } from "@/components/scroll-character";
 import { PixelArt } from "@/components/pixel-art";
 import { formatDay, formatTime } from "@/lib/dates";
 import { eventPhases, nextMilestone } from "@/lib/phases";
@@ -52,12 +53,18 @@ export default async function Home() {
     <>
       <EventHero event={featured} level="home" assets={data.assets} aside={<HeroCube event={featured} />} extra={games.total > 0 && <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">{numbers.filter(([n]) => n > 0).map(([n, label]) => <div key={label} className="flex flex-col-reverse"><dt className="text-sm opacity-75">{label}</dt><dd className="font-display text-3xl font-extrabold tabular-nums">{n}</dd></div>)}</dl>} />
       <EventStrip event={featured} />
+      <ScrollCharacter><div className="relative">
+        <Headline id="tanitim-b" reveal={false} text="Kampta öğren, 48 saatte *kendi oyununu* yap" className="stage-text text-[clamp(1.9rem,4.6vw,3.5rem)]!" />
+        <p className="mt-6 text-base md:text-lg text-muted max-w-[46ch]">Daha önce hiç oyun yapmamış olabilirsin. Önce eğitmenlerle birlikte çalışır, sonra takımınla fikrini oynanabilir hâle getirirsin.</p>
+        <ul className="mt-7 flex flex-wrap gap-2.5">{["Eğitmen desteği", `Takımda ${data.teamSize} kişi`, "Doğrulanabilir belge"].map((t) => <li key={t} className="glass rounded-full px-4 py-2 text-sm font-medium">{t}</li>)}</ul>
+        <div className="mt-8 flex flex-wrap gap-3"><Link className="btn btn-primary min-h-13! px-7!" href={`/etkinlik/${featured.slug}`}>Kampı yakından tanı</Link><Link className="btn btn-plain border-brand! min-h-13! px-7!" href="/oyunlar">Bütün oyunlar</Link></div>
+      </div></ScrollCharacter>
       <div className="wrap py-16 md:py-24 grid gap-24 md:gap-32 grid-cols-[minmax(0,1fr)]">
         <Section id="takvim" title="Başvurudan sonuçlara *dört aşama*"><div className="sheet md:p-8!"><PhaseSteps event={featured} /></div></Section>
 
         {games.rows.length > 0 && <Section id="oyunlar" title="48 saatte *yapılan oyunlar*"><Carousel label="Geliştirilen oyunlar" action={<Link className="btn btn-plain border-brand!" href="/oyunlar">Bütün oyunlar</Link>}>{games.rows.map((g) => <li key={g.id}><GameCardView g={g} /></li>)}</Carousel></Section>}
 
-        <div className="rounded-3xl bg-surface border border-line px-4 py-12 sm:px-8 md:py-16"><Section center id="program" title="Kampta öğrenir, *takımla üretirsiniz*" text="Her takımda iki programcı ve bir tasarımcı bulunur. Başvururken birini seçersiniz."><ul className="grid gap-4 grid-cols-2 lg:grid-cols-4">{cells}</ul></Section>
+        <div className="rounded-3xl bg-surface border border-line px-4 py-12 sm:px-8 md:py-16"><Section center id="program" title="Kampta öğrenir, *takımla üretirsiniz*" text="Programcı veya tasarımcı olarak başvurursunuz; her takımda ikisi birlikte çalışır."><ul className="grid gap-4 grid-cols-2 lg:grid-cols-4">{cells}</ul></Section>
           <p className="mt-8 text-center"><Link className="btn btn-plain border-brand!" href={`/etkinlik/${featured.slug}#program`}>Bütün program</Link></p></div>
 
         {past && first && <section id="gecen-yil" aria-labelledby="gecen-yil-b" className="relative isolate overflow-hidden rounded-3xl border border-line bg-[#0b0d16] text-[#f8fafc] px-5 py-12 sm:px-10 md:py-20">

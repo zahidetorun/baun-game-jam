@@ -133,4 +133,23 @@ h2.headline { font-size: clamp(1.5rem, 4.2vw, 3rem); }
 @keyframes floor { to { background-position: 0 4.5rem, 50% 0; } }
 .nav-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 50; background: var(--brand); transform-origin: 0 50%; animation: nav 8s cubic-bezier(.1,.7,.2,1) .15s both; }
 @keyframes nav { from { transform: scaleX(0); } to { transform: scaleX(.95); } }
+/* Buzlu cam: üst menü ve karakter sahnesindeki rozetler. */
+.glass { background: color-mix(in srgb, var(--surface) 66%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 10px 30px rgb(0 0 0 / .22); -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6); }
+@media (prefers-reduced-transparency: reduce) { .glass { background: var(--surface); backdrop-filter: none; } }
+
+/* Kaydırmalı karakter sahnesi: bölüm ekranda sabitlenir, --p 0'dan 1'e giderken karakter döner ve yazı aydınlanır. */
+.stage { --p: .5; position: relative; }
+.stage-pin { background: radial-gradient(50rem 34rem at 78% 92%, color-mix(in srgb, var(--lime) 22%, transparent), transparent 70%); position: relative; overflow: hidden; padding-block: 4rem; }
+.stage-art { position: relative; width: min(100%, 44rem); margin-inline: auto; aspect-ratio: 1 / 1.08; }
+.stage-panel { position: absolute; inset: 11% 12% 0 13%; border-radius: 2rem; background: linear-gradient(160deg, #262b3a, #141824); border: 1px solid rgb(255 255 255 / .1); overflow: hidden; }
+.stage-word { position: absolute; left: .9rem; bottom: 1.2rem; writing-mode: vertical-rl; transform: rotate(180deg); font: 900 clamp(3.6rem, 12vw, 6.6rem)/.9 var(--font-display); font-stretch: 125%; white-space: nowrap; color: transparent; -webkit-text-stroke: 1.5px rgb(255 255 255 / .16); }
+.stage-panel i { position: absolute; right: 1rem; width: 2rem; border-radius: 99px; border: 1.5px solid var(--lime); opacity: .7; } .stage-panel i:nth-of-type(1) { top: 1.2rem; height: 24%; } .stage-panel i:nth-of-type(2) { top: calc(24% + 2rem); height: 14%; }
+.stage-pad { position: absolute; left: -19%; top: -3%; width: 66%; height: auto; transform: translateY(calc((.5 - var(--p)) * 5rem)) rotate(calc((var(--p) - .5) * 22deg)); }
+.stage-hero { position: absolute; inset: 0 0 0 4%; overflow: hidden; border-radius: 0 0 2rem 2rem; } .stage-hero > * { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.stage-hero canvas { opacity: 0; } .stage[data-canli] .stage-hero canvas { opacity: 1; } .stage[data-canli] .stage-hero img { opacity: 0; }
+.stage-text span > span { opacity: clamp(.2, calc((var(--p) - var(--i) * .045 - .08) * 9), 1); }
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) { .stage { --p: 0; height: 240vh; } .stage-pin { position: sticky; top: 0; height: 100dvh; min-height: 42rem; display: grid; align-items: center; padding-block: 5.5rem 1.5rem; } .stage-art { width: min(100%, calc((100dvh - 8rem) / 1.08)); } }
+@media (prefers-reduced-motion: reduce) { .stage { --p: 1; } .stage-pad { transform: none; } }
+@media (scripting: none) { .stage { --p: 1; height: auto; } }
+
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
