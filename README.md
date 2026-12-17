@@ -49,7 +49,7 @@ Testler, adı `_test` ile biten ayrı bir veritabanının **bütün verisini sil
 
 ## Üniversite logosu
 
-Resmî logoyu `public/baun-logo.svg` veya `public/baun-logo.png` adıyla ekleyin ve uygulamayı yeniden başlatın. Dosya yoksa üniversitenin adı yazıyla görünür.
+Mühür `public/baun-logo.png` dosyasından gelir. Daha yüksek çözünürlüklü resmî dosya için aynı klasöre `baun-logo.svg` koyup uygulamayı yeniden başlatın.
 
 ## Belgeler
 

@@ -2,10 +2,11 @@ import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logoutAction } from "@/app/actions";
-import { Icon, Mark } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { SideNav, type NavItem } from "@/components/nav";
 import { Drawer } from "@/components/shell";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { Brand } from "@/components/uni-logo";
 import { can, isAdmin } from "@/server/auth/permissions";
 import { getActor } from "@/server/auth/session";
 import { eventMenu } from "@/server/event-menu";
@@ -44,7 +45,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
       </div>
     </div>
   );
-  const brand = <Link href="/" className="flex items-center gap-2.5 font-display font-semibold min-h-11"><Mark className="size-7" />BAÜN Game Jam</Link>;
+  const brand = <Link href="/" className="flex items-center min-h-11"><Brand /></Link>;
   return (
     <div className="flex-1 lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)]">
       <header className="lg:hidden sticky top-0 z-20 bg-ground border-b border-line flex items-center gap-1 px-2 h-14">
