@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 1.1.1 (17 Aralık 2026)
+- Karakter kaydırmaya bağlı kalmadan, kendiliğinden ve akıcı hareket ediyor; durdurma düğmesi eklendi
+- Karakterin eli oyun kolunu doğru kavrıyor
+
 ## 1.1.0 (17 Aralık 2026)
 - Ana sayfada kaydırmayla hareket eden 3B karakter sahnesi, buzlu cam üst menü
 - Üniversite logosu, erişilebilirlik taraması, sayfa yükleniyor çubuğu

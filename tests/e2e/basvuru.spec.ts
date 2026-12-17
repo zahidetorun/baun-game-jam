@@ -70,6 +70,8 @@ test("organizatör kontrolü tamamlar, listeleri uygular; transkript yetkisize k
   test.skip(info.project.name === "mobil", "Durumu değiştirdiği için bir kez çalışır.");
   await signIn(page, "organizator");
   await page.getByRole("link", { name: /BAÜN Mini Jam/ }).click();
+  // Seçilen etkinlik ekrana gelmeden tıklanırsa önceki etkinliğin başvuruları açılır.
+  await expect(page.getByRole("main").getByRole("heading", { name: /BAÜN Mini Jam/ })).toBeVisible();
   await page.getByRole("link", { name: "Başvurular" }).click();
   await page.waitForURL(/\/basvurular$/);
   const list = page.url();

@@ -18,7 +18,7 @@ def mat(name, color, rough=.5, coat=0., sss=0., emit=0., metal=0.):
     b["Emission Color"].default_value = lin(color); b["Emission Strength"].default_value = emit
     return m
 LIME, CREAM, DARK = mat("lime", "#B4E61A", .38, .25), mat("cream", "#EEF0E6", .75), mat("dark", "#1A1E2B", .35, .3)
-SKIN, HAIR, GLASS = mat("skin", "#E2A37C", .5, 0, .35), mat("hair", "#33264F", .38, .25), mat("glass", "#05060B", .08, 1)
+SKIN, HAIR, GLASS = mat("skin", "#E2A37C", .5, 0, .35), mat("hair", "#33264F", .38, .25), mat("glass", "#05060B", .34, .25)
 LED, WHITE, TONGUE, MOUTH, GREY = mat("led", "#C8FA2C", .5, emit=1.15), mat("white", "#F8FAFC", .35, .4), mat("tongue", "#E0636B", .4), mat("mouth", "#4A1620", .6), mat("grey", "#C9CFDB", .4, .3)
 
 LED.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = (0, 0, 0, 1); LED.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 1
@@ -108,10 +108,22 @@ else:
     torso = blend([ball((0, .05, .25), (.98, .62, .78)), ball((0, .05, -1.1), (.98, .64, 1.5)), capsule((-.75, .05, .5), (.75, .05, .5), .42)], .04, 16, CREAM); attach(torso, root)
     attach(blend([ring((0, .12, .98), .58, .23, rot=(.22, 0, 0)), ball((0, .62, .82), (.62, .36, .5))], .035, 10, LIME), root)
     for x in (-1, 1): attach(capsule((x * .2, -.6, .78), (x * .24, -.66, .28), .04, .04, LIME), root); attach(ball((x * .24, -.67, .22), .065, DARK), root)
-    # ── Sol kol: oyun kolunu tutar ──
-    attach(blend([capsule((-.95, .05, .42), (-1.42, -.25, -.4), .36, .31), capsule((-1.42, -.25, -.4), (-.98, -1.02, -.42), .31, .27)], .035, 10, CREAM), root)
-    attach(ring((-.93, -1.1, -.42), .22, .09, LIME, rot=(math.pi / 2, 0, .5)), root); pad = gamepad(DARK, .42, True); pad.location = (-.42, -1.5, -.36); pad.rotation_euler = (-.35, .12, .12); pad.parent = root
-    attach(blend([ball((-.82, -1.33, -.42), (.24, .22, .2)), capsule((-.8, -1.5, -.28), (-.62, -1.66, -.18), .1, .085)] + [capsule((-.95, -1.45, -.38 - i * .13), (-.72, -1.62, -.44 - i * .13), .088, .08) for i in range(3)], .022, 6, SKIN), root)
+    # ── Sol kol: oyun kolunu yandan kavrar. El, oyun kolunun kendi ekseninde modellenir; böylece ikisi hiç ayrılmaz. ──
+    pad = gamepad(DARK, .42, True); pad.location = (-.5, -1.5, -.36); pad.rotation_euler = (-.3, .1, .12); pad.parent = root; bpy.context.view_layer.update()
+    at = lambda p: pad.matrix_world @ Vector(p)
+    def path(points, radii):
+        out = []
+        for (p, q), (u, v) in zip(zip(points, points[1:]), zip(radii, radii[1:])): out.append(capsule(at(p), at(q), u, v))
+        return out
+    grip = [ball(at((-2.12, .2, -.42)), (.19, .2, .25)), ball(at((-2.0, .42, -.62)), (.2, .16, .22))]
+    grip += path([(-2.2, .05, -.12), (-2.02, -.5, .12), (-1.62, -.78, .3), (-1.24, -.84, .34)], [.105, .1, .092, .082])
+    grip += path([(-2.12, .3, .05), (-1.95, .32, .62), (-1.42, .16, 1.06)], [.09, .086, .078])
+    for z in (-.35, -.68, -1.0): grip += path([(-2.1, .45, z), (-1.75, .62, z), (-1.3, .5, z)], [.09, .088, .08])
+    attach(blend(grip, .02, 7, SKIN), root)
+    wrist = at((-2.3, .85, -.75)); elbow = Vector((-1.5, -.2, -.5))
+    attach(blend([capsule((-.95, .05, .42), elbow, .36, .31), capsule(elbow, wrist, .31, .25)], .035, 10, CREAM), root)
+    cuff = ring(wrist, .205, .085, LIME); cuff.rotation_euler = (at((-2.12, .2, -.5)) - wrist).to_track_quat("Z", "Y").to_euler(); attach(cuff, root)
+    attach(capsule(wrist, at((-2.12, .25, -.5)), .16, .17, SKIN), root)
     # ── Sağ kol: selam verir ──
     attach(blend([capsule((.95, .05, .42), (1.62, -.05, -.05), .36, .3), capsule((1.62, -.05, -.05), (1.95, -.35, .95), .3, .25)], .035, 10, CREAM), wave)
     attach(ring((1.98, -.38, 1.02), .21, .09, LIME, rot=(.3, .3, 0)), wave); attach(hand((2.05, -.45, 1.3), (.16, -.18, 1), (-1, 0, .1), SKIN, .42), wave)
@@ -126,12 +138,13 @@ aim = Vector((0, 0, -.15)) if what == "kol" else Vector((.2, 0, 1.45)); cam.loca
 S.render.engine = "CYCLES"; S.cycles.samples = samples; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.max_bounces = 5; S.render.film_transparent = True; S.render.use_persistent_data = True
 S.render.resolution_x = width; S.render.resolution_y = int(width * (.8 if what == "kol" else 1.12)); S.render.image_settings.color_mode = "RGBA"; S.view_settings.view_transform = "Standard"
 os.makedirs(out, exist_ok=True)
-ease = lambda t: t * t * (3 - 2 * t)
+# Yarım salınım çizilir, video geri sararak tamamlanır. İki uçta da hız sıfırdır; bu yüzden dönüş noktası görünmez.
 for f in only or range(frames):
     t = f / max(1, frames - 1) if frames > 1 else .5
     if what != "kol":
-        root.rotation_euler = (0, 0, math.radians(-38 + 60 * ease(t))); head.rotation_euler = (math.radians(6 - 8 * ease(t)), math.radians(5 * math.sin(t * 6.28)), math.radians(-14 + 18 * ease(t)))
-        wave.rotation_euler = (0, math.radians(16 - 26 * ease(min(1, t * 1.6)) + 9 * math.sin(max(0, t - .35) * 22)), 0)
-        mood = "acik" if t < .4 else "mutlu" if t < .78 else "kalp"
+        sway, nod = -math.cos(math.pi * t), math.cos(math.tau * t)
+        root.rotation_euler = (0, 0, math.radians(-3 + 17 * sway)); head.rotation_euler = (math.radians(2 + 2.5 * nod), math.radians(3 * sway), math.radians(1 + 9 * sway))
+        wave.rotation_euler = (0, math.radians(-3 - 9 * math.cos(math.tau * 2 * t)), 0)
+        mood = "acik" if t < .28 else "mutlu" if t < .72 else "kalp"
         for name, o in moods: o.hide_render = name != mood
     S.render.filepath = os.path.join(out, f"{what}-{f:02d}.png"); bpy.ops.render.render(write_still=True)
