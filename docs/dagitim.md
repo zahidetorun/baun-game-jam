@@ -16,6 +16,15 @@ Güncelleme: `git pull`, ardından 3. adım. Migrasyonlar uygulama başlamadan �
 
 Docker olmayan bir barındırmada da çalışır: PostgreSQL 16, kalıcı disk ve üç süreç (`next start`, `scripts/worker.ts`, `scripts/game-server.ts`) gerekir. Yalnızca sunucusuz işlev sunan servisler, kalıcı disk ve işçi olmadığı için uygun değildir.
 
+## Azure ve DuckDNS ile örnek kurulum
+
+1. duckdns.org'da iki adres alın; biri site, biri oyunlar için.
+2. Azure'da Ubuntu 24.04 LTS sanal makine açın: 2 çekirdek, 4 GB bellek, 22, 80 ve 443 numaralı bağlantı noktaları açık, sabit genel IP.
+3. IP adresini iki DuckDNS adresine de yazın.
+4. Makineye bağlanıp `curl -fsSL https://get.docker.com | sudo sh` çalıştırın ve yukarıdaki **Kurulum** adımlarını `sudo docker` ile uygulayın.
+
+SMTP için Azure'ın 25 numaralı çıkışı kapalı olabilir; `SMTP_URL` içinde 587 veya 465 kullanan bir e-posta hizmeti yazın.
+
 ## Yedekleme
 
 `DATABASE_URL=… STORAGE_DIR=… scripts/yedekle.sh /yedek` veritabanını ve dosyaları tek arşivde toplar, 30 günden eskileri siler. Günlük çalıştırmak için cron'a ekleyin ve arşivi başka bir makineye kopyalayın.

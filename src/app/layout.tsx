@@ -10,7 +10,9 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { Suspense } from "react";
 import { CursorTrail } from "@/components/cursor-trail";
+import { NavProgress } from "@/components/nav-progress";
 import { Drawer, HideInPanel } from "@/components/shell";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Brand } from "@/components/uni-logo";
@@ -28,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="tr" data-theme={light ? "light" : "dark"}>
       <body className="min-h-dvh flex flex-col">
+        <Suspense><NavProgress /></Suspense>
         <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">İçeriğe geç</a>
         <HideInPanel>
           <header className="sticky top-0 z-20 bg-ground/90 backdrop-blur border-b border-line">

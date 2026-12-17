@@ -82,7 +82,7 @@ export function EventHero({ event, level = "page", assets = {}, aside, extra }: 
 export function EventStrip({ event }: { event: EventRow }) {
   const short = (d: Date | null) => d ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" }).format(d) : "Belirlenmedi", span = (a: Date | null, b: Date | null) => a && b ? `${short(a)} – ${short(b)}` : short(a);
   const items: [IconName, string, string][] = [["form", "Son başvuru", short(event.applicationEnd)], ["book", "Eğitim kampı", span(event.trainingStart, event.trainingEnd)], ["gamepad", "Game Jam", span(event.jamStart, event.jamEnd)], event.theme.showQuotas ? ["users", "Kontenjan", `${event.programmerQuota} programcı, ${event.designerQuota} tasarımcı`] : ["pin", "Konum", event.location || "Belirlenmedi"]];
-  return <div className="bg-surface border-b border-line"><dl className="wrap grid grid-cols-2 gap-x-4 lg:gap-x-0 lg:grid-cols-4">{items.map(([icon, k, v]) => <div key={k} className="flex items-center gap-3 py-4 lg:py-5 lg:px-6 lg:first:pl-0 lg:border-l lg:first:border-0 border-line"><Icon name={icon} className="text-brand size-6!" /><div><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div></div>)}</dl></div>;
+  return <div className="bg-surface border-b border-line"><dl className="wrap grid grid-cols-2 gap-x-4 lg:gap-x-0 lg:grid-cols-4">{items.map(([icon, k, v]) => <div key={k} className="relative pl-9 py-4 lg:py-5 lg:pl-15 lg:pr-4 lg:first:pl-9 lg:border-l lg:first:border-0 border-line group"><dt className="text-sm text-muted"><Icon name={icon} className="text-brand size-6! absolute top-1/2 -translate-y-1/2 left-0 lg:left-6 lg:group-first:left-0" />{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl></div>;
 }
 
 /** Etkinlik kartı: kapak, etkinliğin kendi renkleri ve arazisiyle çizilir. */
@@ -100,7 +100,7 @@ export const HeroCube = ({ event }: { event: EventRow }) => <VoxelCube accent={e
 /** Hero'nun sağı: oyunlar varsa kapakları, yoksa etkinliğin renkleriyle dönen küp. */
 export function HeroCovers({ event, data }: { event: EventRow; data: Pick<EventPageData, "games" | "assets"> }) {
   const games = data.games.slice(0, 4);
-  if (games.length >= 2) return <ul className="grid grid-cols-2 gap-3">{games.slice(0, games.length >= 4 ? 4 : 2).map((g) => <li key={g.id}><Link href={`/oyun/${g.slug}`} className="block overflow-hidden rounded-2xl border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)] hover:border-[var(--e-accent)] transition-colors">{g.cover_id && <FileImage id={g.cover_id} small alt={g.title} className="w-full aspect-[5/4] object-cover" />}<span className="block px-3 py-2 bg-[var(--e-bg)] text-sm font-semibold truncate">{g.title}</span></Link></li>)}</ul>;
+  if (games.length >= 2) return <ul className="grid grid-cols-2 gap-3">{games.slice(0, games.length >= 4 ? 4 : 2).map((g) => <li key={g.id}><Link href={`/oyun/${g.slug}`} className="block overflow-hidden rounded-2xl border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)] hover:border-[var(--e-accent)] transition-colors">{g.cover_id && <FileImage id={g.cover_id} small alt="" className="w-full aspect-[5/4] object-cover" />}<span className="block px-3 py-2 bg-[var(--e-bg)] text-sm font-semibold truncate">{g.title}</span></Link></li>)}</ul>;
   return <HeroCube event={event} />;
 }
 
@@ -108,7 +108,7 @@ export function EventPage({ event, data }: { event: EventRow; data: EventPageDat
   const rules = event.rules.split("\n").map((r) => r.trim()).filter(Boolean);
   const steps = <section className="sheet"><h2 className="mb-5">Takvim</h2><PhaseSteps event={event} /></section>;
   const last = event.theme.layout === "compact";
-  const fact = (icon: IconName, title: string, body: React.ReactNode) => <div className="flex gap-3"><Icon name={icon} className="text-brand mt-0.5" /><div><dt className="text-sm text-muted">{title}</dt><dd className="font-medium break-words">{body}</dd></div></div>;
+  const fact = (icon: IconName, title: string, body: React.ReactNode) => <div className="relative pl-8"><dt className="text-sm text-muted"><Icon name={icon} className="text-brand absolute left-0 top-0.5" />{title}</dt><dd className="font-medium break-words">{body}</dd></div>;
   return (
     <article>
       <EventHero event={event} assets={data.assets} aside={<HeroCovers event={event} data={data} />} />

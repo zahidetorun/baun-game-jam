@@ -56,6 +56,7 @@ Mühür `public/baun-logo.png` dosyasından gelir. Daha yüksek çözünürlükl
 - [Mimari, ER diyagramı, yetki matrisi, kararlar ve bilinen sınırlılıklar](docs/mimari.md)
 - [API](docs/api.md)
 - [Tehdit analizi ve güvenlik raporu](docs/tehdit-analizi.md)
+- [Ödev metniyle madde madde karşılaştırma](docs/pdf-karsilastirma.md)
 - [24 kabul testinin eşleştirmesi](docs/kabul-testleri.md)
 - [Test ve performans raporu](docs/test-raporu.md)
 - [Canlıya alma, yedekleme ve geri yükleme](docs/dagitim.md)

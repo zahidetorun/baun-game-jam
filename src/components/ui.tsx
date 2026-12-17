@@ -39,7 +39,7 @@ export const Facts = ({ items }: { items: [string, React.ReactNode][] }) => (
   <dl className="grid gap-x-8 gap-y-3 sm:grid-cols-2">{items.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-medium">{v}</dd></div>)}</dl>
 );
 export const DataTable = ({ head, children }: { head: string[]; children: React.ReactNode }) => (
-  <div className="sheet sheet-flush"><table className="table"><thead><tr>{head.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
+  <div className="sheet sheet-flush" tabIndex={0} role="region" aria-label="Tablo"><table className="table"><thead><tr>{head.map((h) => <th key={h} scope="col">{h || <span className="sr-only">İşlemler</span>}</th>)}</tr></thead><tbody>{children}</tbody></table></div>
 );
 export const Meter = ({ value, max = 100, tone }: { value: number; max?: number; tone?: "danger" }) => (
   <div aria-hidden="true" className="h-2 rounded-full bg-tint overflow-hidden"><div className={`h-full ${tone ? "bg-danger" : "bg-brand"}`} style={{ width: `${Math.max(0, Math.min(100, (value / Math.max(max, 0.0001)) * 100))}%` }} /></div>
