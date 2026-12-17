@@ -1,0 +1,8 @@
+# Sertifikayı Caddy alır ve yeniler; HTTP istekleri HTTPS'e yönlenir.
+{$DOMAIN} {
+	encode zstd gzip
+	reverse_proxy web:3000
+}
+{$GAME_DOMAIN} {
+	reverse_proxy games:3001
+}

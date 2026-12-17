@@ -1,0 +1,23 @@
+# Sürüm notları
+
+## 1.0.0 (17 Aralık 2026)
+- Yeni arayüz: 3B küp, iki renkli büyük başlıklar, koyu ve açık tema; üniversite logosu alanı
+- Eş zamanlı yük, HTML5 yalıtımı ve performans testleri; 24 kabul testinin eşleştirmesi
+- Docker ile canlı kurulum, yedekleme ve geri yükleme, GitHub Actions
+- Herkese açık sayfalarda kısa ömürlü önbellek; dışa aktarmalarda istek sınırı
+
+## 0.5.0
+- Duyuru ve hatırlatmalar, fotoğraf ve video, canlı duvar, QR doğrulamalı belgeler
+- Sponsor, bütçe, ekipman, yemek ve görev yönetimi; 13 rapor; arşiv
+
+## 0.4.0
+- Dengeli takım oluşturma, yarışma teması, sürümlü oyun teslimi, tarayıcıda oynama, jüri ve halk oylaması
+
+## 0.3.0
+- Eğitimler, materyal ve sorular, hakediş, QR yoklama, yaratıcı girdiler
+
+## 0.2.0
+- Başvuru, transkript, aday puanlama, asil ve yedek listeler, kabul ve onay
+
+## 0.1.0
+- Hesaplar, yetkiler, etkinlik ve tema, e-posta kuyruğu, denetim kaydı

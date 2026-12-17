@@ -1,0 +1,52 @@
+# Tek sunucuda canlı kurulum: docker compose -f deploy/compose.yml --env-file deploy/.env up -d --build
+x-app: &app
+  build: { context: .. }
+  image: baun-game-jam
+  restart: unless-stopped
+  environment:
+    DATABASE_URL: postgres://jam:${DB_PASSWORD:?}@db:5432/jam
+    APP_URL: https://${DOMAIN:?}
+    GAME_ORIGIN: https://${GAME_DOMAIN:?}
+    APP_SECRET: ${APP_SECRET:?}
+    SMTP_URL: ${SMTP_URL:-}
+    MAIL_FROM: ${MAIL_FROM:-BAÜN Game Jam <jam@example.test>}
+    CLAMAV_HOST: clamav:3310
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    STORAGE_DIR: /data/storage
+    TRUST_PROXY: "1"
+  volumes: ["storage:/data/storage"]
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: jam, POSTGRES_PASSWORD: "${DB_PASSWORD:?}", POSTGRES_DB: jam }
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U jam"], interval: 5s, retries: 20 }
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["npx", "tsx", "scripts/migrate.ts"]
+    depends_on: { db: { condition: service_healthy } }
+  web:
+    <<: *app
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:3000/api/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 15s, retries: 5 }
+  worker:
+    <<: *app
+    command: ["npx", "tsx", "scripts/worker.ts"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+  games:
+    <<: *app
+    command: ["npx", "tsx", "scripts/game-server.ts"]
+    volumes: ["storage:/data/storage:ro"]
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes: ["clamav:/var/lib/clamav"]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?}", GAME_DOMAIN: "${GAME_DOMAIN:?}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+volumes: { pgdata: {}, storage: {}, clamav: {}, caddy: {} }

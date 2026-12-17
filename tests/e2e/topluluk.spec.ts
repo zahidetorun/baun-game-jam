@@ -40,7 +40,7 @@ test("belge doğrulanır, sahibi PDF'i indirir, başkası indiremez", async ({ p
   expect(pdf.headers()["content-type"]).toBe("application/pdf");
   expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
   const guest = await (await browser.newContext()).newPage();
-  expect((await guest.request.get(href)).status()).toBe(404);
+  expect((await guest.request.get(href)).status()).toBe(401);
   await guest.goto(href.replace("/pdf", ""));
   await expect(guest.getByText("Belge geçerli")).toBeVisible();
   await guest.goto("/belge/BAUN-2025-UYDURMA");

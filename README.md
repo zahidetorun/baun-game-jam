@@ -11,7 +11,7 @@ Balıkesir Üniversitesi, İleri İnternet Programlama dönem projesi. Kamp ve G
 | 3 | Eğitim, hakediş, QR yoklama, yaratıcı girdiler | Çalışıyor |
 | 4 | Takım oluşturma, yarışma, oyun teslimi, jüri, halk oylaması | Çalışıyor |
 | 5 | Duyuru, medya, belge, bütçe, sponsor, arşiv, raporlar | Çalışıyor |
-| 6 | Güvenlik ve performans raporları, canlıya alma | Yapılacak |
+| 6 | Kabul, yük ve yalıtım testleri; belgeler; yedekleme; canlı kurulum dosyaları | Hazır; canlı adres bekleniyor |
 
 ## Kurulum
 
@@ -45,7 +45,19 @@ Testler, adı `_test` ile biten ayrı bir veritabanının **bütün verisini sil
 - `npm test`: birim ve entegrasyon testleri (gerçek PostgreSQL üzerinde)
 - `npx playwright install chromium`, ardından `npm run test:e2e`: tarayıcı testleri
 - `npm run typecheck`: tip kontrolü
+- `npm run build && npm run test:perf`: ölçümlü yük testi
+
+## Üniversite logosu
+
+Resmî logoyu `public/baun-logo.svg` veya `public/baun-logo.png` adıyla ekleyin ve uygulamayı yeniden başlatın. Dosya yoksa üniversitenin adı yazıyla görünür.
 
 ## Belgeler
 
-[Mimari, ER diyagramı, yetki matrisi ve güvenlik kararları](docs/mimari.md)
+- [Mimari, ER diyagramı, yetki matrisi, kararlar ve bilinen sınırlılıklar](docs/mimari.md)
+- [API](docs/api.md)
+- [Tehdit analizi ve güvenlik raporu](docs/tehdit-analizi.md)
+- [24 kabul testinin eşleştirmesi](docs/kabul-testleri.md)
+- [Test ve performans raporu](docs/test-raporu.md)
+- [Canlıya alma, yedekleme ve geri yükleme](docs/dagitim.md)
+- [Tasarım sistemi](docs/tasarim.md)
+- [Sürüm notları](SURUM_NOTLARI.md)
