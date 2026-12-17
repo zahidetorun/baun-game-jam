@@ -33,16 +33,16 @@ export function VoxelCube({ accent, ink, className = "" }: { accent: string; ink
       const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now; if (!still) time += dt;
       burst += (goal - burst) * Math.min(1, dt * 3.2); if (goal && burst > 0.6) goal = 0;
       mx += (tx - mx) * 0.06; my += (ty - my) * 0.06;
-      const W = el.width, H = el.height, k = Math.min(W, H) / 37, a = -0.62 + Math.sin(time * 0.45) * 0.28 + mx * 0.5, b = 0.5 + Math.sin(time * 0.3) * 0.06 + my * 0.25, bob = Math.sin(time * 1.1) * 0.35;
+      const W = el.width, H = el.height, k = Math.min(W, H) / 37, a = -0.46 + Math.sin(time * 0.45) * 0.28 + mx * 0.5, b = 0.36 + Math.sin(time * 0.3) * 0.06 + my * 0.25, bob = Math.sin(time * 1.1) * 0.35;
       g.clearRect(0, 0, W, H);
       const project = (p: V) => { const s = k * (52 / (52 + p[2])); return [W / 2 + p[0] * s, H / 2 + p[1] * s] as const; };
-      const normals = FACES.map(([n]) => rotate(n, a, b)), lit = normals.map((n) => 0.42 + 0.62 * Math.max(0, -n[1] * 0.62 - n[2] * 0.72 - n[0] * 0.3));
+      const normals = FACES.map(([n]) => rotate(n, a, b)), lit = normals.map((n) => 0.58 + 0.5 * Math.max(0, -n[1] * 0.62 - n[2] * 0.72 - n[0] * 0.3));
       type Item = { z: number; path: (readonly [number, number])[]; fill: string };
       const box = (center: V, half: V, color: V, out: Item[]) => { for (const [i, [, corners]] of FACES.entries()) { const pts = corners.map((c) => rotate([center[0] + c[0] * half[0], center[1] + c[1] * half[1], center[2] + c[2] * half[2]], a, b)); const q = pts.map(project), area = (q[1]![0] - q[0]![0]) * (q[2]![1] - q[0]![1]) - (q[1]![1] - q[0]![1]) * (q[2]![0] - q[0]![0]); if (normals[i]![2] > 0.12 || Math.abs(area) < 0.4) continue; out.push({ z: pts.reduce((s, p) => s + p[2], 0) / 4, path: q, fill: shade(color, lit[i]!) }); } };
       const paint = (items: Item[]) => { items.sort((x, y) => y.z - x.z); for (const f of items) { g.fillStyle = g.strokeStyle = f.fill; g.lineWidth = 0.7; g.beginPath(); f.path.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.stroke(); } };
       const back: Item[] = [], front: Item[] = [], middle: Item[] = [];
       for (const { p, h } of beams) box(p, h, [58, 64, 84], rotate(p, a, b)[2] > 0 ? back : front);
-      for (const v of voxels) box([v.p[0] * 1.08 + v.d[0] * burst, v.p[1] * 1.08 + v.d[1] * burst + bob + 0.6, v.p[2] * 1.08 + v.d[2] * burst], [0.53, 0.53, 0.53], v.c, middle);
+      for (const v of voxels) box([v.p[0] * 1.14 + v.d[0] * burst, v.p[1] * 1.14 + v.d[1] * burst + bob + 0.3, v.p[2] * 1.14 + v.d[2] * burst], [0.56, 0.56, 0.56], v.c, middle);
       for (const d of dust) { const t = d.a + time * d.v; box([Math.cos(t) * d.r, d.y + Math.sin(time * d.v * 3 + d.a) * 1.2, Math.sin(t) * d.r], [d.s, d.s, d.s], main, middle); }
       paint(back); paint(middle); paint(front);
       if (!still && visible) frame = requestAnimationFrame(draw);
