@@ -11,7 +11,7 @@ export default async function PublicMediaPage({ searchParams }: { searchParams: 
   const [list, albums] = await Promise.all([publicMedia({ slug: q.etkinlik, album: q.album, date: q.tarih, page }), event ? listAlbums(event.id) : []]);
   return (
     <div className="wrap py-10 md:py-14 grid gap-8">
-      <div><h1 className="text-4xl md:text-5xl tracking-[-.03em]">Fotoğraflar</h1><p className="mt-3 text-muted text-lg max-w-[52ch]">Katılımcıların ve ekibin herkese açık paylaşımları.</p></div>
+      <div><h1 className="headline text-3xl md:text-5xl">Fotoğraflar</h1><p className="mt-3 text-muted text-lg max-w-[52ch]">Katılımcıların ve ekibin herkese açık paylaşımları.</p></div>
       <MediaFilter events={events.map((e) => ({ slug: e.slug, label: `${e.name} ${e.year}` }))} albums={albums} values={q as Record<string, string>} />
       {list.rows.length === 0 ? <Empty>Bu ölçütlerle herkese açık paylaşım yok.</Empty> : <MediaGrid rows={list.rows} showEvent />}
       {list.total > list.pageSize && <Pager page={page} total={list.total} pageSize={list.pageSize} query={q as Record<string, string>} />}

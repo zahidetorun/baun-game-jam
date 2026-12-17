@@ -11,6 +11,7 @@ import { EventSections } from "./event-sections";
 import { FileImage } from "./game";
 import { Icon, type IconName } from "./icons";
 import { Terrain } from "./terrain";
+import { VoxelCube } from "./voxel-cube";
 
 export const themeStyle = (t: EventTheme) => ({
   "--e-bg": t.background, "--e-ink": t.ink, "--e-accent": t.accent, "--e-on-accent": readableOn(t.accent), "--e-font": FONTS[t.font].css,
@@ -48,20 +49,20 @@ export function PhaseSteps({ event }: { event: EventRow }) {
   );
 }
 
-export function EventHero({ event, level = "page", assets = {}, aside }: { event: EventRow; level?: "page" | "home"; assets?: Assets; aside?: React.ReactNode }) {
+export function EventHero({ event, level = "page", assets = {}, aside, extra }: { event: EventRow; level?: "page" | "home"; assets?: Assets; aside?: React.ReactNode; extra?: React.ReactNode }) {
   const { theme } = event, now = new Date();
   const milestone = event.status !== "archived" && theme.showCountdown ? nextMilestone(event, now) : null;
-  const size = theme.layout === "compact" ? "text-4xl md:text-5xl" : theme.layout === "poster" && !aside ? "text-5xl md:text-8xl" : "text-5xl md:text-7xl";
+  const size = theme.layout === "compact" ? "text-[2.1rem] md:text-5xl" : "text-[2.4rem] sm:text-6xl lg:text-[4.75rem]";
   const open = isOpen(event, now), closed = event.status === "published" && event.applicationEnd && now >= event.applicationEnd;
   return (
     <div className="themed border-b border-line" style={themeStyle(theme)}>
       {assets.background && <><FileImage id={assets.background} alt="" className="absolute inset-0 -z-20 w-full h-full object-cover" /><span aria-hidden="true" className="absolute inset-0 -z-10 bg-[var(--e-bg)] opacity-80" /></>}
-      <Terrain seed={event.slug} />
-      <div className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : aside ? "pt-12 pb-16 md:pt-16 md:pb-24" : "pt-14 pb-32 md:pt-20 md:pb-40"} ${aside ? "grid gap-12 lg:grid-cols-[1fr_27rem] items-center" : ""}`}>
+      <span aria-hidden="true" className="glow absolute -z-10 right-[-12%] bottom-[-45%] w-[62rem] max-w-[120vw] aspect-square opacity-60" />
+      <div className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : aside ? "pt-12 pb-16 md:pt-16 md:pb-24" : "pt-14 pb-32 md:pt-20 md:pb-40"} ${aside ? "grid gap-12 lg:grid-cols-[1fr_31rem] items-center" : ""}`}>
         <div>
         {assets.logo && <FileImage id={assets.logo} small alt={`${event.name} logosu`} className="h-20 w-auto mb-6 object-contain object-left" />}
         <p className="font-medium flex items-center gap-2.5"><span aria-hidden="true" className="size-2 bg-[var(--e-accent)]" />{event.year}, {phaseLabel(event).toLocaleLowerCase("tr")}</p>
-        <h1 className={`${size} mt-5 leading-[.98] tracking-[-.04em] max-w-[13ch]`}>{event.name}</h1>
+        <h1 className={`${size} headline mt-5 max-w-[11ch]`}>{event.name}</h1>
         <p className="mt-6 text-lg md:text-xl max-w-[44ch] opacity-85">{event.summary}</p>
         <div className="mt-8 flex flex-wrap gap-x-12 gap-y-8 items-end">
           <div className="flex flex-wrap gap-3">
@@ -70,7 +71,7 @@ export function EventHero({ event, level = "page", assets = {}, aside }: { event
             {level === "home" && <Link href={`/etkinlik/${event.slug}`} className="e-btn e-btn-quiet">Etkinliği incele</Link>}
           </div>
           {milestone && <Countdown label={milestone.label} at={milestone.at.toISOString()} now={now.toISOString()} />}
-        </div>
+        </div>{extra}
         </div>{aside}
       </div>
     </div>
@@ -94,11 +95,13 @@ export function EventCard({ event, cover }: { event: EventRow; cover?: string })
   );
 }
 
-/** Hero'nun sağı: oyunlar varsa kapakları, yoksa etkinliğin kapak görseli. */
+export const HeroCube = ({ event }: { event: EventRow }) => <VoxelCube accent={event.theme.accent} ink={event.theme.ink} className="w-full aspect-square max-w-[34rem] mx-auto lg:scale-110" />;
+
+/** Hero'nun sağı: oyunlar varsa kapakları, yoksa etkinliğin renkleriyle dönen küp. */
 export function HeroCovers({ event, data }: { event: EventRow; data: Pick<EventPageData, "games" | "assets"> }) {
   const games = data.games.slice(0, 4);
-  if (games.length >= 2) return <ul className="grid grid-cols-2 gap-3">{games.slice(0, games.length >= 4 ? 4 : 2).map((g) => <li key={g.id}><Link href={`/oyun/${g.slug}`} className="block overflow-hidden rounded-lg border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)] hover:border-[var(--e-accent)] transition-colors">{g.cover_id && <FileImage id={g.cover_id} small alt={g.title} className="w-full aspect-[5/4] object-cover" />}<span className="block px-3 py-2 bg-[var(--e-bg)] text-sm font-semibold truncate">{g.title}</span></Link></li>)}</ul>;
-  return data.assets.cover ? <FileImage id={data.assets.cover} alt={`${event.name} tanıtım görseli`} className="w-full aspect-[4/3] object-cover rounded-lg border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)]" /> : null;
+  if (games.length >= 2) return <ul className="grid grid-cols-2 gap-3">{games.slice(0, games.length >= 4 ? 4 : 2).map((g) => <li key={g.id}><Link href={`/oyun/${g.slug}`} className="block overflow-hidden rounded-2xl border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)] hover:border-[var(--e-accent)] transition-colors">{g.cover_id && <FileImage id={g.cover_id} small alt={g.title} className="w-full aspect-[5/4] object-cover" />}<span className="block px-3 py-2 bg-[var(--e-bg)] text-sm font-semibold truncate">{g.title}</span></Link></li>)}</ul>;
+  return <HeroCube event={event} />;
 }
 
 export function EventPage({ event, data }: { event: EventRow; data: EventPageData }) {

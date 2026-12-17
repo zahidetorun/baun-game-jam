@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const FONTS = {
+  archivo: { label: "Archivo Geniş", css: "'Archivo Variable', sans-serif" },
   grotesk: { label: "Space Grotesk", css: "'Space Grotesk Variable', sans-serif" },
   inter: { label: "Inter", css: "'Inter Variable', sans-serif" },
   bricolage: { label: "Bricolage Grotesque", css: "'Bricolage Grotesque Variable', sans-serif" },
@@ -31,7 +32,7 @@ export function contrast(a: string, b: string) {
 
 /** Verilen zeminde daha okunur olan yazı rengi. */
 export const readableOn = (hex: string) =>
-  contrast(hex, "#FFFFFF") >= contrast(hex, "#0C2622") ? "#FFFFFF" : "#0C2622";
+  contrast(hex, "#FFFFFF") >= contrast(hex, "#0B0D16") ? "#FFFFFF" : "#0B0D16";
 
 // Renkler CSS'e yazıldığı için yalnızca #RRGGBB kabul edilir (CSS enjeksiyonuna karşı).
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Renk #RRGGBB biçiminde olmalı.");
@@ -51,6 +52,6 @@ export const themeSchema = z.object({
 export type EventTheme = z.infer<typeof themeSchema>;
 
 export const DEFAULT_THEME: EventTheme = {
-  background: "#101827", ink: "#F8FAFC", accent: "#20D6C7",
-  font: "grotesk", layout: "map", showCountdown: true, showQuotas: true,
+  background: "#0B0D16", ink: "#F8FAFC", accent: "#C8FA2C",
+  font: "archivo", layout: "map", showCountdown: true, showQuotas: true,
 };

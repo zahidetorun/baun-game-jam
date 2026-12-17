@@ -1,4 +1,5 @@
 import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/bricolage-grotesque";
 import "@fontsource-variable/fraunces";
@@ -9,9 +10,11 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { CursorTrail } from "@/components/cursor-trail";
 import { Mark } from "@/components/icons";
 import { Drawer, HideInPanel } from "@/components/shell";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UniLogo } from "@/components/uni-logo";
 import { getActor } from "@/server/auth/session";
 
 export const metadata: Metadata = {
@@ -28,9 +31,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="min-h-dvh flex flex-col">
         <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">İçeriğe geç</a>
         <HideInPanel>
-          <header className="sticky top-0 z-20 bg-ground border-b border-line">
-            <div className="wrap flex items-center gap-2 h-16">
-              <Link href="/" className="flex items-center gap-3 font-display font-semibold text-[1.0625rem] mr-auto min-h-11 whitespace-nowrap"><Mark />BAÜN Game Jam</Link>
+          <header className="sticky top-0 z-20 bg-ground/90 backdrop-blur border-b border-line">
+            <div className="wrap flex items-center gap-2 h-18">
+              <Link href="/" className="flex items-center gap-3 font-display font-bold sm:text-[1.0625rem] min-h-11 whitespace-nowrap"><Mark />BAÜN Game Jam</Link><span className="hidden sm:block ml-2 mr-auto"><UniLogo /></span><span className="sm:hidden mr-auto" />
               <nav aria-label="Ana menü" className="hidden md:flex items-center gap-1 mr-3">{LINKS.map(([href, label]) => <Link key={href} href={href} className="px-3 min-h-11 inline-flex items-center rounded-lg font-medium text-muted hover:text-ink">{label}</Link>)}</nav>
               <div className="hidden md:block"><ThemeToggle light={light} /></div>{account}
               <div className="md:hidden"><Drawer label="Menü"><nav aria-label="Site menüsü" className="grid gap-1 mt-2">{LINKS.map(([href, label]) => <Link key={href} href={href} className="side-link text-base!">{label}</Link>)}<div className="pt-3 mt-3 border-t border-line"><ThemeToggle light={light} /></div></nav></Drawer></div>
@@ -40,11 +43,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main id="icerik" className="flex-1 flex flex-col">{children}</main>
         <HideInPanel>
           <footer className="border-t border-line">
-            <div className="wrap py-8 grid gap-6 md:grid-cols-[1fr_auto] md:items-center">
-              <div className="flex items-start gap-3"><Mark /><p className="text-sm text-muted max-w-[46ch]">Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri. İleri İnternet Programlama dönem projesi.</p></div>
+            <div className="wrap py-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
+              <div className="flex flex-wrap items-center gap-5"><UniLogo size="lg" /><p className="text-sm text-muted max-w-[46ch]">Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri. İleri İnternet Programlama dönem projesi.</p></div>
               <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5">{LINKS.map(([href, label]) => <Link key={href} href={href} className="py-2 text-sm font-medium text-muted hover:text-ink">{label}</Link>)}</nav>
             </div>
           </footer>
+          <CursorTrail />
         </HideInPanel>
       </body>
     </html>

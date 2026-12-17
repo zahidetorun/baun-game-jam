@@ -8,7 +8,7 @@ export function ColumnChart({ data, unit, label }: { data: { label: string; valu
     <figure aria-label={label}>
       <div className="bars flex items-end gap-0.5 h-40 border-b border-line">{data.map((d, i) => (
         <div key={i} className="group relative flex-1 h-full flex items-end" title={`${d.label}: ${d.value} ${unit}`}>
-          <div className="bar w-full max-w-6 mx-auto rounded-t bg-info" style={{ height: d.value ? `${Math.max(3, (d.value / max) * 86)}%` : 0 }} />
+          <div className="bar w-full max-w-6 mx-auto rounded-t bg-brand" style={{ height: d.value ? `${Math.max(3, (d.value / max) * 86)}%` : 0 }} />
           {i === peak && d.value > 0 && <span className="absolute inset-x-0 text-center text-xs font-semibold tabular-nums group-hover:hidden" style={{ bottom: `calc(${(d.value / max) * 86}% + 4px)` }}>{d.value}</span>}
           <span className={`pointer-events-none absolute z-10 bottom-full mb-1 hidden group-hover:block whitespace-nowrap rounded bg-raised border border-line px-2 py-1 text-xs ${i > data.length / 2 ? "right-0" : "left-0"}`}><strong className="tabular-nums">{d.value}</strong> {unit}, {d.label}</span>
         </div>))}</div>
@@ -19,7 +19,7 @@ export function ColumnChart({ data, unit, label }: { data: { label: string; valu
 }
 export function BarList({ data, unit = "" }: { data: { label: string; value: number; note?: string }[]; unit?: string }) {
   const max = Math.max(1, ...data.map((d) => d.value));
-  return <ul className="bars grid gap-3">{data.map((d) => <li key={d.label} className="bar"><div className="flex justify-between gap-4 text-sm mb-1"><span className="truncate">{d.label}</span><span className="font-semibold tabular-nums whitespace-nowrap">{d.note ?? `${d.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}${unit}`}</span></div><div className="h-2"><div className="h-full rounded-r bg-info" style={{ width: `${(d.value / max) * 100}%`, minWidth: d.value ? 3 : 0 }} /></div></li>)}</ul>;
+  return <ul className="bars grid gap-3">{data.map((d) => <li key={d.label} className="bar"><div className="flex justify-between gap-4 text-sm mb-1"><span className="truncate">{d.label}</span><span className="font-semibold tabular-nums whitespace-nowrap">{d.note ?? `${d.value.toLocaleString("tr-TR", { maximumFractionDigits: 1 })}${unit}`}</span></div><div className="h-2"><div className="h-full rounded-r bg-brand" style={{ width: `${(d.value / max) * 100}%`, minWidth: d.value ? 3 : 0 }} /></div></li>)}</ul>;
 }
 /** Sayı kartları: hepsi aynı çizgide, aralarında ince ayraç. */
 export function Stats({ items }: { items: { label: string; value: string; note?: string }[] }) {
