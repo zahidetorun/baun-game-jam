@@ -131,4 +131,6 @@ h2.headline { font-size: clamp(1.5rem, 4.2vw, 3rem); }
 .cell:hover { border-color: var(--brand); } .cell:hover::before, .cell:hover::after { opacity: 1; }
 .grid-floor { position: absolute; inset: 45% -50% -10% -50%; transform: perspective(26rem) rotateX(62deg); transform-origin: 50% 0; background: linear-gradient(color-mix(in srgb, var(--lime) 55%, transparent) 2px, transparent 2px) 0 0/100% 4.5rem, linear-gradient(90deg, color-mix(in srgb, #7C6BFF 70%, transparent) 2px, transparent 2px) 50% 0/4.5rem 100%; mask-image: linear-gradient(transparent, #000 35%); animation: floor 3.2s linear infinite; }
 @keyframes floor { to { background-position: 0 4.5rem, 50% 0; } }
+.nav-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 50; background: var(--brand); transform-origin: 0 50%; animation: nav 8s cubic-bezier(.1,.7,.2,1) .15s both; }
+@keyframes nav { from { transform: scaleX(0); } to { transform: scaleX(.95); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

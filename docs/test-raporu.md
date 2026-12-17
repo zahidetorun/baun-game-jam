@@ -5,11 +5,11 @@ Tarih: 17 Aralık 2026, sürüm 1.0.0
 | Tür | Komut | Sonuç |
 |---|---|---|
 | Birim ve entegrasyon (gerçek PostgreSQL) | `npm test` | 140 geçti |
-| Uçtan uca, masaüstü ve telefon (Chromium) | `npm run test:e2e` | 40 geçti, 1 atlandı (durum değiştiren test telefonda yinelenmez) |
+| Uçtan uca, masaüstü ve telefon (Chromium) | `npm run test:e2e` | 42 geçti, 1 atlandı (durum değiştiren test telefonda yinelenmez) |
 | Tip denetimi | `npm run typecheck` | Hatasız |
 | Üretim bağımlılıkları | `npm audit --omit=dev` | 0 uyarı |
 
-Uçtan uca testler yedi rolün menüsündeki bütün sayfaları iki ekran boyunda açar; konsol hatası ve yatay taşma arar. 24 kritik senaryo: [kabul-testleri.md](kabul-testleri.md).
+Erişilebilirlik testi, seçilmiş 15 sayfayı iki temada axe ile WCAG 2.1 AA kurallarına göre tarar ve ihlal bulmaz. Uçtan uca testler yedi rolün menüsündeki bütün sayfaları iki ekran boyunda açar; konsol hatası ve yatay taşma arar. 24 kritik senaryo: [kabul-testleri.md](kabul-testleri.md).
 
 ## Eş zamanlılık
 
