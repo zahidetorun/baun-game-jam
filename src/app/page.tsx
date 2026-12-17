@@ -6,7 +6,7 @@ import { FileImage } from "@/components/game";
 import { GameCardView } from "@/components/game-card";
 import { Headline } from "@/components/headline";
 import { Icon, type IconName } from "@/components/icons";
-import { ScrollCharacter } from "@/components/scroll-character";
+import { CharacterStage } from "@/components/character-stage";
 import { PixelArt } from "@/components/pixel-art";
 import { formatDay, formatTime } from "@/lib/dates";
 import { eventPhases, nextMilestone } from "@/lib/phases";
@@ -53,12 +53,12 @@ export default async function Home() {
     <>
       <EventHero event={featured} level="home" assets={data.assets} aside={<HeroCube event={featured} />} extra={games.total > 0 && <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-4">{numbers.filter(([n]) => n > 0).map(([n, label]) => <div key={label} className="flex flex-col-reverse"><dt className="text-sm opacity-75">{label}</dt><dd className="font-display text-3xl font-extrabold tabular-nums">{n}</dd></div>)}</dl>} />
       <EventStrip event={featured} />
-      <ScrollCharacter><div className="relative">
-        <Headline id="tanitim-b" reveal={false} text="Kampta öğren, 48 saatte *kendi oyununu* yap" className="stage-text text-[clamp(1.9rem,4.6vw,3.5rem)]!" />
+      <CharacterStage><div className="relative">
+        <Headline id="tanitim-b" reveal={false} text="Kampta öğren, 48 saatte *kendi oyununu* yap" className="text-[clamp(1.9rem,4.6vw,3.5rem)]!" />
         <p className="mt-6 text-base md:text-lg text-muted max-w-[46ch]">Daha önce hiç oyun yapmamış olabilirsin. Önce eğitmenlerle birlikte çalışır, sonra takımınla fikrini oynanabilir hâle getirirsin.</p>
         <ul className="mt-7 flex flex-wrap gap-2.5">{["Eğitmen desteği", `Takımda ${data.teamSize} kişi`, "Doğrulanabilir belge"].map((t) => <li key={t} className="glass rounded-full px-4 py-2 text-sm font-medium">{t}</li>)}</ul>
         <div className="mt-8 flex flex-wrap gap-3"><Link className="btn btn-primary min-h-13! px-7!" href={`/etkinlik/${featured.slug}`}>Kampı yakından tanı</Link><Link className="btn btn-plain border-brand! min-h-13! px-7!" href="/oyunlar">Bütün oyunlar</Link></div>
-      </div></ScrollCharacter>
+      </div></CharacterStage>
       <div className="wrap py-16 md:py-24 grid gap-24 md:gap-32 grid-cols-[minmax(0,1fr)]">
         <Section id="takvim" title="Başvurudan sonuçlara *dört aşama*"><div className="sheet md:p-8!"><PhaseSteps event={featured} /></div></Section>
 
