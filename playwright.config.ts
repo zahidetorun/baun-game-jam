@@ -15,7 +15,7 @@ export default defineConfig({
     { name: "masaustu", use: { ...devices["Desktop Chrome"], launchOptions } },
     { name: "mobil", use: { ...devices["Pixel 7"], launchOptions }, testMatch: /public|izolasyon|basvuru|topluluk|gezinti|yoklama/ },
   ],
-  webServer: [{ command: "npm run games", url: "http://127.0.0.1:3101/", env, ignoreHTTPSErrors: true, reuseExistingServer: false }, {
+  webServer: [{ command: "npm run games", port: 3101, env, reuseExistingServer: false }, {
     command: "npx tsx tests/e2e/reset.ts && npm run db:migrate && npm run db:seed && npm run build && npx next start -p 3100",
     url: env.APP_URL, env, timeout: 180_000, reuseExistingServer: false,
   }],
