@@ -5,7 +5,10 @@ import { eventPhases, nextMilestone, type Phase } from "@/lib/phases";
 import { FONTS, readableOn, type EventTheme } from "@/lib/theme";
 import { isOpen } from "@/server/modules/applications";
 import type { EventRow } from "@/server/modules/events";
+import type { Assets, EventPageData } from "@/server/modules/showcase";
 import { Countdown } from "./countdown";
+import { EventSections } from "./event-sections";
+import { FileImage } from "./game";
 import { Icon, type IconName } from "./icons";
 import { Terrain } from "./terrain";
 
@@ -45,15 +48,18 @@ export function PhaseSteps({ event }: { event: EventRow }) {
   );
 }
 
-export function EventHero({ event, level = "page" }: { event: EventRow; level?: "page" | "home" }) {
+export function EventHero({ event, level = "page", assets = {}, aside }: { event: EventRow; level?: "page" | "home"; assets?: Assets; aside?: React.ReactNode }) {
   const { theme } = event, now = new Date();
   const milestone = event.status !== "archived" && theme.showCountdown ? nextMilestone(event, now) : null;
-  const size = theme.layout === "compact" ? "text-4xl md:text-5xl" : theme.layout === "poster" ? "text-5xl md:text-8xl" : "text-5xl md:text-7xl";
+  const size = theme.layout === "compact" ? "text-4xl md:text-5xl" : theme.layout === "poster" && !aside ? "text-5xl md:text-8xl" : "text-5xl md:text-7xl";
   const open = isOpen(event, now), closed = event.status === "published" && event.applicationEnd && now >= event.applicationEnd;
   return (
     <div className="themed border-b border-line" style={themeStyle(theme)}>
+      {assets.background && <><FileImage id={assets.background} alt="" className="absolute inset-0 -z-20 w-full h-full object-cover" /><span aria-hidden="true" className="absolute inset-0 -z-10 bg-[var(--e-bg)] opacity-80" /></>}
       <Terrain seed={event.slug} />
-      <div className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : "pt-14 pb-32 md:pt-24 md:pb-48"}`}>
+      <div className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : aside ? "pt-12 pb-16 md:pt-16 md:pb-24" : "pt-14 pb-32 md:pt-20 md:pb-40"} ${aside ? "grid gap-12 lg:grid-cols-[1fr_27rem] items-center" : ""}`}>
+        <div>
+        {assets.logo && <FileImage id={assets.logo} small alt={`${event.name} logosu`} className="h-20 w-auto mb-6 object-contain object-left" />}
         <p className="font-medium flex items-center gap-2.5"><span aria-hidden="true" className="size-2 bg-[var(--e-accent)]" />{event.year}, {phaseLabel(event).toLocaleLowerCase("tr")}</p>
         <h1 className={`${size} mt-5 leading-[.98] tracking-[-.04em] max-w-[13ch]`}>{event.name}</h1>
         <p className="mt-6 text-lg md:text-xl max-w-[44ch] opacity-85">{event.summary}</p>
@@ -65,29 +71,45 @@ export function EventHero({ event, level = "page" }: { event: EventRow; level?: 
           </div>
           {milestone && <Countdown label={milestone.label} at={milestone.at.toISOString()} now={now.toISOString()} />}
         </div>
+        </div>{aside}
       </div>
     </div>
   );
 }
 
+/** Önemli tarihler ve kontenjan: hero'nun hemen altında, kenardan kenara tek şerit. */
+export function EventStrip({ event }: { event: EventRow }) {
+  const short = (d: Date | null) => d ? new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", timeZone: "Europe/Istanbul" }).format(d) : "Belirlenmedi", span = (a: Date | null, b: Date | null) => a && b ? `${short(a)} – ${short(b)}` : short(a);
+  const items: [IconName, string, string][] = [["form", "Son başvuru", short(event.applicationEnd)], ["book", "Eğitim kampı", span(event.trainingStart, event.trainingEnd)], ["gamepad", "Game Jam", span(event.jamStart, event.jamEnd)], event.theme.showQuotas ? ["users", "Kontenjan", `${event.programmerQuota} programcı, ${event.designerQuota} tasarımcı`] : ["pin", "Konum", event.location || "Belirlenmedi"]];
+  return <div className="bg-surface border-b border-line"><dl className="wrap grid grid-cols-2 gap-x-4 lg:gap-x-0 lg:grid-cols-4">{items.map(([icon, k, v]) => <div key={k} className="flex items-center gap-3 py-4 lg:py-5 lg:px-6 lg:first:pl-0 lg:border-l lg:first:border-0 border-line"><Icon name={icon} className="text-brand size-6!" /><div><dt className="text-sm text-muted">{k}</dt><dd className="font-semibold">{v}</dd></div></div>)}</dl></div>;
+}
+
 /** Etkinlik kartı: kapak, etkinliğin kendi renkleri ve arazisiyle çizilir. */
-export function EventCard({ event }: { event: EventRow }) {
+export function EventCard({ event, cover }: { event: EventRow; cover?: string }) {
   return (
     <Link href={`/etkinlik/${event.slug}`} className="cover h-full flex flex-col">
-      <span className="themed block aspect-[16/8]" style={themeStyle(event.theme)}><Terrain seed={event.slug} columns={48} rows={24} height={0.6} /><span className="absolute top-4 left-4 right-4"><h3 className="text-2xl">{event.name}</h3><span className="block text-sm opacity-80">{event.year}</span></span></span>
-      <span className="p-4 flex-1 flex flex-col gap-3"><span>{event.summary}</span><span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold">{phaseLabel(event)}</span>{event.jamStart && <span className="text-muted">{formatDate(event.jamStart)}</span>}</span></span>
+      <span className="themed block aspect-[16/8]" style={themeStyle(event.theme)}>{cover ? <><FileImage id={cover} small alt="" className="absolute inset-0 -z-20 w-full h-full object-cover" /></> : <Terrain seed={event.slug} columns={48} rows={24} height={0.6} />}<span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 bg-[var(--e-accent)]" /></span>
+      <span className="p-4 flex-1 flex flex-col gap-3"><span className="flex items-baseline justify-between gap-3"><h3 className="text-xl">{event.name}</h3><span className="text-sm text-muted tabular-nums">{event.year}</span></span><span className="text-muted">{event.summary}</span><span className="mt-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span className="font-semibold">{phaseLabel(event)}</span>{event.jamStart && <span className="text-muted">{formatDate(event.jamStart)}</span>}</span></span>
     </Link>
   );
 }
 
-export function EventPage({ event }: { event: EventRow }) {
+/** Hero'nun sağı: oyunlar varsa kapakları, yoksa etkinliğin kapak görseli. */
+export function HeroCovers({ event, data }: { event: EventRow; data: Pick<EventPageData, "games" | "assets"> }) {
+  const games = data.games.slice(0, 4);
+  if (games.length >= 2) return <ul className="grid grid-cols-2 gap-3">{games.slice(0, games.length >= 4 ? 4 : 2).map((g) => <li key={g.id}><Link href={`/oyun/${g.slug}`} className="block overflow-hidden rounded-lg border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)] hover:border-[var(--e-accent)] transition-colors">{g.cover_id && <FileImage id={g.cover_id} small alt={g.title} className="w-full aspect-[5/4] object-cover" />}<span className="block px-3 py-2 bg-[var(--e-bg)] text-sm font-semibold truncate">{g.title}</span></Link></li>)}</ul>;
+  return data.assets.cover ? <FileImage id={data.assets.cover} alt={`${event.name} tanıtım görseli`} className="w-full aspect-[4/3] object-cover rounded-lg border-2 border-[color-mix(in_srgb,var(--e-ink)_18%,transparent)]" /> : null;
+}
+
+export function EventPage({ event, data }: { event: EventRow; data: EventPageData }) {
   const rules = event.rules.split("\n").map((r) => r.trim()).filter(Boolean);
   const steps = <section className="sheet"><h2 className="mb-5">Takvim</h2><PhaseSteps event={event} /></section>;
   const last = event.theme.layout === "compact";
   const fact = (icon: IconName, title: string, body: React.ReactNode) => <div className="flex gap-3"><Icon name={icon} className="text-brand mt-0.5" /><div><dt className="text-sm text-muted">{title}</dt><dd className="font-medium break-words">{body}</dd></div></div>;
   return (
     <article>
-      <EventHero event={event} />
+      <EventHero event={event} assets={data.assets} aside={<HeroCovers event={event} data={data} />} />
+      <EventStrip event={event} />
       <div className="wrap py-8 md:py-12 grid gap-6">
         {!last && steps}
         <div className="grid gap-6 md:grid-cols-[1fr_20rem] items-start">
@@ -97,12 +119,12 @@ export function EventPage({ event }: { event: EventRow }) {
           </div>
           <dl className="sheet grid gap-5">
             {fact("pin", "Konum", event.location || "Belirlenmedi")}
-            {event.theme.showQuotas && fact("users", "Kontenjan", `${event.programmerQuota} programcı, ${event.designerQuota} tasarımcı`)}
             {event.applicationEnd && fact("calendar", "Son başvuru", formatDateTime(event.applicationEnd))}
             {event.contactEmail && fact("mail", "İletişim", <a className="link" href={`mailto:${event.contactEmail}`}>{event.contactEmail}</a>)}
           </dl>
         </div>
         {last && steps}
+        <EventSections event={event} data={data} />
       </div>
     </article>
   );

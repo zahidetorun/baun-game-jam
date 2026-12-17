@@ -51,7 +51,7 @@ async function eligible(tx: Tx, eventId: string) {
     .map((r) => ({ userId: r.user_id, kind: "award" as Kind, awardId: r.award_id, vars: { odul: r.award, oyun: r.game } }));
   return [...participants, ...staff, ...jury, ...winners];
 }
-async function issueIn(tx: Tx, event: typeof events.$inferSelect) {
+export async function issueIn(tx: Tx, event: typeof events.$inferSelect) {
   const [people, templates] = [await eligible(tx, event.id), await readTemplates(tx, event.id)];
   const names = new Map((await tx.select({ id: users.id, name: users.name }).from(users)).map((u) => [u.id, u.name]));
   let issued = 0;

@@ -102,8 +102,8 @@
 @media (min-width: 52rem) { .levels { grid-template-columns: repeat(4, 1fr); gap: 1.25rem; } }
 
 /* Oyun kapağı: itch.io gibi kapak önde, bilgi altta. */
-.cover { display: block; overflow: hidden; border-radius: .5rem; border: 1px solid var(--line); background: var(--surface); transition: border-color .15s, transform .15s; }
-.cover:hover { border-color: var(--brand); transform: translateY(-2px); }
+@layer components { .cover { display: block; overflow: hidden; border-radius: .5rem; border: 1px solid var(--line); background: var(--surface); transition: border-color .15s, transform .15s; }
+.cover:hover { border-color: var(--brand); transform: translateY(-2px); } }
 .bar { transition: opacity .12s; } .bars:hover .bar { opacity: .45; } .bars .bar:hover { opacity: 1; }
 dialog.drawer { margin: 0; height: 100dvh; max-height: none; width: min(19rem, 88vw); max-width: none; background: var(--ground); color: var(--ink); border: 0; border-right: 1px solid var(--line); padding: .75rem; overflow-y: auto; }
 dialog.drawer[open] { animation: slide .18s ease-out; } dialog.drawer::backdrop { background: rgb(6 10 18 / .7); }

@@ -1,5 +1,14 @@
-import { sql } from "drizzle-orm";
+import { inArray, sql } from "drizzle-orm";
 import { db } from "@/server/db";
+import { eventAssets } from "@/server/db/schema";
+import { publicSponsors, readAssets, readFaqs } from "./content";
+import type { EventRow } from "./events";
+import { readTheme } from "./jam";
+import { readResults } from "./jury";
+import { publicMedia } from "./media";
+import { loadEventSettings } from "./settings";
+import { teamsWithMembers } from "./teams";
+import { publicProgramme } from "./trainings";
 
 export type GameCard = { id: string; slug: string; title: string; genre: string; cover_id: string | null; team: string; event: string; event_slug: string; year: number; playable: boolean; awards: string[] };
 export type GalleryFilter = { q?: string; year?: number; event?: string; winners?: boolean; page?: number; limit?: number };
@@ -48,3 +57,21 @@ export async function eventShowcase(eventId: string) {
   ]);
   return { people: people.rows, stats: stats.rows[0]! };
 }
+
+/** Kapak, logo ve arka planlar; kart listeleri tek sorguyla alır. */
+export async function assetsOf(eventIds: string[]) {
+  const rows = eventIds.length ? await db().select().from(eventAssets).where(inArray(eventAssets.eventId, eventIds)) : [];
+  return (eventId: string) => Object.fromEntries(rows.filter((r) => r.eventId === eventId).map((r) => [r.kind, r.fileId])) as Assets;
+}
+export type Assets = Partial<Record<"logo" | "cover" | "background", string>>;
+
+/** Etkinlik sayfasının bütün bölümleri. Her biri kendi açıklanma kuralına uyar: tema, takım ve sonuç vaktinden önce gelmez. */
+export async function eventPageData(event: EventRow) {
+  const ended = !!event.jamEnd && event.jamEnd <= new Date(), id = event.id;
+  const [assets, faqs, sponsors, programme, theme, results, show, games, media, teams, settings] = await Promise.all([
+    readAssets(db(), id), readFaqs(db(), id), publicSponsors(db(), id), publicProgramme(id), readTheme(db(), id), readResults(db(), id), eventShowcase(id),
+    listGallery({ event: event.slug, limit: 60 }), publicMedia({ eventId: id, limit: 8 }), ended ? teamsWithMembers(db(), id) : [], loadEventSettings(db(), id),
+  ]);
+  return { assets, faqs, sponsors, programme, theme, results, ...show, games: games.rows, media: media.rows, teams: teams.map((t) => ({ id: t.id, name: t.name, members: settings.archive.showParticipants ? t.members.map((m) => m.name) : [] })) };
+}
+export type EventPageData = Awaited<ReturnType<typeof eventPageData>>;

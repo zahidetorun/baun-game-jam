@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   title: { default: "BAÜN Game Jam", template: "%s | BAÜN Game Jam" },
   description: "Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri.",
 };
-const LINKS = [["/#etkinlikler", "Etkinlikler"], ["/oyunlar", "Oyunlar"]] as const;
+const LINKS = [["/#etkinlikler", "Etkinlikler"], ["/oyunlar", "Oyunlar"], ["/medya", "Fotoğraflar"], ["/arsiv", "Arşiv"]] as const;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const light = (await cookies()).get("tema")?.value === "light", actor = await getActor();
