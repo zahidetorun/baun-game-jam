@@ -1,0 +1,79 @@
+{
+  "tarih": "2026-12-17",
+  "kullanici": 25,
+  "saniye": 8,
+  "makine": "2 çekirdek, 8 GB",
+  "node": "v22.23.5",
+  "results": [
+    {
+      "name": "Ana sayfa",
+      "istek": 520,
+      "saniyede": 65,
+      "p50": 377,
+      "p95": 502,
+      "p99": 969,
+      "hata": 0,
+      "kb": 151
+    },
+    {
+      "name": "Etkinlik sayfası (arşiv)",
+      "istek": 384,
+      "saniyede": 47,
+      "p50": 522,
+      "p95": 625,
+      "p99": 681,
+      "hata": 0,
+      "kb": 113
+    },
+    {
+      "name": "Oyun galerisi, arama",
+      "istek": 1066,
+      "saniyede": 132,
+      "p50": 185,
+      "p95": 260,
+      "p99": 319,
+      "hata": 0,
+      "kb": 45
+    },
+    {
+      "name": "Fotoğraf (küçük sürüm)",
+      "istek": 5300,
+      "saniyede": 662,
+      "p50": 36,
+      "p95": 52,
+      "p99": 74,
+      "hata": 0,
+      "kb": 0
+    },
+    {
+      "name": "Organizatör paneli",
+      "istek": 406,
+      "saniyede": 49,
+      "p50": 515,
+      "p95": 600,
+      "p99": 618,
+      "hata": 0,
+      "kb": 93
+    },
+    {
+      "name": "2.024 başvuruda liste",
+      "istek": 424,
+      "saniyede": 52,
+      "p50": 490,
+      "p95": 555,
+      "p99": 580,
+      "hata": 0,
+      "kb": 97
+    },
+    {
+      "name": "2.024 başvuruda fakülte raporu",
+      "istek": 793,
+      "saniyede": 98,
+      "p50": 254,
+      "p95": 316,
+      "p99": 375,
+      "hata": 0,
+      "kb": 54
+    }
+  ]
+}

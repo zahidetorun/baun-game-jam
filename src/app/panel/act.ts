@@ -5,6 +5,7 @@ import { runAction } from "@/server/action";
 import type { Actor } from "@/server/auth/permissions";
 import { hitRateLimit } from "@/server/auth/rate-limit";
 import { getActor } from "@/server/auth/session";
+import { clearCache } from "@/server/cache";
 import { AppError } from "@/server/errors";
 
 /** Oturumu ve istek sınırını denetler, işi servise bırakır. Yetki kararı servislerdedir. */
@@ -15,6 +16,7 @@ export async function act(work: (actor: Actor) => Promise<string | void>, allowT
     if (actor.mustChangePassword && !allowTemporary) throw new AppError("FORBIDDEN", "Önce parolanızı değiştirin.");
     await hitRateLimit(`act:${actor.id}`, 240, 60);
     const message = await work(actor);
+    clearCache();
     revalidatePath("/", "layout");
     return message;
   });

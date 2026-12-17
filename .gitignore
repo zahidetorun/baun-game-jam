@@ -3,11 +3,13 @@ node_modules/
 out/
 .env
 .env.*
+deploy/.env
 !.env.example
 .mail/
 storage/
 test-results/
 playwright-report/
+yedek/
 *.tsbuildinfo
 next-env.d.ts
 test-results-storage/

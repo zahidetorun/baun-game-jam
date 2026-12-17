@@ -1,4 +1,6 @@
 import "server-only";
+import { hitRateLimit } from "@/server/auth/rate-limit";
+import { getActor } from "@/server/auth/session";
 import { AppError } from "@/server/errors";
 
 const STATUS = { UNAUTHENTICATED: 401, FORBIDDEN: 404, NOT_FOUND: 404, CONFLICT: 409, INVALID: 400, RATE_LIMITED: 429 };
@@ -17,3 +19,9 @@ export async function guard(work: () => Promise<Response>, json = false) {
 /** Özel dosyalar tarayıcıda açılmaz, indirilir; ara bellekte kalmaz. */
 export const fileResponse = (body: BodyInit, type: string, name: string) =>
   new Response(body, { headers: { "Content-Type": type, "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(name)}`, "Cache-Control": "private, no-store" } });
+/** PDF ve tablo üretimi pahalıdır: kişi başına dakikada 30 indirme. */
+export async function limitExports() {
+  const actor = await getActor();
+  if (!actor) throw new AppError("UNAUTHENTICATED", "Devam etmek için giriş yapın.");
+  await hitRateLimit(`export:${actor.id}`, 30, 60);
+}

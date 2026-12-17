@@ -1,6 +1,6 @@
 {
   "name": "baun-game-jam-platformu",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -18,7 +18,8 @@
     "worker": "tsx --env-file-if-exists=.env scripts/worker.ts",
     "games": "tsx --env-file-if-exists=.env scripts/game-server.ts",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:perf": "tsx scripts/perf.ts"
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.3",
@@ -42,7 +43,8 @@
     "server-only": "^0.0.1",
     "sharp": "^0.35.6",
     "yauzl": "^3.4.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "tsx": "^4.23.16"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.0",
@@ -58,7 +60,6 @@
     "@types/yazl": "^3.3.1",
     "drizzle-kit": "^0.31.11",
     "tailwindcss": "^4.3.5",
-    "tsx": "^4.23.16",
     "typescript": "5.9",
     "vitest": "^5.1.2",
     "yazl": "^3.3.1"

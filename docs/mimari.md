@@ -90,19 +90,161 @@ erDiagram
     int count }
 ```
 
+### Eğitim, yoklama ve hakediş
+
+```mermaid
+erDiagram
+  events ||--o{ creative_inputs : ""
+  events ||--o{ email_templates : ""
+  events ||--o{ event_settings : ""
+  events ||--o{ notifications : ""
+  events ||--o{ pay_rates : ""
+  events ||--o{ trainings : ""
+  files ||--o{ training_materials : ""
+  pay_entries ||--o{ pay_corrections : ""
+  training_questions ||--o{ training_answers : ""
+  trainings ||--o{ attendance : ""
+  trainings ||--o{ attendance_codes : ""
+  trainings ||--o{ attendance_history : ""
+  trainings ||--o{ pay_entries : ""
+  trainings ||--o{ pay_rates : ""
+  trainings ||--o{ training_feedback : ""
+  trainings ||--o{ training_materials : ""
+  trainings ||--o{ training_questions : ""
+  trainings ||--o{ training_staff : ""
+  users ||--o{ attendance : ""
+  users ||--o{ attendance_codes : ""
+  users ||--o{ attendance_history : ""
+  users ||--o{ creative_inputs : ""
+  users ||--o{ notifications : ""
+  users ||--o{ pay_corrections : ""
+  users ||--o{ pay_entries : ""
+  users ||--o{ pay_rates : ""
+  users ||--o{ training_answers : ""
+  users ||--o{ training_feedback : ""
+  users ||--o{ training_materials : ""
+  users ||--o{ training_questions : ""
+  users ||--o{ training_staff : ""
+```
+
+### Takım, yarışma ve jüri
+
+```mermaid
+erDiagram
+  awards ||--o{ award_winners : ""
+  events ||--o{ awards : ""
+  events ||--o{ event_results : ""
+  events ||--o{ game_results : ""
+  events ||--o{ games : ""
+  events ||--o{ jam_extensions : ""
+  events ||--o{ jam_themes : ""
+  events ||--o{ jury_criteria : ""
+  events ||--o{ team_runs : ""
+  events ||--o{ teams : ""
+  events ||--o{ vote_links : ""
+  events ||--o{ votes : ""
+  files ||--o{ devlogs : ""
+  files ||--o{ game_shots : ""
+  files ||--o{ game_versions : ""
+  files ||--o{ games : ""
+  files ||--o{ teams : ""
+  games ||--o{ award_winners : ""
+  games ||--o{ awards : ""
+  games ||--o{ game_results : ""
+  games ||--o{ game_shots : ""
+  games ||--o{ game_versions : ""
+  games ||--o{ jury_reviews : ""
+  games ||--o{ vote_links : ""
+  games ||--o{ votes : ""
+  jury_criteria ||--o{ awards : ""
+  jury_criteria ||--o{ jury_scores : ""
+  jury_reviews ||--o{ jury_scores : ""
+  support_requests ||--o{ support_messages : ""
+  teams ||--o{ devlogs : ""
+  teams ||--o{ games : ""
+  teams ||--o{ jam_extensions : ""
+  teams ||--o{ support_requests : ""
+  teams ||--o{ team_members : ""
+  teams ||--o{ team_tasks : ""
+  users ||--o{ devlogs : ""
+  users ||--o{ event_results : ""
+  users ||--o{ game_versions : ""
+  users ||--o{ jam_extensions : ""
+  users ||--o{ jury_reviews : ""
+  users ||--o{ support_messages : ""
+  users ||--o{ support_requests : ""
+  users ||--o{ team_members : ""
+  users ||--o{ team_runs : ""
+  users ||--o{ team_tasks : ""
+```
+
+### Topluluk ve organizasyon
+
+```mermaid
+erDiagram
+  albums ||--o{ media_posts : ""
+  awards ||--o{ certificates : ""
+  events ||--o{ albums : ""
+  events ||--o{ announcements : ""
+  events ||--o{ budget_items : ""
+  events ||--o{ certificate_templates : ""
+  events ||--o{ certificates : ""
+  events ||--o{ equipment : ""
+  events ||--o{ event_assets : ""
+  events ||--o{ event_faqs : ""
+  events ||--o{ meals : ""
+  events ||--o{ media_posts : ""
+  events ||--o{ org_tasks : ""
+  events ||--o{ sponsors : ""
+  events ||--o{ workspaces : ""
+  files ||--o{ event_assets : ""
+  files ||--o{ media_posts : ""
+  files ||--o{ sponsors : ""
+  media_comments ||--o{ media_reports : ""
+  media_posts ||--o{ media_comments : ""
+  media_posts ||--o{ media_likes : ""
+  media_posts ||--o{ media_reports : ""
+  media_posts ||--o{ media_tags : ""
+  teams ||--o{ equipment : ""
+  teams ||--o{ media_tags : ""
+  teams ||--o{ workspaces : ""
+  users ||--o{ announcements : ""
+  users ||--o{ certificates : ""
+  users ||--o{ media_comments : ""
+  users ||--o{ media_likes : ""
+  users ||--o{ media_posts : ""
+  users ||--o{ media_reports : ""
+  users ||--o{ media_tags : ""
+  users ||--o{ org_tasks : ""
+```
+
+Veritabanının kendisinin koruduğu kurallar: etkinlikte tek başvuru, eğitimde tek yoklama, kişi başına tek oy, kişi–tür–ödül başına tek belge (benzersizlik); arşivlenen etkinlik, onaylı hakediş, onaylı jüri puanı, kesinleşen sürüm, oylar ve denetim kaydı (trigger).
+
 ## Yetki matrisi
 
 Kaynağı `src/server/auth/permissions.ts`. Etkinlik rolleri yalnızca atandıkları etkinlikte geçerlidir.
 
-| İşlem | Yönetici | Organizatör | Eğitmen, yardımcı, jüri | Katılımcı, başvuru sahibi | Ziyaretçi |
-|---|---|---|---|---|---|
-| Yayındaki etkinliği görme | ✓ | ✓ | ✓ | ✓ | ✓ |
-| Taslağı görme | ✓ | ✓ | ✓ | | |
-| Etkinliği ve temayı düzenleme, yayınlama, arşivleme | ✓ | ✓ | | | |
-| Eğitmen, yardımcı, jüri atama | ✓ | ✓ | | | |
-| Başvuruları ve transkriptleri görme, puanlama, karar, dışa aktarma, başvuru ayarları | ✓ | ✓ | | | |
-| Organizatör atama, etkinlik oluşturma | ✓ | | | | |
-| Hesaplar, fakülte listesi, e-posta kuyruğu, denetim kaydı | ✓ | | | | |
+| İşlem | Yönetici | Organizatör | Eğitmen | Yardımcı | Jüri | Katılımcı | Ziyaretçi |
+|---|---|---|---|---|---|---|---|
+| Yayındaki etkinliği, yayımlanmış oyunu ve herkese açık medyayı görme | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Etkinlik alanı: program, duyuru (kendi rolü), medya paylaşma | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Etkinlik, tema, kurallar, ekip, yayınlama, arşivleme | ✓ | ✓ | | | | | |
+| Başvuru ve transkript inceleme, puanlama, seçim | ✓ | ✓ | | | | | |
+| Eğitim planlama, ücret tarifesi, hakediş onayı | ✓ | ✓ (kendisininkini onaylayamaz) | | | | | |
+| Materyal ekleme, soru yanıtlama, yoklama alma, süre girme | ✓ | ✓ | kendi eğitimi | kendi eğitimi | | | |
+| Hakediş görme | ✓ | ✓ | kendi | kendi | | | |
+| Devam durumu | ✓ | ✓ | kendi eğitimi | kendi eğitimi | | kendi | |
+| Takım kurma, tema, süre uzatma, oyun yayınlama | ✓ | ✓ | | | | | |
+| Takım alanı, görev, oyun teslimi | izler | izler | izler | izler | izler | kendi takımı | |
+| Destek talebi yanıtlama | ✓ | ✓ | ✓ | ✓ | | | |
+| Jüri puanı verme | | | | | ✓ (kendi) | | |
+| Kriter, ödül, sonucu kesinleştirme | ✓ | ✓ | | | | | |
+| Duyuru, moderasyon, belge, bütçe, rapor | ✓ | ✓ | | | | | |
+| Belge indirme | ✓ | ✓ | kendi | kendi | kendi | kendi | |
+| Oy verme | ✓ | ✓ | ✓ | ✓ | ✓ | kendi oyunu hariç | e-posta doğrulayarak |
+| Hesaplar, etkinlik açma, organizatör atama, fakülteler, e-posta kuyruğu, denetim | ✓ | | | | | | |
+
+Başvuru sahibi yalnızca kendi başvurusunu görür. Bir kişi birden çok role sahip olabilir; yetkiler toplanır.
 
 ## Önemli kararlar
 
@@ -122,6 +264,13 @@ Kaynağı `src/server/auth/permissions.ts`. Etkinlik rolleri yalnızca atandıkl
 | Zararlı transkript | İçerik imzası, 10 MB sınırı, etkin PDF içeriği taraması, isteğe bağlı ClamAV; rastgele adla web kökü dışında saklanır, yalnızca indirilir, her açılış kaydedilir. |
 | GitHub kapalıysa? | Yalnızca düğmeyle çağrılır, 5 saniyede vazgeçer, son özet durur. |
 | Excel'de formül enjeksiyonu | `=`, `+`, `-`, `@` ile başlayan CSV hücreleri metne çevrilir. |
+| Süre bitiminde gelen teslim kabul edilir mi? | Saat veritabanındadır; son tarih hem serviste hem trigger'da denetlenir. |
+| Yüklenen oyun oturumu çalabilir mi? | Oyunlar ayrı alan adında ve `allow-same-origin` olmadan çalışır; kökeni `null` olur. |
+| Ziyaretçi birden çok oy verebilir mi? | E-posta doğrulanır, adres sadeleştirilip anahtarlı özeti alınır, özet etkinlikte tekildir. Çok sayıda gerçek posta kutusu olan biri yine de birden çok oy verebilir. |
+| Belge metni sonradan değişir mi? | Basılan metin belgeyle saklanır; ad veya şablon değişse de belge aynı kalır. |
+| Rapor Excel'de formül çalıştırır mı? | XLSX hücreleri satır içi metindir; CSV hücreleri etkisizleştirilir. |
+| Geçmiş etkinlik nasıl sabit kalır? | Her kayıt kendi etkinliğine bağlıdır; arşivlenen etkinliğe yazma serviste reddedilir. |
+| Sayfalar nasıl hızlanır? | Ana sayfa ve etkinlik sayfasının herkese açık verisi 10 saniye bellekte paylaşılır; panelde bir değişiklik olunca boşaltılır. Görseller WebP ve küçük sürümle, ETag ile sunulur. |
 | XSS ve CSRF | İsteğe özel nonce'lu CSP; `SameSite=Lax` çerez ve Next.js'in sunucu eylemlerindeki Origin kontrolü. |
 
 ## Bilinen sınırlılıklar
@@ -134,3 +283,5 @@ Kaynağı `src/server/auth/permissions.ts`. Etkinlik rolleri yalnızca atandıkl
 - GitHub özeti sahte yanıtlarla test edildi; gerçek API ile henüz denenmedi.
 - Seçim ön izlemesi sıralamayı, kendi puanını henüz vermemiş organizatöre de gösterir.
 - `npm audit`, yalnızca geliştirmede kullanılan `drizzle-kit` altındaki eski `esbuild` için orta düzey uyarı verir; üretim bağımlılıklarında uyarı yoktur.
+- İşlem önbelleği süreç içindedir; uygulama birden çok kopya çalışırsa diğer kopyalar değişikliği en geç 10 saniyede görür.
+- Docker imajı ve `deploy/compose.yml` yapılandırması doğrulandı, ancak imaj bu ortamda derlenip canlıda çalıştırılmadı.

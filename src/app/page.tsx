@@ -10,6 +10,7 @@ import { PixelArt } from "@/components/pixel-art";
 import { formatDay, formatTime } from "@/lib/dates";
 import { eventPhases, nextMilestone } from "@/lib/phases";
 import { ROLE_LABELS } from "@/lib/roles";
+import { cached } from "@/server/cache";
 import { db } from "@/server/db";
 import { isOpen } from "@/server/modules/applications";
 import { listPublicEvents } from "@/server/modules/events";
@@ -23,15 +24,23 @@ const Section = ({ id, title, text, link, center, children }: { id: string; titl
 );
 const TOPICS: IconName[] = ["bulb", "box", "image", "gamepad", "bell", "flag"];
 
-export default async function Home() {
+/** Sayfanın verisi kişiye özel değildir; 10 saniye paylaşılır. Tarihe bağlı durumlar her istekte yeniden hesaplanır. */
+async function load() {
   const [events, teachers, games, media] = await Promise.all([listPublicEvents(), listTeachers(), listGallery({ limit: 12 }), publicMedia({ limit: 4 })]);
   const live = events.filter((e) => e.status === "published");
   // Öne çıkan: başvurusu açık olan, yoksa sıradaki tarihi en yakın olan.
   const featured = live.find((e) => eventPhases(e)[0]!.state === "current")
     ?? live.filter((e) => nextMilestone(e)).sort((a, b) => +nextMilestone(a)!.at - +nextMilestone(b)!.at)[0] ?? events[0];
-  if (!featured) return <p className="m-auto p-8 text-lg">Henüz yayınlanmış etkinlik yok. Yeni kamp duyurulduğunda burada göreceksiniz.</p>;
+  if (!featured) return null;
   const rest = events.filter((e) => e.id !== featured.id).slice(0, 6), past = events.find((e) => e.status === "archived" && e.id !== featured.id);
   const [assets, data, results, history] = await Promise.all([assetsOf(events.map((e) => e.id)), eventPageData(featured), past ? readResults(db(), past.id) : null, past ? eventShowcase(past.id) : null]);
+  return { teachers, games, media, featured, rest, past, assets, data, results, history };
+}
+
+export default async function Home() {
+  const d = await cached("home", 10, load);
+  if (!d) return <p className="m-auto p-8 text-lg">Henüz yayınlanmış etkinlik yok. Yeni kamp duyurulduğunda burada göreceksiniz.</p>;
+  const { teachers, games, media, featured, rest, past, assets, data, results, history } = d;
   const first = results?.ranking[0], open = isOpen(featured, new Date());
   const numbers: [number, string][] = [[games.total, "oyun geliştirildi"], ...(history ? [[history.stats.participants, `katılımcı, ${past!.year}`], [history.stats.votes, "halk oyu"]] as [number, string][] : [])];
   // Program hücreleri arasına iki görev kartı girer: 4 sütunlu ızgarada köşegen durur.
