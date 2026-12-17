@@ -9,7 +9,9 @@ import {
   applications, applicationSettings, departments, evaluationCriteria, events, faculties, files, reviews, reviewScores, roleAssignments, users,
 } from "@/server/db/schema";
 import { seedCamp } from "./seed/camp";
+import { seedCommunity } from "./seed/community";
 import { memberFactory, NEW_GAMES, OLD_GAMES, seedJam } from "./seed/jam";
+import { issueIn } from "@/server/modules/certificates";
 import { storePdf } from "@/server/modules/files";
 
 // Bütün kişiler uydurmadır; .test uzantısı gerçek bir adrese e-posta gitmesini engeller.
@@ -68,7 +70,7 @@ await db().transaction(async (tx) => {
     {
       slug: "baun-game-jam-2025", name: "BAÜN Game Jam", year: year - 1, status: "archived", ...dates(-380), rules,
       theme: theme({ background: "#1E2A1C", ink: "#F8FAFC", accent: "#B7CF6A", layout: "compact", showCountdown: false }),
-      summary: "İlk yılın kampı ve yarışması.", description: "Sekiz takım, hasat mevsiminde iki gün boyunca oyun geliştirdi.",
+      summary: "İlk yılın kampı ve yarışması.", description: "Sekiz takım, kampta öğrendikleriyle 48 saatte birer oyun tamamladı. Oyunların hepsi galeride.",
       location: "Çağış Yerleşkesi", contactEmail: "jam@jam.test",
     },
   ]).returning();
@@ -124,6 +126,8 @@ await db().transaction(async (tx) => {
   await seedJam(tx, jam, { eventId: old, specs: OLD_GAMES, finished: true, jamEnd: seeded[4]!.jamEnd!, theme: "Hasat", makeMember: memberFactory(tx, jam, old, 200, (n) => apply(old, n, day(-378 + ((n * 5) % 16)))) });
   await seedJam(tx, jam, { eventId: judging, specs: NEW_GAMES, finished: false, jamEnd: seeded[3]!.jamEnd!, theme: "Sessizlik", makeMember: memberFactory(tx, jam, judging, 230, (n) => apply(judging, n, day(-58 + ((n * 5) % 16))), { 0: id("katilimci") }) });
   await apply(running, 60, day(-20), { name: "Nehir Uslu", studentCheck: "verified", status: "confirmed", userId: id("katilimci"), confirmBy: day(-6), decidedAt: day(-9), respondedAt: day(-8) });
+  await seedCommunity(tx, { id, day, events: { open, running, deciding, judging, old } });
+  await issueIn(tx, seeded[4]!);
   console.log(`${people.length} kişi ve ${seeded.length} etkinlik eklendi.`);
 });
 await db().$client.end();
