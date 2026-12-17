@@ -1,27 +1,27 @@
-# Tasarım sistemi: Academic Technology × Indie Game Studio
+# Tasarım sistemi
 
-Koyu tema önceliklidir. Bütün renkler `src/app/globals.css` içindeki değişkenlerden gelir; bileşenlerde renk kodu yazılmaz.
+Koyu zemin, fosforlu yeşil vurgu ve geniş, büyük harfli başlıklar: oyun stüdyosu dili. Renkler `src/app/globals.css` değişkenlerinden gelir; bileşenlerde renk kodu yazılmaz.
 
-| Rol | Koyu tema | Değişken |
-|---|---|---|
-| Arka plan | `#101827` | `--ground` |
-| Kart | `#192638` | `--surface` |
-| Ana vurgu: eylem, etkin öğe, ilerleme | `#20D6C7` | `--brand` |
-| İkincil vurgu: veri, bilgi etiketi | `#5685FF` | `--info` |
-| Ana metin | `#F8FAFC` | `--ink` |
-| İkincil metin | `#94A3B8` | `--muted` |
+| Rol | Koyu tema | Açık tema | Değişken |
+|---|---|---|---|
+| Arka plan | `#0B0D16` | `#F6F7F2` | `--ground` |
+| Kart | `#12151F` | `#FFFFFF` | `--surface` |
+| Vurgu: eylem, etkin öğe, veri | `#C8FA2C` | `#4C6A00` | `--brand` |
+| Dolu fosforlu yüzey | `#C8FA2C` | `#C8FA2C` | `--lime` |
+| Bilgi etiketi | `#5685FF` | `#2F5BDB` | `--info` |
+| Metin / ikincil metin | `#F8FAFC` / `#9AA3B5` | `#0B0D16` / `#555D6E` | `--ink` / `--muted` |
 
-Başlık yazı tipi Space Grotesk, gövde Inter. Açık tema, aynı iki vurgunun beyaz zeminde okunan tonlarını kullanır (ödev her iki temayı da istiyor).
+Başlık yazı tipi Archivo (geniş kesim), gövde Inter. Fosforlu yeşil açık zeminde okunmadığı için açık temada koyu tonu kullanılır.
 
 ## Markaya özgü parçalar
 
-- **Piksel arazi** (`components/terrain.tsx`): etkinliğin adından, etkinliğin kendi renkleriyle üretilir. Aynı ad hep aynı manzarayı verir; görsel yüklenmemiş etkinliğin de kendi kapağı olur.
-- **Seviye çubuğu** (`PhaseSteps`): dört aşama, her biri sekiz blok. Dolan bloklar aşamada geçen süreyi gösterir.
-- **İşaret** (`Mark`): piksellerden bir dağ ve tepesinde bayrak.
+- **Küp** (`voxel-cube.tsx`): çerçeve içinde piksellerden kurulu oyun kolu. Etkinliğin kendi rengini alır, imleci izler, tıklanınca dağılıp toplanır. Kütüphanesizdir.
+- **Başlık** (`headline.tsx`): iki renkli, kaydırdıkça sözcük sözcük aydınlanır. Yalnızca CSS kullanır; desteklemeyen tarayıcı başlığı doğrudan gösterir.
+- **Köşeli hücre** (`.cell`), **ızgara zemin** (`.grid-floor`), **piksel arazi** (`terrain.tsx`) ve **seviye çubuğu** (`PhaseSteps`).
+- **Üniversite logosu** (`uni-logo.tsx`): yalnızca resmî dosyadan gelir. `public/baun-logo.svg` veya `public/baun-logo.png` yoksa ad yazıyla gösterilir. Logonun rengi ve oranı değiştirilmez.
 
 ## Kurallar
 
-- Turkuaz yalnızca eylem ve durum içindir; grafikler mavidir. Tek serili grafikte açıklama kutusu yoktur, değerler tabloda da okunur.
-- Kartlarda gölge ve renk geçişi yoktur; 1 px kenarlık kullanılır.
-- Hareket yalnızca kişinin eylemine yanıt verir (çekmece, düğme, kart). Arazideki birkaç ışık yavaşça yanıp söner; `prefers-reduced-motion` hepsini kapatır.
+- Büyük harfli başlık herkese açık sayfalardadır. Panelde aynı renkler ve yazı tipi sakin kullanılır.
+- Sürekli hareket yalnızca küp, ızgara zemin ve imleç izindedir. Küp ekran dışında durur; `prefers-reduced-motion` hepsini kapatır.
 - Dokunma hedefi telefonda en az 44 px'tir.

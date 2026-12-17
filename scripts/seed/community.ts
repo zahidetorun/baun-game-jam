@@ -9,7 +9,7 @@ import { locate } from "@/server/modules/files";
 
 type Scene = "lab" | "masa" | "sunum" | "sahne" | "gece" | "mola";
 type Palette = { wall: string; floor: string; dark: string; light: string; accent: string };
-const SKIN = ["#e8b48f", "#c98d66", "#f0c9a4", "#9a6544"], HAIR = ["#20242f", "#4a2f24", "#7b4a2d", "#151821"], SHIRT = ["#20d6c7", "#5685ff", "#f6c76e", "#ff9f6b", "#b79cff", "#e7ecf3"];
+const SKIN = ["#e8b48f", "#c98d66", "#f0c9a4", "#9a6544"], HAIR = ["#20242f", "#4a2f24", "#7b4a2d", "#151821"], SHIRT = ["#c8fa2c", "#5685ff", "#f6c76e", "#ff9f6b", "#b79cff", "#e7ecf3"];
 /** Kamp günlerinden sahneler: gerçek kişi içermeyen, kendi çizimimiz olan piksel resimler. */
 function scene(kind: Scene, seed: number, p: Palette) {
   const random = rng(seed * 7919 + 3), W = 80, H = 60, out: string[] = [], r = (x: number, y: number, w: number, h: number, f: string) => out.push(`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`), any = <T,>(a: T[]) => a[Math.floor(random() * a.length)]!;
@@ -27,7 +27,7 @@ function scene(kind: Scene, seed: number, p: Palette) {
   return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="1200" height="900" shape-rendering="crispEdges">${out.join("")}</svg>`);
 }
 const PALETTES: Palette[] = [
-  { wall: "#2b3d57", floor: "#1f2e43", dark: "#101827", light: "#dce3ec", accent: "#20d6c7" }, { wall: "#3a4d74", floor: "#283a5c", dark: "#141f38", light: "#e5ecff", accent: "#5685ff" },
+  { wall: "#2b3d57", floor: "#1f2e43", dark: "#101827", light: "#dce3ec", accent: "#c8fa2c" }, { wall: "#3a4d74", floor: "#283a5c", dark: "#141f38", light: "#e5ecff", accent: "#5685ff" },
   { wall: "#4a4266", floor: "#332d4b", dark: "#1d1b3a", light: "#ece6ff", accent: "#b79cff" }, { wall: "#2f4c4f", floor: "#213739", dark: "#13242e", light: "#e3f3ef", accent: "#f6c76e" },
 ];
 async function store(tx: Tx, svg: Buffer, ownerId: string, eventId: string, scope: "public" | "event" | "owner") {
@@ -60,7 +60,7 @@ export async function seedCommunity(tx: Tx, c: { id: (key: string) => string; da
   const faqs = [["Daha önce hiç oyun yapmadım, başvurabilir miyim?", "Evet. Kamp temel bilgiden başlar; başvuruda istek ve devam edebilme durumu da değerlendirilir."], ["Hangi bölümlerden katılım olabiliyor?", "Balıkesir Üniversitesi öğrencisi olmanız yeterli. Programcı veya tasarımcı olarak başvurursunuz."], ["Takımımı kendim seçebilir miyim?", "Takımlar kampın sonunda sistem tarafından dengeli kurulur; her takımda iki programcı ve bir tasarımcı bulunur."], ["Bilgisayar getirmem gerekiyor mu?", "Laboratuvar bilgisayarları açık olacak. Kendi bilgisayarınızla çalışmak isterseniz getirebilirsiniz."], ["Katılım belgesi veriliyor mu?", "Devam koşulunu sağlayan her katılımcı, QR kodla doğrulanabilen dijital belge alır."]];
   for (const [i, eventId] of [open, running, deciding, judging, old].entries()) for (const [k, [question, answer]] of faqs.slice(0, i ? 3 : 5).entries()) await tx.insert(eventFaqs).values({ eventId, question: question!, answer: answer!, createdAt: new Date(Date.now() + k) });
 
-  const firms: [string, string, string, number, string, number][] = [["Kampüs Yazılım", "Ana sponsor", "#0a7a72", 2_500_000, "", 0], ["Piksel Donanım", "Ekipman sponsoru", "#2f5bdb", 0, "6 grafik tablet, 4 kulaklık", 1_800_000], ["Demlik Kahve", "İkram sponsoru", "#a4531c", 500_000, "Kamp boyunca çay ve kahve", 400_000], ["Öğrenci Kitabevi", "Destekleyen", "#7a3e9d", 300_000, "", 0]];
+  const firms: [string, string, string, number, string, number][] = [["Kampüs Yazılım", "Ana sponsor", "#4c6a00", 2_500_000, "", 0], ["Piksel Donanım", "Ekipman sponsoru", "#2f5bdb", 0, "6 grafik tablet, 4 kulaklık", 1_800_000], ["Demlik Kahve", "İkram sponsoru", "#a4531c", 500_000, "Kamp boyunca çay ve kahve", 400_000], ["Öğrenci Kitabevi", "Destekleyen", "#7a3e9d", 300_000, "", 0]];
   for (const eventId of [open, running, judging, old]) for (const [i, [name, tier, color, cash, inKind, inKindValue]] of firms.entries()) {
     const file = await store(tx, logo(name, color, i), org, eventId, "public");
     await tx.insert(sponsors).values({ eventId, name, tier, cash, inKind, inKindValue, logoId: file, createdAt: new Date(Date.now() + i) });

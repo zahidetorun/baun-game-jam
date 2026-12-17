@@ -7,7 +7,7 @@ import { env } from "@/server/env";
 // Türkçe harfler için gömülü yazı tipleri (PDF'in yerleşik tiplerinde ğ, ş, ı yoktur).
 const font = (pkg: string, file: string) => path.join(process.cwd(), "node_modules/@expo-google-fonts", pkg, file);
 const FONTS = { display: font("space-grotesk", "700Bold/SpaceGrotesk_700Bold.ttf"), body: font("inter", "400Regular/Inter_400Regular.ttf"), strong: font("inter", "600SemiBold/Inter_600SemiBold.ttf") };
-const NAVY = "#101827", MUTED = "#52617A", TEAL = "#0A7A72";
+const NAVY = "#0B0D16", MUTED = "#52617A", TEAL = "#4C6A00";
 
 function start(options: PDFKit.PDFDocumentOptions) {
   const doc = new PDFDocument(options), chunks: Buffer[] = [];
@@ -19,13 +19,13 @@ function start(options: PDFKit.PDFDocumentOptions) {
 function mark(doc: PDFKit.PDFDocument, x: number, y: number, u: number) {
   const cell = (cx: number, cy: number, w = 1) => doc.rect(x + cx * u, y + cy * u, w * u + 0.2, u + 0.2).fill();
   doc.fillColor(NAVY); [[3, 2, 1], [2, 3, 3], [1, 4, 5], [0, 5, 7], [0, 6, 7]].forEach(([a, b, w]) => cell(a!, b!, w));
-  doc.fillColor("#20D6C7"); cell(3, 0, 3); cell(3, 1);
+  doc.fillColor("#B5E61D"); cell(3, 0, 3); cell(3, 1);
 }
 export async function certificatePdf(number: string, s: CertificateSnapshot, issuedAt: Date) {
   const { doc, done } = start({ size: "A4", layout: "landscape", margin: 0, info: { Title: `${s.title} - ${s.name}`, Author: "BAÜN Game Jam" } }), W = 841.89, H = 595.28;
   // Alt kenarda belge numarasından üretilen piksel arazi.
   let h = 5, seed = [...number].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
-  for (let x = 0; x < 106; x++) { seed = (seed * 1664525 + 1013904223) >>> 0; h = Math.max(2, Math.min(9, h + ((seed >>> 16) % 3) - 1)); doc.rect(x * 8, H - h * 8, 8.2, h * 8).fill("#DDF4F1"); if ((seed >>> 8) % 11 === 0) doc.rect(x * 8, H - Math.max(1, h - 2) * 8, 8, 8).fill("#20D6C7"); }
+  for (let x = 0; x < 106; x++) { seed = (seed * 1664525 + 1013904223) >>> 0; h = Math.max(2, Math.min(9, h + ((seed >>> 16) % 3) - 1)); doc.rect(x * 8, H - h * 8, 8.2, h * 8).fill("#EEF7D6"); if ((seed >>> 8) % 11 === 0) doc.rect(x * 8, H - Math.max(1, h - 2) * 8, 8, 8).fill("#B5E61D"); }
   mark(doc, 60, 52, 5);
   doc.font("strong").fontSize(13).fillColor(NAVY).text("BAÜN Game Jam", 108, 58).font("body").fontSize(10).fillColor(MUTED).text("Balıkesir Üniversitesi", 108, 75);
   doc.font("display").fontSize(38).fillColor(NAVY).text(s.title, 60, 150, { width: 720 });

@@ -11,7 +11,7 @@ export default async function Gallery({ searchParams }: { searchParams: Promise<
   const [games, events] = await Promise.all([listGallery({ q: query.q, event: query.etkinlik, winners: query.odul === "1", page }), listPublicEvents()]);
   return (
     <div className="wrap py-10 md:py-14 grid gap-8">
-      <div><h1 className="text-4xl md:text-5xl tracking-[-.03em]">Oyunlar</h1><p className="mt-3 text-muted text-lg max-w-[52ch]">Öğrenci takımlarının kamplarda geliştirdiği oyunlar. Tarayıcıda oynananları indirmeden deneyebilirsiniz.</p></div>
+      <div><h1 className="headline text-3xl md:text-5xl">Oyunlar</h1><p className="mt-3 text-muted text-lg max-w-[52ch]">Öğrenci takımlarının kamplarda geliştirdiği oyunlar. Tarayıcıda oynananları indirmeden deneyebilirsiniz.</p></div>
       <form role="search" className="grid gap-3 sm:grid-cols-[1fr_14rem_12rem_auto]">
         <input className="input" type="search" name="q" defaultValue={query.q} aria-label="Oyun, takım veya tür ara" placeholder="Oyun, takım veya tür" />
         <select name="etkinlik" defaultValue={query.etkinlik ?? ""} aria-label="Etkinlik" className="input"><option value="">Bütün etkinlikler</option>{events.map((e) => <option key={e.id} value={e.slug}>{e.name} {e.year}</option>)}</select>

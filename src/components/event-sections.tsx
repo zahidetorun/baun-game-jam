@@ -5,6 +5,7 @@ import type { EventRow } from "@/server/modules/events";
 import type { EventPageData } from "@/server/modules/showcase";
 import { FileImage } from "./game";
 import { GameCardView } from "./game-card";
+import { Headline } from "./headline";
 import { Icon } from "./icons";
 import { MediaGrid } from "./media";
 import { Stats } from "./charts";
@@ -17,7 +18,7 @@ export const SponsorList = ({ sponsors }: { sponsors: EventPageData["sponsors"] 
   })}</ul>
 );
 const Block = ({ id, title, link, children }: { id: string; title: string; link?: [string, string]; children: React.ReactNode }) => (
-  <section id={id} className="scroll-mt-24 mt-6 md:mt-10"><div className="flex flex-wrap items-baseline justify-between gap-3 mb-5"><h2 className="text-2xl md:text-3xl tracking-[-.025em]">{title}</h2>{link && <Link className="link" href={link[0]}>{link[1]}</Link>}</div>{children}</section>
+  <section id={id} className="scroll-mt-24 mt-6 md:mt-10"><div className="flex flex-wrap items-baseline justify-between gap-3 mb-5"><Headline text={title} className="text-2xl! md:text-4xl!" />{link && <Link className="link" href={link[0]}>{link[1]}</Link>}</div>{children}</section>
 );
 
 export function EventSections({ event, data: d }: { event: EventRow; data: EventPageData }) {
