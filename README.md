@@ -68,7 +68,7 @@ Görsellerdeki kişiler, oyunlar ve sponsorlar uydurmadır.
 
 ## Kurulum
 
-Gerekenler: Node.js 22+, Docker (veya yerel PostgreSQL 16).
+Gerekenler: Node.js 22+, Docker (veya yerel PostgreSQL 16). `nvm` kullanıyorsanız `nvm use` doğru Node sürümünü seçer.
 
 1. `npm install`
 2. `.env.example` dosyasını `.env` adıyla kopyalayın; `SEED_PASSWORD` için en az 10 karakterlik bir parola yazın.
