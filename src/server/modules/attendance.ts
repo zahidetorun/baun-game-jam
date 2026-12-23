@@ -62,6 +62,9 @@ export async function checkIn(actor: Actor | null, codeId: string, key: string, 
   if (!actor.roles.some((r) => r.role === "participant" && r.eventId === training.eventId)) throw new AppError("FORBIDDEN", "Bu etkinliğin katılımcısı değilsiniz.");
   return db().transaction(async (tx) => {
     await writableEvent(tx, training.eventId);
+    // Kilitli ve güncel okuma: kod ekrandayken iptal edilen eğitime yoklama yazılamaz.
+    const [current] = await tx.select({ cancelledAt: trainings.cancelledAt }).from(trainings).where(eq(trainings.id, training.id)).for("share");
+    if (!current || current.cancelledAt) throw new AppError("CONFLICT", "Bu eğitim iptal edildi; yoklama alınmıyor.");
     const { attendance: rules } = await loadEventSettings(tx, training.eventId);
     const status = now > +training.startsAt + rules.lateAfterMinutes * 60_000 ? "late" as const : "present" as const;
     // Benzersizlik kısıtı: eş zamanlı iki okutmadan yalnızca biri kaydolur.

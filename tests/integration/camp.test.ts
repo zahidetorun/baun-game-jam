@@ -145,6 +145,17 @@ describe("yoklama", () => {
     await expectCode(checkIn(c.student, code, key, now), "INVALID");
     await expectCode(openQr(c.student, id), "FORBIDDEN");
   });
+  it("iptal edilen eğitimde açık QR ile yoklama verilemez", async () => {
+    const c = await camp(), id = await c.training(0);
+    await openQr(c.teacher, id);
+    const [code, key] = parse((await currentQr(c.teacher, id))!.url);
+    await cancelTraining(c.organizer, id, { reason: "Eğitmen gelemedi" });
+    await expectCode(checkIn(c.student, code, key), "INVALID");
+    // İptal ile okutma aynı ana denk gelirse: kod geçerli görünse de eğitimin güncel durumu belirler.
+    await db().update(attendanceCodes).set({ expiresAt: new Date(Date.now() + 60_000) });
+    await expectCode(checkIn(c.student, code, key), "CONFLICT");
+    expect(await db().select().from(attendance)).toHaveLength(0);
+  });
   it("geç kalanı ayarlanan dakikaya göre işaretler", async () => {
     const c = await camp(), id = await c.training(-0.5);
     await openQr(c.teacher, id);

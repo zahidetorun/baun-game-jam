@@ -54,7 +54,7 @@ flowchart LR
 
 ## Veri saklama
 
-Transkriptler, etkinlik ayarındaki süre dolunca silinir. Bağlanmamış yüklemeler 24 saat içinde temizlenir. Gönderilen e-postanın gövdesi silinir. Ziyaretçi oyunda e-posta adresi değil, gizli anahtarlı özeti saklanır. Geliştirme ve testlerde yalnızca uydurma veri vardır.
+Transkriptler, etkinlik ayarındaki süre dolunca silinir. Başvurudaki ad, öğrenci numarası, e-posta, telefon, bağlantılar, yanıtlar ve değerlendirme notları da kendi süresi dolunca (varsayılan 730 gün) silinir; bölüm, sınıf, ortalama, kategori ve sonuç istatistik için kalır. Numaranın yerine gizli anahtarlı özeti konur: önceki ret, numara saklanmadan tanınır. Kabul edilenin hesabı, takım üyeliği ve belgeleri kendi kaydı olarak durur; denetim kaydındaki gerekçe metinleri değiştirilemez. Bağlanmamış yüklemeler 24 saat içinde temizlenir. Gönderilen e-postanın gövdesi silinir. Ziyaretçi oyunda e-posta adresi değil, gizli anahtarlı özeti saklanır. Geliştirme ve testlerde yalnızca uydurma veri vardır.
 
 ## Kalan riskler
 

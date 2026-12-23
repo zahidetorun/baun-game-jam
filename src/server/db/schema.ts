@@ -241,6 +241,8 @@ export const applications = pgTable("applications", {
   decidedAt: at(),
   confirmBy: at(),
   respondedAt: at(),
+  /** Dolu ise saklama süresi bitmiş, kişisel alanlar silinmiştir. */
+  anonymizedAt: at(),
   userId: uuid().references(() => users.id, { onDelete: "restrict" }),
   createdAt: createdAt(),
   updatedAt: createdAt(),

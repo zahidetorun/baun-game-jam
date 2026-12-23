@@ -55,6 +55,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ id: s
               <Field label="Aday başına en az değerlendirme" name="minReviews" type="number" defaultValue={config.minReviews} />
               <Field label="Katılım onayı süresi (saat)" name="confirmHours" type="number" defaultValue={config.confirmHours} />
               <Field label="Transkript saklama süresi (gün)" name="transcriptRetentionDays" type="number" defaultValue={config.transcriptRetentionDays} hint="Sonuçların açıklanmasından itibaren." />
+              <Field label="Kişisel bilgi saklama süresi (gün)" name="personalDataRetentionDays" type="number" defaultValue={config.personalDataRetentionDays} hint="Süre dolunca ad, numara, e-posta, telefon ve yanıtlar başvurudan silinir; istatistik kalır." />
             </div>
             <Check name="autoInvite" defaultChecked={config.autoInvite} label="Yer açılınca sıradaki yedeği otomatik davet et" />
           </section>

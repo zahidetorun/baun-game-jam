@@ -25,7 +25,8 @@ export async function loadSettings(tx: Executor, eventId: string) {
   const [row] = await tx.select().from(applicationSettings).where(eq(applicationSettings.eventId, eventId));
   if (!row) throw new AppError("NOT_FOUND", "Başvuru ayarları bulunamadı.");
   const criteria = await tx.select().from(evaluationCriteria).where(eq(evaluationCriteria.eventId, eventId)).orderBy(asc(evaluationCriteria.position));
-  return { config: row.config, criteria };
+  // Sonradan eklenen ayarlar eski etkinliklerde yoktur; varsayılanla tamamlanır.
+  return { config: { ...DEFAULT_CONFIG, ...row.config }, criteria };
 }
 export async function getSettings(actor: Actor | null, eventId: string) {
   authorize(actor, "application.configure", eventId);

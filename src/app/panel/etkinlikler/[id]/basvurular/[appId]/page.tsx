@@ -20,7 +20,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
   const hidden = <input type="hidden" name="id" value={app.id} />;
   const external = (href: string) => <a className="link break-all" href={href} target="_blank" rel="noopener noreferrer nofollow">{href}</a>;
   const info: [string, React.ReactNode][] = [
-    ["Öğrenci numarası", app.studentNo], ["E-posta", app.email], ["Telefon", app.phone], ["Bölüm", `${data.department}, ${data.faculty}`],
+    ...(app.anonymizedAt ? [] : [["Öğrenci numarası", app.studentNo], ["E-posta", app.email], ["Telefon", app.phone]] as [string, React.ReactNode][]), ["Bölüm", `${data.department}, ${data.faculty}`],
     ["Sınıf", `${app.classYear}. sınıf${config.priorityYears.includes(app.classYear) ? " (öncelikli)" : ""}`], ["Not ortalaması", app.gpa.replace(".", ",")],
     ["Başvuru", formatDateTime(app.createdAt)], ["Son değişiklik", formatDateTime(app.updatedAt)],
   ];
@@ -34,6 +34,7 @@ export default async function ApplicationPage({ params }: { params: Promise<{ id
         <h2>{CATEGORY_LABELS[app.category]} adayı</h2>
         {app.decisionReason && <p className="mt-2">Gerekçe: {app.decisionReason}</p>}
         {data.history.length > 0 && <p className="mt-2 font-semibold">Önceki başvurular: {data.history.map((h) => `${h.event} ${h.year} (${APPLICATION_STATUS[h.status].toLocaleLowerCase("tr")})`).join("; ")}</p>}
+        {app.anonymizedAt && <p className="mt-2">Saklama süresi dolduğu için kişisel bilgiler {formatDate(app.anonymizedAt)} tarihinde silindi.</p>}
         <dl className="mt-4 grid gap-3 sm:grid-cols-2">{info.map(([k, v]) => <div key={k}><dt className="text-sm text-muted">{k}</dt><dd className="break-words">{v}</dd></div>)}</dl>
       </section>
       <section className="sheet">

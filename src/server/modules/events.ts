@@ -1,11 +1,11 @@
-import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, ne, sql } from "drizzle-orm";
 import { z } from "zod";
 import { parseLocal } from "@/lib/dates";
 import { STAFF_ROLES } from "@/lib/roles";
 import { DEFAULT_THEME, themeSchema } from "@/lib/theme";
 import { authorize, can, isAdmin, type Actor } from "@/server/auth/permissions";
 import { db, isUniqueViolation, type Tx } from "@/server/db";
-import { applications, events, roleAssignments, users } from "@/server/db/schema";
+import { applications, awards, certificateTemplates, emailTemplates, eventFaqs, events, juryCriteria, payRates, roleAssignments, users } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
 import { initSettings } from "./application-settings";
 import { audit } from "./audit";
@@ -85,7 +85,24 @@ export async function getManagedEvent(actor: Actor | null, id: string) {
   return event;
 }
 
-/** Boş taslak açar ya da var olan etkinliğin ayarlarını ve temasını kopyalar. Tarihler kopyalanmaz. */
+/** Jüri kriterleri, ödüller, SSS, şablonlar ve görev tarifeleri. Belirli kişiye, eğitime veya oyuna bağlı olanlar yeni etkinlikte karşılıksız kalacağı için kopyalanmaz. */
+async function copyContent(tx: Tx, eventId: string, fromId: string) {
+  const criteria = await tx.select().from(juryCriteria).where(eq(juryCriteria.eventId, fromId));
+  const added = criteria.length ? await tx.insert(juryCriteria).values(criteria.map(({ id: _, ...c }) => ({ ...c, eventId }))).returning() : [];
+  const newId = new Map(criteria.map((c) => [c.id, added.find((a) => a.position === c.position)!.id]));
+  const prizes = await tx.select().from(awards).where(eq(awards.eventId, fromId));
+  if (prizes.length) await tx.insert(awards).values(prizes.map(({ id: _, ...a }) => ({ ...a, eventId, gameId: null, criterionId: a.criterionId && newId.get(a.criterionId)! })));
+  const faqs = await tx.select().from(eventFaqs).where(eq(eventFaqs.eventId, fromId));
+  if (faqs.length) await tx.insert(eventFaqs).values(faqs.map(({ id: _, ...f }) => ({ ...f, eventId })));
+  const documents = await tx.select().from(certificateTemplates).where(eq(certificateTemplates.eventId, fromId));
+  if (documents.length) await tx.insert(certificateTemplates).values(documents.map((d) => ({ ...d, eventId })));
+  const mails = await tx.select().from(emailTemplates).where(eq(emailTemplates.eventId, fromId));
+  if (mails.length) await tx.insert(emailTemplates).values(mails.map(({ id: _, ...m }) => ({ ...m, eventId })));
+  const rates = await tx.select().from(payRates).where(and(eq(payRates.eventId, fromId), isNull(payRates.userId), isNull(payRates.trainingId)));
+  if (rates.length) await tx.insert(payRates).values(rates.map(({ id: _, ...r }) => ({ ...r, eventId })));
+}
+
+/** Boş taslak açar ya da var olan etkinliğin ayarlarını, içeriğini ve temasını kopyalar. Tarihler, ekip ve görseller kopyalanmaz. */
 export async function createEvent(actor: Actor | null, input: unknown) {
   authorize(actor, "event.create");
   const { copyFromId, ...data } = identity.extend({ copyFromId: z.literal("").transform(() => undefined).or(z.uuid()).optional() }).parse(input);
@@ -100,7 +117,7 @@ export async function createEvent(actor: Actor | null, input: unknown) {
         }),
       }).returning();
       await initSettings(tx, event!.id, source?.id);
-      if (source) await copySettings(tx, event!.id, source.id);
+      if (source) { await copySettings(tx, event!.id, source.id); await copyContent(tx, event!.id, source.id); }
       await audit(tx, { actorId: actor.id, action: "event.created", entityType: "event", entityId: event!.id, eventId: event!.id, data: { copyFromId } });
       return event!.id;
     });

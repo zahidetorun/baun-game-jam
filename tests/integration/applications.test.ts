@@ -5,13 +5,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "@/lib/application";
 import { samplePdf } from "@/lib/sample-pdf";
 import { db } from "@/server/db";
-import { applicationAccess, applications, emailOutbox, events, files } from "@/server/db/schema";
-import { saveSettings } from "@/server/modules/application-settings";
+import { applicationAccess, applications, emailOutbox, events, files, users } from "@/server/db/schema";
+import { getSettings, saveSettings } from "@/server/modules/application-settings";
 import { getOwnApplication, openAccess, prepareAccess, purgeTranscripts, resolveAccess, sendAccessLink, submitApplication, withdrawApplication } from "@/server/modules/applications";
 import { assertSafePdf, scan, storePdf } from "@/server/modules/files";
 import { refreshGithub, cachedGithub } from "@/server/modules/github";
-import { readTranscript } from "@/server/modules/selection";
-import { actorWith, expectCode, makeApplication, makeDepartment, makePublished, resetDb } from "../helpers";
+import { eraseExpiredApplications } from "@/server/modules/privacy";
+import { getApplication, listApplications, readTranscript } from "@/server/modules/selection";
+import { actorWith, expectCode, makeApplication, makeDepartment, makePublished, makeUser, resetDb } from "../helpers";
 
 beforeEach(resetDb);
 const EMAIL = "202310100001@ogr.balikesir.edu.tr";
@@ -127,6 +128,47 @@ describe("dosya güvenliği", () => {
     expect(await stored()).toBe(before);
     expect(await db().select().from(files)).toHaveLength(0);
     expect((await db().select().from(applications))[0]!.transcriptId).toBeNull();
+  });
+});
+
+describe("kişisel veri saklama", () => {
+  const finish = (id: string, days: number) => db().execute(sql`update events set application_start = null, application_end = null, training_start = null, training_end = null, jam_start = null, jam_end = null, results_at = now() - make_interval(days => ${days}::int) where id = ${id}`);
+  it("süre dolunca kişisel alanlar, transkript ve e-posta kaydı silinir; istatistik ve önceki ret bilgisi kalır", async () => {
+    const e = await makePublished(true, { year: 2020 }), before = await stored();
+    await prepareAccess(e.slug, { email: EMAIL }, null).then(sendAccessLink);
+    await submitApplication({ eventId: e.id, email: EMAIL }, await input({ motivation: "Oyun yapmak istiyorum" }), pdf());
+    const user = await makeUser();
+    await db().update(users).set({ phone: "+905551234567" }).where(eq(users.id, user.id));
+    await db().update(applications).set({ status: "rejected", userId: user.id, decisionReason: "Aday Kişi hakkında not" });
+    await db().update(emailOutbox).set({ status: "sent", createdAt: sql`now() - interval '800 days'` });
+    await finish(e.id, 729);
+    expect(await eraseExpiredApplications()).toBe(0);
+    await finish(e.id, 731);
+    expect(await eraseExpiredApplications()).toBe(1);
+    expect(await eraseExpiredApplications()).toBe(0);
+
+    const [row] = await db().select().from(applications);
+    expect(row).toMatchObject({ phone: "", motivation: null, decisionReason: null, transcriptId: null, status: "rejected", classYear: 2, gpa: "3.25" });
+    expect(JSON.stringify(row)).not.toMatch(/202310100001|Aday Kişi|5551234567/);
+    expect(await stored()).toBe(before);
+    expect(await db().select().from(applicationAccess)).toHaveLength(0);
+    expect(await db().select().from(emailOutbox)).toHaveLength(0);
+    expect((await db().select().from(users).where(eq(users.id, user.id)))[0]!.phone).toBeNull();
+
+    // Numarası silinmiş olsa da aynı öğrencinin yeni başvurusu önceki retle eşleşir, başkasınınki eşleşmez.
+    const next = await makePublished(false), actor = await actorWith(["organizer", next.id]);
+    const again = await makeApplication(next.id, { studentNo: "202310100001" });
+    await makeApplication(next.id);
+    expect((await listApplications(actor, next.id, { reapplicant: "1" })).rows.map((r) => r.id)).toEqual([again.id]);
+    expect((await getApplication(actor, again.id)).history).toMatchObject([{ year: 2020, status: "rejected" }]);
+  });
+  it("süre etkinlikten ayarlanır; ayarı olmayan eski etkinlikte varsayılan geçerlidir", async () => {
+    const short = await makePublished(false, {}, { personalDataRetentionDays: 30 }), old = await makePublished(false);
+    await db().execute(sql`update application_settings set config = config - 'personalDataRetentionDays' where event_id = ${old.id}`);
+    await makeApplication(short.id); await makeApplication(old.id);
+    await finish(short.id, 31); await finish(old.id, 31);
+    expect(await eraseExpiredApplications()).toBe(1);
+    expect((await getSettings(await actorWith(["organizer", old.id]), old.id)).config.personalDataRetentionDays).toBe(730);
   });
 });
 

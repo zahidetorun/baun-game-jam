@@ -71,6 +71,7 @@ erDiagram
     enum status
     enum student_check
     int waitlist_rank
+    timestamptz anonymized_at
     timestamptz confirm_by }
   reviews { uuid id PK
     uuid application_id FK
@@ -275,6 +276,7 @@ Başvuru sahibi yalnızca kendi başvurusunu görür. Bir kişi birden çok role
 
 ## Bilinen sınırlılıklar
 
+- `APP_SECRET` değişirse kişisel bilgisi silinmiş eski başvurular aynı öğrencinin yeni başvurusuyla eşleşmez.
 - CSP'de `style-src 'unsafe-inline'` açıktır; temalar satır içi CSS değişkeni kullanır. Renkler bu yüzden yalnızca `#RRGGBB` kabul eder.
 - `TRUST_PROXY=0` iken IP bazlı sınır çalışmaz, yalnızca hesap bazlı sınır çalışır. Canlıda vekil arkasında `1` yapılmalıdır.
 - Gönderilmeyi bekleyen e-postanın gövdesi (bağlantı dahil) veritabanında durur; gönderilince silinir.

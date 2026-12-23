@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 1.1.2 (23 Aralık 2026)
+- Etkinlik kopyalanınca jüri kriterleri, ödüller, SSS, belge ve e-posta şablonları ile görev tarifeleri de kopyalanıyor
+- İptal edilen eğitimin açık QR kodu hemen kapanıyor; o kodla yoklama verilemiyor
+- Saklama süresi dolan başvurulardaki kişisel bilgiler siliniyor; süre başvuru ayarlarından belirleniyor (varsayılan 730 gün)
+
 ## 1.1.1 (17 Aralık 2026)
 - Karakter kaydırmaya bağlı kalmadan, kendiliğinden ve akıcı hareket ediyor; durdurma düğmesi eklendi
 - Karakterin eli oyun kolunu doğru kavrıyor

@@ -10,11 +10,12 @@ import { expireInvitations } from "@/server/modules/invitations";
 import { announceThemes } from "@/server/modules/jam";
 import { announceResults } from "@/server/modules/jury";
 import { processOutbox } from "@/server/modules/mail";
+import { eraseExpiredApplications } from "@/server/modules/privacy";
 
 /** Web sunucusundan ayrı süreç: yavaş işler istekleri bekletmez. Her iş tekrar çalışmaya dayanıklıdır; biri hata verse de diğerleri sürer. */
 const JOBS: [string, number, () => Promise<unknown>][] = [
   ["davet süresi", 5, expireInvitations], ["yarışma teması", 5, announceThemes], ["teslim kapanışı", 5, closeSubmissions], ["oyun arşivi", 5, unpackPending], ["duyurular", 5, dispatchAnnouncements], ["e-postalar", 5, processOutbox],
-  ["sonuçlar", 15, announceResults], ["belgeler", 30, issueAutomatically], ["hatırlatmalar", 60, sendReminders], ["devamsızlık", 60, warnAbsences], ["transkript saklama", 600, purgeTranscripts], ["sahipsiz dosyalar", 600, purgeUnattached], ["hız sınırı kayıtları", 600, purgeRateLimits],
+  ["sonuçlar", 15, announceResults], ["belgeler", 30, issueAutomatically], ["hatırlatmalar", 60, sendReminders], ["devamsızlık", 60, warnAbsences], ["transkript saklama", 600, purgeTranscripts], ["kişisel veri saklama", 600, eraseExpiredApplications], ["sahipsiz dosyalar", 600, purgeUnattached], ["hız sınırı kayıtları", 600, purgeRateLimits],
 ];
 const once = process.argv.includes("--once"), next = new Map<string, number>();
 let running = true;
