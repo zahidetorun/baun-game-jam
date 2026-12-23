@@ -1,9 +1,9 @@
-import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { formatDateTime, parseLocal } from "@/lib/dates";
 import { authorize, can, type Actor } from "@/server/auth/permissions";
 import { db, type Executor, type Tx } from "@/server/db";
-import { attendance, events, files, payEntries, roleAssignments, trainingAnswers, trainingFeedback, trainingMaterials, trainingQuestions, trainings, trainingStaff, users } from "@/server/db/schema";
+import { attendance, attendanceCodes, events, files, payEntries, roleAssignments, trainingAnswers, trainingFeedback, trainingMaterials, trainingQuestions, trainings, trainingStaff, users } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
 import { audit } from "./audit";
 import { attachFile, deleteRecord } from "./files";
@@ -117,6 +117,7 @@ export async function cancelTraining(actor: Actor | null, id: string, input: unk
     if (await tx.$count(payEntries, eq(payEntries.trainingId, id))) throw new AppError("CONFLICT", "Süre kaydı girilmiş eğitim iptal edilemez.");
     const done = await tx.update(trainings).set({ cancelledAt: new Date(), cancelReason: reason }).where(and(eq(trainings.id, id), isNull(trainings.cancelledAt))).returning();
     if (!done.length) throw new AppError("CONFLICT", "Bu eğitim zaten iptal edilmiş.");
+    await tx.update(attendanceCodes).set({ expiresAt: new Date() }).where(and(eq(attendanceCodes.trainingId, id), gt(attendanceCodes.expiresAt, new Date())));
     await notify(tx, await audience(tx, training), { eventId: training.eventId, href: `/panel/etkinlikler/${training.eventId}/egitimler/${id}`, email: true, title: `Eğitim iptal edildi: ${training.title}`, body: reason });
     await audit(tx, { actorId: actor.id, action: "training.cancelled", entityType: "training", entityId: id, eventId: training.eventId, data: { reason } });
   });
