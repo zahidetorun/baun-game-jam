@@ -15,12 +15,12 @@ Balıkesir Üniversitesi, İleri İnternet Programlama dönem projesi
 
 </div>
 
-## Kaydırdıkça canlanan karakter
+## Canlı karakter
 
-Sayfa kaydırıldıkça karakter döner, el sallar ve gözlüğündeki ifade değişir. Karakter bu proje için Blender'da [modellendi](tasarim/karakter.py); küp ise kütüphane kullanmadan tuvale çizilir.
+Karakter kendiliğinden sağa sola döner, el sallar ve gözlüğündeki ifade değişir. Karakter bu proje için Blender'da [modellendi](tasarim/karakter.py); küp ise kütüphane kullanmadan tuvale çizilir.
 
 <div align="center">
-<img src="docs/gorseller/karakter-hareketli.webp" width="900" alt="VR gözlüklü 3B karakter sayfa kaydırıldıkça dönüyor ve el sallıyor">
+<img src="docs/gorseller/karakter-hareketli.webp" width="900" alt="VR gözlüklü 3B karakter sağa sola dönüyor ve el sallıyor">
 </div>
 
 ## Özellikler
