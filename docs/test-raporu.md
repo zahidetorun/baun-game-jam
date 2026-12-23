@@ -1,10 +1,10 @@
 # Test ve performans raporu
 
-Tarih: 17 Aralık 2026, sürüm 1.0.0
+Tarih: 23 Aralık 2026, sürüm 1.1.2 (performans ölçümü 17 Aralık, sürüm 1.0.0)
 
 | Tür | Komut | Sonuç |
 |---|---|---|
-| Birim ve entegrasyon (gerçek PostgreSQL) | `npm test` | 140 geçti |
+| Birim ve entegrasyon (gerçek PostgreSQL) | `npm test` | 144 geçti |
 | Uçtan uca, masaüstü ve telefon (Chromium) | `npm run test:e2e` | 42 geçti, 1 atlandı (durum değiştiren test telefonda yinelenmez) |
 | Tip denetimi | `npm run typecheck` | Hatasız |
 | Üretim bağımlılıkları | `npm audit --omit=dev` | 0 uyarı |
