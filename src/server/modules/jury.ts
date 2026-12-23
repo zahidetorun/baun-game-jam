@@ -7,7 +7,7 @@ import { hashToken, newToken } from "@/server/auth/crypto";
 import { hitRateLimit } from "@/server/auth/rate-limit";
 import { db, type Executor } from "@/server/db";
 import { awards, awardWinners, eventResults, events, gameResults, games, juryCriteria, juryReviews, juryScores, teamMembers, teams, users, voteLinks, votes } from "@/server/db/schema";
-import { env } from "@/server/env";
+import { appSecret, env } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { audit } from "./audit";
 import { emailField } from "./auth";
@@ -205,7 +205,7 @@ export function voterKey(eventId: string, email: string) {
   name = name.split("+")[0]!;
   if (domain === "googlemail.com") domain = "gmail.com";
   if (domain === "gmail.com") name = name.replace(/\./g, "");
-  return createHmac("sha256", env().APP_SECRET ?? "yalnizca-gelistirme-ortami-icin-anahtar").update(`${eventId}:${name}@${domain}`).digest("hex");
+  return createHmac("sha256", appSecret()).update(`${eventId}:${name}@${domain}`).digest("hex");
 }
 async function votable(tx: Executor, gameId: string) {
   const [row] = z.uuid().safeParse(gameId).success ? await tx.select({ game: games, event: events }).from(games).innerJoin(events, eq(events.id, games.eventId)).where(and(eq(games.id, gameId), isNotNull(games.publishedAt), eq(events.status, "published"))) : [];

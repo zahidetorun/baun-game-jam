@@ -27,3 +27,5 @@ export function env() {
   return (cached ??= schema.refine((v) => v.NODE_ENV !== "production" || v.APP_SECRET || v.APP_URL.startsWith("http://localhost"), "Üretimde APP_SECRET tanımlanmalı.")
     .refine((v) => new URL(v.GAME_ORIGIN).host !== new URL(v.APP_URL).host, "GAME_ORIGIN, APP_URL ile aynı olamaz.").parse(process.env));
 }
+/** Kişisel verinin geri döndürülemeyen özetlerinde kullanılan anahtar. */
+export const appSecret = () => env().APP_SECRET ?? "yalnizca-gelistirme-ortami-icin-anahtar";

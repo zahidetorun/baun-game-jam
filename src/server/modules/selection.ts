@@ -10,6 +10,7 @@ import { loadSettings } from "./application-settings";
 import { audit } from "./audit";
 import { readStored } from "./files";
 import { fillFromWaitlist, freeSeats, invite, lockActiveEvent, type ApplicationRow } from "./invitations";
+import { sameStudent } from "./privacy";
 import { sendTemplate } from "./templates";
 
 export type RankedRow = {
@@ -35,7 +36,7 @@ const ranked = (eventId: string, viewerId: string) => sql`
       coalesce(s.reviews, 0) as reviews, coalesce(s.mine, false) as mine, s.base,
       cfg.config->'priorityYears' @> to_jsonb(a.class_year) as priority,
       exists (select 1 from applications p join events pe on pe.id = p.event_id
-        where p.student_no = a.student_no and p.status = 'rejected' and pe.year < e.year) as reapplicant, cfg.config
+        where ${sameStudent()} and p.status = 'rejected' and pe.year < e.year) as reapplicant, cfg.config
     from applications a join events e on e.id = a.event_id join application_settings cfg on cfg.event_id = e.id
       join departments d on d.id = a.department_id join faculties f on f.id = d.faculty_id left join scored s on s.application_id = a.id
     where a.event_id = ${eventId}
@@ -109,7 +110,7 @@ export async function getApplication(actor: Actor | null, id: string) {
     app.transcriptId ? db().select({ size: files.size }).from(files).where(eq(files.id, app.transcriptId)) : Promise.resolve([]),
   ]);
   const { rows: history } = await db().execute<{ event: string; year: number; status: ApplicationStatus }>(sql`
-    select e.name as event, e.year, a.status from applications a join events e on e.id = a.event_id where a.student_no = ${app.studentNo} and a.id <> ${id} and a.status <> 'submitted' order by e.year desc`);
+    select e.name as event, e.year, p.status from applications a join applications p on ${sameStudent()} join events e on e.id = p.event_id where a.id = ${id} and p.id <> a.id and p.status <> 'submitted' order by e.year desc`);
   const byReviewer = new Map<string, { reviewer: string; note: string; updatedAt: Date; mine: boolean; scores: Record<string, number> }>();
   for (const r of reviewRows) {
     const mine = r.reviewerId === actor!.id;
@@ -272,6 +273,6 @@ export async function exportCsv(actor: Actor | null, eventId: string) {
   const { rows } = await db().execute<RankedRow>(sql`${ranked(eventId, actor.id)} select * from ranked order by category, rank`);
   await audit(db(), { actorId: actor.id, action: "application.exported", entityType: "event", entityId: eventId, eventId, data: { count: rows.length } });
   const head = ["Kategori", "Sıra", "Ad soyad", "Öğrenci no", "E-posta", "Birim", "Bölüm", "Sınıf", "GNO", "Puan", "Öncelikli toplam", "Değerlendirme sayısı", "Tekrar başvuru", "Öğrencilik", "Durum", "Yedek sırası"];
-  const body = rows.map((r) => [CATEGORY_LABELS[r.category], r.rank, r.name, r.student_no, r.email, r.faculty, r.department, r.class_year, r.gpa, r.base, r.total, r.reviews, r.reapplicant ? "Evet" : "Hayır", CHECK_LABELS[r.student_check], APPLICATION_STATUS[r.status], r.waitlist_rank]);
+  const body = rows.map((r) => [CATEGORY_LABELS[r.category], r.rank, r.name, ...(r.student_no.startsWith("anon:") ? ["", ""] : [r.student_no, r.email]), r.faculty, r.department, r.class_year, r.gpa, r.base, r.total, r.reviews, r.reapplicant ? "Evet" : "Hayır", CHECK_LABELS[r.student_check], APPLICATION_STATUS[r.status], r.waitlist_rank]);
   return "\uFEFF" + [head, ...body].map((line) => line.map(csvCell).join(";")).join("\r\n");
 }

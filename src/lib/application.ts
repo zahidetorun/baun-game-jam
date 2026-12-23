@@ -34,6 +34,7 @@ export const configSchema = z.object({
   confirmHours: z.coerce.number("Sayı yazın.").int().min(1, "En az 1 saat.").max(336, "En fazla 14 gün."),
   autoInvite: z.boolean(),
   transcriptRetentionDays: z.coerce.number("Sayı yazın.").int().min(1).max(730, "En fazla 2 yıl."),
+  personalDataRetentionDays: z.coerce.number("Sayı yazın.").int().min(30, "En az 30 gün.").max(3650, "En fazla 10 yıl."),
 });
 export type ApplicationConfig = z.infer<typeof configSchema>;
 
@@ -41,7 +42,7 @@ export const DEFAULT_CONFIG: ApplicationConfig = {
   emailDomains: ["ogr.balikesir.edu.tr"], studentNoFromEmail: true,
   fields: { githubUrl: "optional", portfolioUrl: "optional", experience: "optional", tools: "optional", motivation: "optional" },
   questions: [], priorityYears: [2, 3], priorityBonus: 10, reapplicantBonus: 5, minReviews: 1, confirmHours: 72,
-  autoInvite: true, transcriptRetentionDays: 180,
+  autoInvite: true, transcriptRetentionDays: 180, personalDataRetentionDays: 730,
 };
 export const DEFAULT_CRITERIA = [
   { name: "Teknik yeterlilik", maxScore: 10, weight: 40 },

@@ -102,7 +102,7 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
                 {config.questions.map((q) => <Field key={q.id} name={`answers.${q.id}`} label={q.label + (q.required ? "" : " (isteğe bağlı)")} rows={q.long ? 4 : undefined} defaultValue={app?.answers[q.id] ?? ""} required={q.required} />)}
               </div>
               <div className="grid gap-4"><Review fields={{ name: "Ad soyad", phone: "Telefon", category: "Kategori", departmentId: "Bölüm", classYear: "Sınıf", gpa: "Not ortalaması", transcript: "Transkript" }} />
-                <Check name="consent" label={`Bilgilerimin yalnızca bu etkinliğin seçim sürecinde kullanılmasını ve transkriptimin sonuçlardan ${config.transcriptRetentionDays} gün sonra silinmesini kabul ediyorum.`} /></div>
+                <Check name="consent" label={`Bilgilerimin yalnızca bu etkinliğin seçim sürecinde kullanılmasını, transkriptimin sonuçlardan ${Math.min(config.transcriptRetentionDays, config.personalDataRetentionDays)} gün, başvurudaki kişisel bilgilerimin ${config.personalDataRetentionDays} gün sonra silinmesini kabul ediyorum.`} /></div>
             </Wizard>
           </ActionForm>
         )}
