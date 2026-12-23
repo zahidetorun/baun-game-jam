@@ -19,7 +19,7 @@ export default async function NewEventPage() {
           <Field label="Etkinlik adı" name="name" />
           <Field label="Sayfa adresi" name="slug" placeholder="bahar-game-jam" hint="Sayfa /etkinlik/ ile başlayan bu adreste açılır. Küçük harf, rakam ve tire." />
           <Field label="Yıl" name="year" type="number" defaultValue={new Date().getFullYear()} />
-          <Field label="Ayarları kopyala" name="copyFromId" hint="Metinler, kontenjanlar ve tema kopyalanır; tarihler ve ekip kopyalanmaz."
+          <Field label="Ayarları kopyala" name="copyFromId" hint="Metinler, SSS, kontenjanlar, kurallar, kriterler, ödüller, şablonlar, görev tarifeleri ve tema kopyalanır. Tarihler, ekip, kişiye özel ücretler ve görseller kopyalanmaz."
             options={{ "": "Kopyalama, boş başla", ...Object.fromEntries(events.map((e) => [e.id, `${e.name} ${e.year}`])) }} />
           <Submit>Taslak oluştur</Submit>
         </div>
