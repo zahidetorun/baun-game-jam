@@ -3,9 +3,10 @@ import { z } from "zod";
 import { authorize, type Actor } from "@/server/auth/permissions";
 import { db, isUniqueViolation, type Tx } from "@/server/db";
 import { events, roleAssignments, users } from "@/server/db/schema";
+import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { audit } from "./audit";
-import { emailField, revokeSessions, sendActivation } from "./auth";
+import { ACTIVATION_HOURS, emailField, issueToken, revokeSessions, sendActivation } from "./auth";
 
 const nameField = z.string().trim().min(3, "Ad ve soyadı yazın.").max(120);
 
@@ -65,6 +66,32 @@ export async function createUser(actor: Actor | null, input: unknown) {
       throw new AppError("CONFLICT", "Bu e-posta ile bir hesap var.", { email: "Bu e-posta ile bir hesap var." });
     throw error;
   }
+}
+
+/**
+ * Sunucuya erişimi olan kişinin kendi e-postasını yönetici yapması içindir; yalnızca `npm run yonetici` çağırır.
+ * Oturum istemediği için hiçbir sayfa ya da API bu işlevi kullanmamalıdır. Parola almaz, belirleme bağlantısı döndürür.
+ */
+export async function bootstrapAdmin(input: unknown) {
+  const data = z.object({ name: nameField, email: emailField }).parse(input);
+  return db().transaction(async (tx) => {
+    await tx.insert(users).values(data).onConflictDoNothing();
+    const [user] = await tx
+      .update(users)
+      .set({ isActive: true, updatedAt: new Date() })
+      .where(eq(sql`lower(${users.email})`, data.email))
+      .returning({ id: users.id });
+    await tx.insert(roleAssignments).values({ userId: user!.id, role: "admin" }).onConflictDoNothing();
+    await audit(tx, {
+      actorId: null,
+      action: "role.granted",
+      entityType: "user",
+      entityId: user!.id,
+      data: { role: "admin", kaynak: "komut satırı" },
+    });
+    const token = await issueToken(tx, user!.id, "activation", ACTIVATION_HOURS * 3600_000);
+    return `${env().APP_URL}/parola-belirle?token=${token}`;
+  });
 }
 
 /** Yönetici sayısını değiştiren işlemleri sıraya sokar; iki yönetici birbirini aynı anda kaldıramaz. */

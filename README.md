@@ -142,6 +142,12 @@ npm.cmd run games
 
 Uygulama http://localhost:3000 adresinde açılır. SMTP tanımlı değilse e-postalar gönderilmez, `.mail/` klasörüne yazılır.
 
+**5. Kendi e-postanızla girin** (isteğe bağlı). Komut, yazdığınız adresi yönetici yapar ve parolanızı belirleyeceğiniz bir bağlantı verir:
+
+```powershell
+npm.cmd run yonetici -- ad.soyad@ornek.edu.tr "Ad Soyad"
+```
+
 ### Sorun çıkarsa
 
 | Belirti | Çözüm |
@@ -151,7 +157,7 @@ Uygulama http://localhost:3000 adresinde açılır. SMTP tanımlı değilse e-po
 | E-posta gelmiyor, duyuru çıkmıyor | `worker` penceresi kapalı olabilir |
 | Oyun tarayıcıda açılmıyor | `games` ya da yüklenen oyunu açan `worker` penceresi kapalı olabilir |
 
-`db:reset`, yerel veritabanındaki **her şeyi siler** ve örnek verileri baştan kurar.
+`db:reset`, yerel veritabanındaki **her şeyi siler** ve örnek verileri baştan kurar. Kendi hesabınızı da siler; 5. adımı yeniden çalıştırın.
 
 ## Demo
 
