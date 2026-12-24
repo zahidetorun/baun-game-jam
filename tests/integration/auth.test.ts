@@ -11,7 +11,7 @@ import {
   revokeOwnSession,
   setPasswordWithToken,
 } from "@/server/modules/auth";
-import { createUser, setAdmin, setUserActive } from "@/server/modules/users";
+import { bootstrapAdmin, createUser, setAdmin, setUserActive } from "@/server/modules/users";
 import { actorWith, expectCode, makeUser, PASSWORD, resetDb, signIn } from "../helpers";
 
 beforeEach(resetDb);
@@ -67,6 +67,24 @@ describe("giriş ve oturum", () => {
     expect(await resolveSession(other.token)).toBeNull();
     expect(await resolveSession(current.token)).not.toBeNull();
     expect(await listSessions(current.actor)).toHaveLength(1);
+  });
+});
+
+describe("komut satırından yönetici", () => {
+  const tokenOf = (link: string) => new URL(link).searchParams.get("token")!;
+
+  it("yeni e-postayla hesap açar; kişi parolasını belirleyip yönetici olarak girer", async () => {
+    const link = await bootstrapAdmin({ name: "Yeni Yönetici", email: "Yeni.Yonetici@okul.test" });
+    await setPasswordWithToken({ token: tokenOf(link), password: NEW, passwordAgain: NEW });
+    const { actor } = await signIn("yeni.yonetici@okul.test", NEW);
+    expect(actor.roles).toEqual([{ role: "admin", eventId: null }]);
+  });
+  it("var olan hesabı yönetici yapar; parola, bağlantı kullanılana kadar değişmez", async () => {
+    const user = await makeUser();
+    await bootstrapAdmin({ name: "Başka Ad", email: user.email });
+    await bootstrapAdmin({ name: "Başka Ad", email: user.email });
+    const { actor } = await signIn(user.email);
+    expect(actor).toMatchObject({ id: user.id, name: user.name, roles: [{ role: "admin", eventId: null }] });
   });
 });
 

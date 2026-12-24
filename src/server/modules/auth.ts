@@ -11,7 +11,7 @@ import { audit } from "./audit";
 import { sendTemplate } from "./templates";
 
 export const SESSION_HOURS = 12;
-const ACTIVATION_HOURS = 72;
+export const ACTIVATION_HOURS = 72;
 const RESET_MINUTES = 30;
 
 export const emailField = z.string().trim().toLowerCase().pipe(z.email("Geçerli bir e-posta adresi yazın.").max(200));
@@ -130,7 +130,12 @@ export async function revokeOwnSession(actor: Actor, sessionId: string) {
   if (!done.length) throw new AppError("NOT_FOUND", "Oturum bulunamadı.");
 }
 
-async function issueToken(tx: Executor, userId: string, purpose: "activation" | "password_reset", ttlMs: number) {
+export async function issueToken(
+  tx: Executor,
+  userId: string,
+  purpose: "activation" | "password_reset",
+  ttlMs: number,
+) {
   // Yeni bağlantı, aynı amaçlı eski bağlantıları geçersiz kılar.
   await tx
     .update(oneTimeTokens)

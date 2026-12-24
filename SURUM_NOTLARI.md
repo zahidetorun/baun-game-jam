@@ -1,5 +1,8 @@
 # Sürüm notları
 
+## 1.1.4 (24 Aralık 2026)
+- `npm run yonetici` komutu: kendi e-postanızla yönetici hesabı açar, parola belirleme bağlantısı verir
+
 ## 1.1.3 (24 Aralık 2026)
 - Kod biçimi Prettier ve ESLint ile denetleniyor; uzun SQL sorguları satırlara bölündü
 - ClamAV, SMTP ve GitHub gerçek servislerle test ediliyor
