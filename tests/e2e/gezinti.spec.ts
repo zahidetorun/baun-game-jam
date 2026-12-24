@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./yardimci";
+import { signIn, wcagProblems } from "./yardimci";
 
-/** Her rol, menüsünde gördüğü her sayfayı hatasız ve taşmadan açabilmelidir. */
+/** Her rol, menüsünde gördüğü her sayfayı hatasız, taşmadan ve erişilebilirlik ihlali olmadan açabilmelidir. */
 for (const who of ["yonetici", "organizator2", "egitmen", "yardimci", "juri", "katilimci", "basvuran"]) {
   test(`${who} menüsündeki bütün sayfalar açılır`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(`${page.url()}: ${m.text()}`));
     page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
@@ -37,6 +37,7 @@ for (const who of ["yonetici", "organizator2", "egitmen", "yardimci", "juri", "k
         await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
         `${path} taşıyor`,
       ).toBeLessThanOrEqual(0);
+      errors.push(...(await wcagProblems(page)));
       queue.push(...(await links()));
       if (/(egitimler|takimlar|oyunlar|juri)$/.test(path))
         queue.push(

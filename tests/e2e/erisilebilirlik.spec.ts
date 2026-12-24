@@ -1,18 +1,9 @@
-import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { signIn } from "./yardimci";
+import { signIn, wcagProblems } from "./yardimci";
 
-const AXE = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-type Found = { id: string; nodes: { html: string }[] };
 async function problems(page: Page, path: string) {
   await page.goto(path);
-  await page.evaluate(AXE);
-  const found = await page.evaluate(() =>
-    (window as unknown as { axe: { run: (o: object) => Promise<{ violations: Found[] }> } }).axe
-      .run({ runOnly: ["wcag2a", "wcag2aa", "wcag21aa"] })
-      .then((r) => r.violations),
-  );
-  return found.map((v) => `${path} ${v.id}: ${v.nodes[0]!.html.slice(0, 160)}`);
+  return wcagProblems(page);
 }
 test.use({ bypassCSP: true, contextOptions: { reducedMotion: "reduce" } });
 for (const theme of ["dark", "light"])

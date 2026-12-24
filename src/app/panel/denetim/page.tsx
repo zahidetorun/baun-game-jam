@@ -87,7 +87,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
       {rows.length === 0 ? (
         <Empty>Henüz kayıt yok.</Empty>
       ) : (
-        <div className="sheet sheet-flush">
+        <div className="sheet sheet-flush" tabIndex={0} role="region" aria-label="Tablo">
           <table className="table">
             <thead>
               <tr>

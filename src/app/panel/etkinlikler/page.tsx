@@ -23,7 +23,7 @@ export default async function EventsPage() {
       {events.length === 0 ? (
         <Empty>Görevli olduğunuz bir etkinlik yok.</Empty>
       ) : (
-        <div className="sheet sheet-flush">
+        <div className="sheet sheet-flush" tabIndex={0} role="region" aria-label="Tablo">
           <table className="table">
             <thead>
               <tr>
