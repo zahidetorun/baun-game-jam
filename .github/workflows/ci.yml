@@ -10,6 +10,15 @@ jobs:
         env: { POSTGRES_USER: jam, POSTGRES_PASSWORD: jam, POSTGRES_DB: jam_test }
         ports: ["5432:5432"]
         options: --health-cmd "pg_isready -U jam" --health-interval 5s --health-retries 10
+      # Taklit değil, gerçek servisler: tests/integration/gercek-servisler.test.ts
+      clamav:
+        image: clamav/clamav-debian:stable
+        ports: ["3310:3310"]
+        options: --health-cmd clamdcheck.sh --health-interval 10s --health-retries 30 --health-start-period 60s
+      mailpit:
+        image: axllent/mailpit:latest
+        env: { MP_SMTP_AUTH_ACCEPT_ANY: 1, MP_SMTP_AUTH_ALLOW_INSECURE: 1 }
+        ports: ["1025:1025", "8025:8025"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +28,12 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+        env:
+          TEST_CLAMAV_HOST: 127.0.0.1:3310
+          TEST_SMTP_URL: smtp://test:test@127.0.0.1:1025
+          TEST_MAILPIT_URL: http://127.0.0.1:8025
+          TEST_GITHUB_LOGIN: ${{ github.repository_owner }}
+          GITHUB_TOKEN: ${{ github.token }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: always()
