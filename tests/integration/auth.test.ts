@@ -1,6 +1,7 @@
+import { inspect } from "node:util";
 import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { db } from "@/server/db";
+import { db, isUniqueViolation } from "@/server/db";
 import { emailOutbox, oneTimeTokens, sessions, users } from "@/server/db/schema";
 import {
   changePassword,
@@ -134,4 +135,13 @@ describe("kullanıcı yönetimi", () => {
     const [row] = await db().select().from(users).where(eq(users.id, user.id));
     expect(row!.passwordHash).toMatch(/^\$argon2id\$/);
   });
+});
+
+it("başarısız sorgunun hatası parametre değerlerini taşımaz", async () => {
+  const insert = () =>
+    db().execute(sql`insert into users (email, name) values (${"gizli.kisi@jam.test"}, ${"Gizli Kişi"})`);
+  await insert();
+  const error = await insert().catch((e: unknown) => e);
+  expect(isUniqueViolation(error)).toBe(true);
+  expect(inspect(error, { depth: 10 })).not.toMatch(/gizli|Gizli/);
 });
