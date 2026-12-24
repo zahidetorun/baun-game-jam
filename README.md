@@ -9,7 +9,9 @@
 Başvurudan arşive kadar bütün süreç tek yerde.<br>
 Balıkesir Üniversitesi, İleri İnternet Programlama dönem projesi
 
-[Özellikler](#özellikler) · [Ekranlar](#ekranlar) · [Kurulum](#kurulum) · [Testler](#testler) · [Belgeler](#belgeler)
+[![Kalite](https://github.com/zahidetorun/baun-game-jam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zahidetorun/baun-game-jam/actions/workflows/ci.yml)
+
+[Özellikler](#özellikler) · [Ekranlar](#ekranlar) · [Mimari](#mimari) · [Kurulum](#kurulum) · [Demo](#demo) · [Testler](#testler) · [Belgeler](#belgeler)
 
 <img src="docs/gorseller/kup.webp" width="900" alt="Ana sayfa: piksellerden kurulu oyun kolu, çerçeve bir küpün içinde dönüyor">
 
@@ -35,8 +37,6 @@ Karakter kendiliğinden sağa sola döner, el sallar ve gözlüğündeki ifade d
 | **Organizasyon** | Bütçe, sponsorlar, ekipman, görevler, 13 rapor (Excel, CSV, PDF) |
 | **Arşiv** | Her yıl kendi temasıyla, kişisel veri içermeden saklanır |
 
-**Teknolojiler:** Next.js, TypeScript, PostgreSQL, Drizzle ORM, Tailwind CSS, Vitest, Playwright
-
 ## Ekranlar
 
 | Ana sayfa | Karakter sahnesi |
@@ -55,50 +55,152 @@ Karakter kendiliğinden sağa sola döner, el sallar ve gözlüğündeki ifade d
 
 Görsellerdeki kişiler, oyunlar ve sponsorlar uydurmadır.
 
-## Durum
+## Mimari
 
-| Aşama | Kapsam | Durum |
+```mermaid
+flowchart LR
+  T[Tarayıcı] --> W[Uygulama<br>Next.js]
+  T --> O[Oyun sunucusu<br>ayrı adres]
+  W --> P[(PostgreSQL)]
+  W --> D[(Dosya deposu)]
+  I[İşçi] --> P
+  I --> D
+  I --> E[E-posta]
+  O -->|salt okunur| D
+```
+
+| Süreç | Komut | Görevi |
 |---|---|---|
-| 1 | Hesaplar, oturum, yetkiler, etkinlik ve tema, e-posta kuyruğu, denetim kaydı | Çalışıyor |
-| 2 | Başvuru formu, transkript, aday değerlendirme, kabul ve yedek liste | Çalışıyor |
-| 3 | Eğitim, hakediş, QR yoklama, yaratıcı girdiler | Çalışıyor |
-| 4 | Takım oluşturma, yarışma, oyun teslimi, jüri, halk oylaması | Çalışıyor |
-| 5 | Duyuru, medya, belge, bütçe, sponsor, arşiv, raporlar | Çalışıyor |
-| 6 | Kabul, yük ve yalıtım testleri; belgeler; yedekleme; canlı kurulum dosyaları | Hazır; canlı adres bekleniyor |
+| Uygulama | `npm run dev` | Sayfalar, formlar ve iş kuralları |
+| İşçi | `npm run worker` | E-postaları, duyuruları ve belgeleri hazırlar; süresi dolan davetleri kapatıp yedekleri çağırır; saklama süresi dolan verileri siler |
+| Oyun sunucusu | `npm run games` | Yüklenen oyunları ayrı bir adresten sunar; oyunlar oturum bilgilerine ulaşamaz |
+
+| Teknoloji | Neden |
+|---|---|
+| Next.js, TypeScript | Arayüz ve sunucu tek projede, uçtan uca tip güvenliği |
+| PostgreSQL | Kuralların son güvencesi: satır kilitleri, kısıtlar ve trigger'lar |
+| Drizzle ORM | TypeScript şeması, okunabilir SQL migrasyonları |
+| Zod | İstemciden gelen veri sunucuda yeniden doğrulanır |
+| Tailwind CSS | Etkinliğe göre değişen tema |
+| Vitest, Playwright | Gerçek veritabanında servis testleri, gerçek tarayıcıda uçtan uca testler |
+
+```text
+src/app              sayfalar ve sunucu eylemleri
+src/components       ortak arayüz parçaları
+src/server/modules   iş kuralları ve yetki kontrolü
+src/server/db        veritabanı şeması
+drizzle              SQL migrasyonları
+scripts              işçi, oyun sunucusu, örnek veri, yedekleme
+tests                birim, entegrasyon ve tarayıcı testleri
+deploy               canlı kurulum dosyaları
+```
+
+Veri modeli, yetki matrisi ve kararlar [mimari belgesinde](docs/mimari.md), alınan önlemler ve kalan riskler [güvenlik raporunda](docs/tehdit-analizi.md).
 
 ## Kurulum
 
-Gerekenler: Node.js 22+, Docker (veya yerel PostgreSQL 16). `nvm` kullanıyorsanız `nvm use` doğru Node sürümünü seçer.
+Gerekenler: [Git](https://git-scm.com), [Node.js 22 veya üstü](https://nodejs.org), [Docker Desktop](https://www.docker.com/products/docker-desktop/). Komutlar Windows PowerShell içindir. macOS ve Linux'ta `npm.cmd` yerine `npm`, `Copy-Item` yerine `cp` yazın.
 
-1. `npm install`
-2. `.env.example` dosyasını `.env` adıyla kopyalayın; `SEED_PASSWORD` için en az 10 karakterlik bir parola yazın.
-3. `docker compose up -d`
-4. `npm run db:migrate`
-5. `npm run db:seed`
-6. Üç ayrı terminalde: `npm run dev`, `npm run worker`, `npm run games`
+**1. Projeyi indirin**
 
-Örnek verileri baştan kurmak için `npm run db:reset` kullanın; yerel veritabanındaki **her şeyi siler**.
+```powershell
+git clone https://github.com/zahidetorun/baun-game-jam.git
+cd baun-game-jam
+npm.cmd install
+```
 
-Uygulama http://localhost:3000 adresinde açılır. SMTP tanımlı değilse e-postalar `.mail/` klasörüne yazılır.
+**2. Ayar dosyasını oluşturun**
 
-`worker` süreci e-postaları gönderir, süresi dolan davetleri kapatıp yedekleri çağırır ve saklama süresi dolan transkriptleri siler; duyuruları, hatırlatmaları ve belgeleri de zamanında oluşturur. Çalışmıyorsa bunlar bekler.
+```powershell
+Copy-Item .env.example .env
+notepad .env
+```
 
-`games` süreci, tarayıcıda oynanan oyunları ana siteden ayrı bir adreste sunar; oyun dosyaları oturum bilgilerine ulaşamaz.
+Açılan dosyada `SEED_PASSWORD=` satırına en az 10 karakterlik bir parola yazıp kaydedin. Demo hesaplarının parolası bu olur.
 
-Demo hesapları (hepsinin parolası `SEED_PASSWORD`): `yonetici`, `organizator`, `organizator2`, `egitmen`, `yardimci`, `juri`, `juri2`, `katilimci`, `basvuran`; hepsi `@jam.test` ile biter. Kişiler uydurmadır.
+**3. Veritabanını hazırlayın** (Docker Desktop açık olmalı)
 
-Başvuruyu denemek için BAÜN Game Jam sayfasında `202300000001@ogr.jam.test` yazın; bağlantı `.mail/` klasörüne düşer. Aday seçimini denemek için `organizator` ile BAÜN Mini Jam başvurularını açın.
+```powershell
+docker compose up -d
+npm.cmd run db:migrate
+npm.cmd run db:seed
+```
+
+**4. Üç süreci başlatın**, her birini ayrı bir PowerShell penceresinde:
+
+```powershell
+npm.cmd run dev
+```
+
+```powershell
+npm.cmd run worker
+```
+
+```powershell
+npm.cmd run games
+```
+
+Uygulama http://localhost:3000 adresinde açılır. SMTP tanımlı değilse e-postalar gönderilmez, `.mail/` klasörüne yazılır.
+
+### Sorun çıkarsa
+
+| Belirti | Çözüm |
+|---|---|
+| `db:migrate` veritabanına bağlanamıyor | Docker Desktop'ın açık olduğuna bakın, birkaç saniye sonra yeniden deneyin |
+| Demo hesabı "hatalı" diyor | `SEED_PASSWORD` yalnızca örnek veri kurulurken okunur. Sonradan değiştirdiyseniz `npm.cmd run db:reset` çalıştırın |
+| E-posta gelmiyor, duyuru çıkmıyor | `worker` penceresi kapalı olabilir |
+| Oyun tarayıcıda açılmıyor | `games` ya da yüklenen oyunu açan `worker` penceresi kapalı olabilir |
+
+`db:reset`, yerel veritabanındaki **her şeyi siler** ve örnek verileri baştan kurar.
+
+## Demo
+
+Bütün hesapların parolası `SEED_PASSWORD` değeridir. Kişiler uydurmadır.
+
+| Hesap | Rol |
+|---|---|
+| `yonetici@jam.test` | Sistem yöneticisi |
+| `organizator@jam.test`, `organizator2@jam.test` | Organizatör |
+| `egitmen@jam.test` | Eğitmen |
+| `yardimci@jam.test` | Yardımcı eğitmen |
+| `juri@jam.test`, `juri2@jam.test` | Jüri |
+| `katilimci@jam.test` | Katılımcı |
+| `basvuran@jam.test` | Başvuru sahibi |
+
+Örnek etkinliklerin her biri sürecin başka bir aşamasındadır:
+
+| Etkinlik | Aşama |
+|---|---|
+| BAÜN Game Jam | Başvurular açık |
+| BAÜN Mini Jam | Adaylar değerlendiriliyor |
+| BAÜN Oyun Kampı | Eğitimler sürüyor |
+| BAÜN Kış Jam | Jüri değerlendirmesi ve halk oylaması |
+| BAÜN Game Jam (geçen yıl) | Arşivde |
+
+- **Başvuru yapmak için:** BAÜN Game Jam sayfasında `202300000001@ogr.jam.test` yazın. Bağlantı `.mail/` klasörüne düşer.
+- **Aday seçmek için:** `organizator@jam.test` ile girip BAÜN Mini Jam başvurularını açın.
 
 ## Testler
 
-Testler, adı `_test` ile biten ayrı bir veritabanının **bütün verisini siler**. Önce bir kez oluşturun:
+Testler, adı `_test` ile biten ayrı bir veritabanının **bütün verisini siler**. Bu veritabanını ve test tarayıcısını bir kez kurun:
 
-`docker compose exec db createdb -U jam jam_test`
+```powershell
+docker compose exec db createdb -U jam jam_test
+npx.cmd playwright install chromium
+```
 
-- `npm test`: birim ve entegrasyon testleri (gerçek PostgreSQL üzerinde)
-- `npx playwright install chromium`, ardından `npm run test:e2e`: tarayıcı testleri
-- `npm run typecheck`: tip kontrolü
-- `npm run build && npm run test:perf`: ölçümlü yük testi
+| Komut | Ne yapar |
+|---|---|
+| `npm.cmd test` | Birim ve entegrasyon testleri, gerçek PostgreSQL üzerinde |
+| `npm.cmd run test:e2e` | Tarayıcı testleri, masaüstü ve telefon boyutunda |
+| `npm.cmd run typecheck` | Tip kontrolü |
+| `npm.cmd run build`, ardından `npm.cmd run test:perf` | Yük testi |
+
+Tip kontrolü ile birim, entegrasyon ve tarayıcı testleri, `main` dalına her gönderimde GitHub Actions'ta da çalışır. Sonuçlar [test raporunda](docs/test-raporu.md).
+
+## Canlıya alma
+
+`deploy/` klasörü; uygulamayı, işçiyi, oyun sunucusunu, veritabanını, virüs taramasını ve otomatik HTTPS'i tek komutla kurar. Adımlar, yedekleme ve geri yükleme [dağıtım belgesinde](docs/dagitim.md). Canlı adres, yayına alındığında buraya eklenecek.
 
 ## Üniversite logosu
 
@@ -115,3 +217,7 @@ Mühür `public/baun-logo.png` dosyasından gelir. Daha yüksek çözünürlükl
 - [Canlıya alma, yedekleme ve geri yükleme](docs/dagitim.md)
 - [Tasarım sistemi](docs/tasarim.md)
 - [Sürüm notları](SURUM_NOTLARI.md)
+
+## Geliştiren
+
+[Zahide Torun](https://github.com/zahidetorun), Balıkesir Üniversitesi Bilgisayar Mühendisliği
