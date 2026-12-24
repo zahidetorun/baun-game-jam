@@ -9,13 +9,23 @@ import { audit } from "./audit";
 const name = z.string().trim().min(3, "Adı yazın.").max(120);
 
 async function grouped(onlyActive: boolean) {
-  const rows = await db().select({
-    facultyId: faculties.id, faculty: faculties.name, facultyActive: faculties.isActive,
-    id: departments.id, name: departments.name, isActive: departments.isActive,
-  }).from(faculties).leftJoin(departments, eq(departments.facultyId, faculties.id))
+  const rows = await db()
+    .select({
+      facultyId: faculties.id,
+      faculty: faculties.name,
+      facultyActive: faculties.isActive,
+      id: departments.id,
+      name: departments.name,
+      isActive: departments.isActive,
+    })
+    .from(faculties)
+    .leftJoin(departments, eq(departments.facultyId, faculties.id))
     .where(onlyActive ? and(eq(faculties.isActive, true), eq(departments.isActive, true)) : undefined)
     .orderBy(asc(faculties.name), asc(departments.name));
-  const map = new Map<string, { id: string; name: string; isActive: boolean; departments: { id: string; name: string; isActive: boolean }[] }>();
+  const map = new Map<
+    string,
+    { id: string; name: string; isActive: boolean; departments: { id: string; name: string; isActive: boolean }[] }
+  >();
   for (const r of rows) {
     const f = map.get(r.facultyId) ?? { id: r.facultyId, name: r.faculty, isActive: r.facultyActive, departments: [] };
     if (r.id) f.departments.push({ id: r.id, name: r.name!, isActive: r.isActive! });
@@ -41,9 +51,16 @@ export async function addDepartment(actor: Actor | null, input: unknown) {
   const data = z.object({ facultyId: z.uuid("Birim seçin."), name }).parse(input);
   try {
     const [row] = await db().insert(departments).values(data).returning();
-    await audit(db(), { actorId: actor.id, action: "catalog.added", entityType: "department", entityId: row!.id, data });
+    await audit(db(), {
+      actorId: actor.id,
+      action: "catalog.added",
+      entityType: "department",
+      entityId: row!.id,
+      data,
+    });
   } catch (error) {
-    if (isUniqueViolation(error)) throw new AppError("CONFLICT", "Bu bölüm zaten var.", { name: "Bu bölüm zaten var." });
+    if (isUniqueViolation(error))
+      throw new AppError("CONFLICT", "Bu bölüm zaten var.", { name: "Bu bölüm zaten var." });
     throw error;
   }
 }
@@ -52,5 +69,11 @@ export async function setDepartmentActive(actor: Actor | null, id: string, isAct
   authorize(actor, "catalog.manage");
   const [row] = await db().update(departments).set({ isActive }).where(eq(departments.id, id)).returning();
   if (!row) throw new AppError("NOT_FOUND", "Bölüm bulunamadı.");
-  await audit(db(), { actorId: actor.id, action: "catalog.changed", entityType: "department", entityId: id, data: { isActive } });
+  await audit(db(), {
+    actorId: actor.id,
+    action: "catalog.changed",
+    entityType: "department",
+    entityId: id,
+    data: { isActive },
+  });
 }

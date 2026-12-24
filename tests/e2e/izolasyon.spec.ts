@@ -12,22 +12,43 @@ test("kötü niyetli HTML5 oyunu oturuma, sayfaya ve uygulamaya ulaşamaz", asyn
   await signIn(page, "organizator2");
   await page.goto("/oyun/gece-bekcisi");
   await page.getByRole("button", { name: "Tarayıcıda oyna" }).click();
-  const frame = page.locator("iframe[title='Gece Bekçisi']"), src = (await frame.getAttribute("src"))!, version = src.match(/[0-9a-f-]{36}/)![0];
+  const frame = page.locator("iframe[title='Gece Bekçisi']"),
+    src = (await frame.getAttribute("src"))!,
+    version = src.match(/[0-9a-f-]{36}/)![0];
   expect(new URL(src).host).not.toBe(new URL(baseURL!).host);
   expect(await frame.getAttribute("sandbox")).not.toContain("allow-same-origin");
   const dir = `test-results-storage/play/${version}`;
   await mkdir(dir, { recursive: true });
   await writeFile(`${dir}/kotu.html`, HOSTILE.replaceAll("APP", baseURL!));
-  await frame.evaluate((el, url) => { (el as HTMLIFrameElement).src = url; }, src.replace("index.html", "kotu.html"));
+  await frame.evaluate(
+    (el, url) => {
+      (el as HTMLIFrameElement).src = url;
+    },
+    src.replace("index.html", "kotu.html"),
+  );
   const out = page.frameLocator("iframe[title='Gece Bekçisi']").locator("#o");
   await expect(out).toContainText("koken");
-  expect(JSON.parse((await out.textContent())!)).toEqual({ cerez: "ENGEL", depo: "ENGEL", ust: "ENGEL", ustAdres: "ENGEL", yonlendir: expect.any(String), panel: "ENGEL", api: "ENGEL", koken: "null" });
+  expect(JSON.parse((await out.textContent())!)).toEqual({
+    cerez: "ENGEL",
+    depo: "ENGEL",
+    ust: "ENGEL",
+    ustAdres: "ENGEL",
+    yonlendir: expect.any(String),
+    panel: "ENGEL",
+    api: "ENGEL",
+    koken: "null",
+  });
   expect(page.url()).toContain("/oyun/gece-bekcisi");
 });
 
 test("oyun sunucusu klasör dışına çıkmaz ve oturum çerezi vermez", async ({ request }) => {
-  for (const path of ["/../../.env", "/00000000-0000-0000-0000-000000000000/../../package.json", "/%2e%2e/%2e%2e/package.json"]) {
+  for (const path of [
+    "/../../.env",
+    "/00000000-0000-0000-0000-000000000000/../../package.json",
+    "/%2e%2e/%2e%2e/package.json",
+  ]) {
     const r = await request.get(`http://127.0.0.1:3101${path}`);
-    expect(r.status()).toBe(404); expect(r.headers()["set-cookie"]).toBeUndefined();
+    expect(r.status()).toBe(404);
+    expect(r.headers()["set-cookie"]).toBeUndefined();
   }
 });

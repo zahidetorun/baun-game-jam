@@ -20,10 +20,22 @@ export async function requireActor() {
 }
 
 export async function setSessionCookie(token: string, expires: Date) {
-  (await cookies()).set(cookieName(), token, { httpOnly: true, secure: production(), sameSite: "lax", path: "/", expires });
+  (await cookies()).set(cookieName(), token, {
+    httpOnly: true,
+    secure: production(),
+    sameSite: "lax",
+    path: "/",
+    expires,
+  });
 }
 export async function clearSessionCookie() {
-  (await cookies()).set(cookieName(), "", { httpOnly: true, secure: production(), sameSite: "lax", path: "/", maxAge: 0 });
+  (await cookies()).set(cookieName(), "", {
+    httpOnly: true,
+    secure: production(),
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
 }
 
 export async function clientInfo() {

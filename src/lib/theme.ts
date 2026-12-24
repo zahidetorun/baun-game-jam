@@ -37,21 +37,29 @@ export const readableOn = (hex: string) =>
 // Renkler CSS'e yazıldığı için yalnızca #RRGGBB kabul edilir (CSS enjeksiyonuna karşı).
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Renk #RRGGBB biçiminde olmalı.");
 
-export const themeSchema = z.object({
-  background: hex,
-  ink: hex,
-  accent: hex,
-  font: z.enum(Object.keys(FONTS) as [keyof typeof FONTS, ...(keyof typeof FONTS)[]]),
-  layout: z.enum(Object.keys(LAYOUTS) as [keyof typeof LAYOUTS, ...(keyof typeof LAYOUTS)[]]),
-  showCountdown: z.boolean(),
-  showQuotas: z.boolean(),
-}).refine((t) => contrast(t.background, t.ink) >= 4.5, {
-  path: ["ink"], message: "Yazı rengi arka planda okunmuyor; daha koyu ya da daha açık bir renk seçin.",
-});
+export const themeSchema = z
+  .object({
+    background: hex,
+    ink: hex,
+    accent: hex,
+    font: z.enum(Object.keys(FONTS) as [keyof typeof FONTS, ...(keyof typeof FONTS)[]]),
+    layout: z.enum(Object.keys(LAYOUTS) as [keyof typeof LAYOUTS, ...(keyof typeof LAYOUTS)[]]),
+    showCountdown: z.boolean(),
+    showQuotas: z.boolean(),
+  })
+  .refine((t) => contrast(t.background, t.ink) >= 4.5, {
+    path: ["ink"],
+    message: "Yazı rengi arka planda okunmuyor; daha koyu ya da daha açık bir renk seçin.",
+  });
 
 export type EventTheme = z.infer<typeof themeSchema>;
 
 export const DEFAULT_THEME: EventTheme = {
-  background: "#0B0D16", ink: "#F8FAFC", accent: "#C8FA2C",
-  font: "archivo", layout: "map", showCountdown: true, showQuotas: true,
+  background: "#0B0D16",
+  ink: "#F8FAFC",
+  accent: "#C8FA2C",
+  font: "archivo",
+  layout: "map",
+  showCountdown: true,
+  showQuotas: true,
 };

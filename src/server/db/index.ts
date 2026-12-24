@@ -12,7 +12,8 @@ const holder = globalThis as unknown as { __db?: Database };
 
 export function db(): Database {
   return (holder.__db ??= drizzle(new Pool({ connectionString: env().DATABASE_URL, max: 10 }), {
-    schema, casing: "snake_case",
+    schema,
+    casing: "snake_case",
   }));
 }
 

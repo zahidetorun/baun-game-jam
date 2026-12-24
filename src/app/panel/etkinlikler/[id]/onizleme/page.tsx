@@ -11,7 +11,12 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const event = await orNotFound(getManagedEvent(await requireActor(), id));
   return (
     <div className="grid gap-4">
-      <p>Kaydedilmiş bilgilerin ön izlemesi. <Link className="link" href={`/panel/etkinlikler/${id}`}>Düzenlemeye dön</Link></p>
+      <p>
+        Kaydedilmiş bilgilerin ön izlemesi.{" "}
+        <Link className="link" href={`/panel/etkinlikler/${id}`}>
+          Düzenlemeye dön
+        </Link>
+      </p>
       <EventPage event={event} data={await eventPageData(event)} />
     </div>
   );

@@ -21,5 +21,9 @@ export async function act(work: (actor: Actor) => Promise<string | void>, allowT
     return message;
   });
 }
-export const text = (d: FormData, k: string) => { const v = d.get(k); return typeof v === "string" ? v : ""; };
-export const list = (d: FormData, k: string) => d.getAll(k).filter((v): v is string => typeof v === "string" && v !== "");
+export const text = (d: FormData, k: string) => {
+  const v = d.get(k);
+  return typeof v === "string" ? v : "";
+};
+export const list = (d: FormData, k: string) =>
+  d.getAll(k).filter((v): v is string => typeof v === "string" && v !== "");

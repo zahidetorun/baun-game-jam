@@ -2,13 +2,24 @@ import { eq, sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
 import { emailOutbox, oneTimeTokens, sessions, users } from "@/server/db/schema";
-import { changePassword, listSessions, requestPasswordReset, resolveSession, revokeOwnSession, setPasswordWithToken } from "@/server/modules/auth";
+import {
+  changePassword,
+  listSessions,
+  requestPasswordReset,
+  resolveSession,
+  revokeOwnSession,
+  setPasswordWithToken,
+} from "@/server/modules/auth";
 import { createUser, setAdmin, setUserActive } from "@/server/modules/users";
 import { actorWith, expectCode, makeUser, PASSWORD, resetDb, signIn } from "../helpers";
 
 beforeEach(resetDb);
 const tokenFromMail = async () => {
-  const [mail] = await db().select().from(emailOutbox).orderBy(sql`created_at desc`).limit(1);
+  const [mail] = await db()
+    .select()
+    .from(emailOutbox)
+    .orderBy(sql`created_at desc`)
+    .limit(1);
   return mail!.body!.match(/token=(\S+)/)![1]!;
 };
 const NEW = "bambaska-bir-parola-9";
@@ -36,7 +47,9 @@ describe("giriş ve oturum", () => {
   });
   it("süresi dolan oturumu reddeder", async () => {
     const { token } = await signIn((await makeUser()).email);
-    await db().update(sessions).set({ expiresAt: new Date(Date.now() - 1000) });
+    await db()
+      .update(sessions)
+      .set({ expiresAt: new Date(Date.now() - 1000) });
     expect(await resolveSession(token)).toBeNull();
   });
   it("başkasının oturumu kapatılamaz", async () => {
@@ -47,7 +60,8 @@ describe("giriş ve oturum", () => {
   });
   it("parola değişince diğer oturumlar kapanır, bu oturum sürer", async () => {
     const user = await makeUser();
-    const other = await signIn(user.email), current = await signIn(user.email);
+    const other = await signIn(user.email),
+      current = await signIn(user.email);
     await changePassword(current.actor, { current: PASSWORD, password: NEW, passwordAgain: NEW });
     expect(await resolveSession(other.token)).toBeNull();
     expect(await resolveSession(current.token)).not.toBeNull();
@@ -73,8 +87,13 @@ describe("tek kullanımlık bağlantılar", () => {
   it("süresi dolan bağlantı reddedilir", async () => {
     const user = await makeUser();
     await requestPasswordReset({ email: user.email }, null);
-    await db().update(oneTimeTokens).set({ expiresAt: new Date(Date.now() - 1000) });
-    await expectCode(setPasswordWithToken({ token: await tokenFromMail(), password: NEW, passwordAgain: NEW }), "INVALID");
+    await db()
+      .update(oneTimeTokens)
+      .set({ expiresAt: new Date(Date.now() - 1000) });
+    await expectCode(
+      setPasswordWithToken({ token: await tokenFromMail(), password: NEW, passwordAgain: NEW }),
+      "INVALID",
+    );
   });
   it("olmayan hesap için sessizce biter ve e-posta üretmez", async () => {
     await requestPasswordReset({ email: "yok@jam.test" }, null);
@@ -83,7 +102,8 @@ describe("tek kullanımlık bağlantılar", () => {
 });
 
 describe("kullanıcı yönetimi", () => {
-  it("yönetici olmayan hesap açamaz", async () => expectCode(createUser(await actorWith(), { name: "Deneme", email: "x@jam.test" }), "FORBIDDEN"));
+  it("yönetici olmayan hesap açamaz", async () =>
+    expectCode(createUser(await actorWith(), { name: "Deneme", email: "x@jam.test" }), "FORBIDDEN"));
   it("eş zamanlı iki kayıttan biri veritabanınca reddedilir", async () => {
     const admin = await actorWith(["admin", null]);
     const add = (email: string) => createUser(admin, { name: "Aynı Kişi", email });
@@ -92,13 +112,15 @@ describe("kullanıcı yönetimi", () => {
   });
   it("kapatılan hesabın açık oturumu düşer", async () => {
     const admin = await actorWith(["admin", null]);
-    const user = await makeUser(), session = await signIn(user.email);
+    const user = await makeUser(),
+      session = await signIn(user.email);
     await setUserActive(admin, user.id, false);
     expect(await resolveSession(session.token)).toBeNull();
     await expectCode(signIn(user.email), "INVALID");
   });
   it("iki yönetici aynı anda birbirini kaldıramaz", async () => {
-    const a = await actorWith(["admin", null]), b = await actorWith(["admin", null]);
+    const a = await actorWith(["admin", null]),
+      b = await actorWith(["admin", null]);
     const results = await Promise.allSettled([setAdmin(a, b.id, false), setAdmin(b, a.id, false)]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
   });

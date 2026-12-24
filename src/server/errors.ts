@@ -2,7 +2,11 @@ export type ErrorCode = "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "CONFLIC
 
 /** Kullanıcıya gösterilmesi güvenli hata. Diğer bütün hatalar genel bir iletiye çevrilir. */
 export class AppError extends Error {
-  constructor(readonly code: ErrorCode, message: string, readonly fields: Record<string, string> = {}) {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    readonly fields: Record<string, string> = {},
+  ) {
     super(message);
   }
 }
