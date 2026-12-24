@@ -1,6 +1,6 @@
 # Tehdit analizi ve güvenlik raporu
 
-Başvuru kaynakları: OWASP ASVS başlıkları ve OWASP Cheat Sheet Series. Bu belge projenin kendi incelemesidir; bağımsız sızma testi yapılmamıştır.
+Başvuru kaynakları: OWASP ASVS başlıkları ve OWASP Cheat Sheet Series. Bu belge projenin kendi incelemesidir. Uygulama OWASP ZAP ile tarandı ([sonuçlar](test-raporu.md#güvenlik-taraması)); bağımsız bir uzman sızma testi yapmamıştır.
 
 ## Korunanlar
 
@@ -32,7 +32,7 @@ flowchart LR
 | Kurcalama | Onaylı puanı, hakedişi veya arşivi değiştirme | Servis kuralı ve veritabanı trigger'ı birlikte | `jam`, `camp`, `events` |
 | Kurcalama | SQL enjeksiyonu | Bütün değerler parametredir; birleştirilmiş SQL yok | `selection.test.ts` |
 | İnkâr | "Ben onaylamadım" | Kritik işlemler, değiştirilemeyen denetim kaydında | `auth.test.ts` |
-| Bilgi sızması | Kimliği değiştirip başkasının kaydını açma (IDOR) | Yetki, adresteki değil satırdaki etkinliğe göre verilir; yetkisiz istek 404 alır | bütün servis testleri |
+| Bilgi sızması | Kimliği değiştirip başkasının kaydını açma (IDOR) | Yetki, adresteki değil satırdaki etkinliğe göre verilir; yetkisiz istek 404 alır | `yetki.spec.ts`, bütün servis testleri |
 | Bilgi sızması | Gizlenen fotoğrafın adresini kullanma | Dosya yetkisi her istekte; gizlenince dosya da kapanır | `topluluk.spec.ts` |
 | Bilgi sızması | Arşivden kişisel bilgi toplama | Genel sorgular bu sütunları hiç seçmez | `topluluk.spec.ts` |
 | Hizmet engelleme | Büyük dosya, zip bombası, sık istek | Boyut ve kota sınırı, açılmış boyut ve dosya sayısı sınırı, istek sınırı | `community`, `jam` |
@@ -46,7 +46,7 @@ flowchart LR
 |---|---|
 | Parola ve oturum | Karşılanıyor. İki adımlı giriş yok. |
 | Erişim denetimi | Karşılanıyor: rol + etkinlik + kaynak sahipliği, sunucuda. |
-| Girdi doğrulama, çıktı kodlama | Karşılanıyor. `style-src` satır içi stile izin verir (tema değişkenleri). |
+| Girdi doğrulama, çıktı kodlama | Karşılanıyor. CSP yalnızca `style` özniteliğinde satır içi stile izin verir (tema değişkenleri). |
 | Dosya yükleme | İçerik imzası, yeniden kodlama, rastgele ad, isteğe bağlı ClamAV. |
 | Kayıt ve hata | İletiler teknik ayrıntı vermez; kayıtlara parola, jeton ve sorgu değerleri yazılmaz. |
 | İletişim | HTTPS ve HSTS; sertifika Caddy'den. |
@@ -58,6 +58,6 @@ Transkriptler, etkinlik ayarındaki süre dolunca silinir. Başvurudaki ad, öğ
 
 ## Kalan riskler
 
-- Gerçek ClamAV, SMTP ve GitHub ile yapılan bir deneme henüz yoktur; taklit sunucularla sınandı.
+- Gerçek ClamAV ve bir SMTP test sunucusuyla denendi; gerçek bir e-posta sağlayıcısıyla gönderim canlı kurulumda denenecektir.
 - Uygulama tek sunucuda çalışır; ağ düzeyinde saldırı koruması barındırma sağlayıcısına bağlıdır.
 - Yedekler şifrelenmez; erişimi kısıtlı bir yerde tutulmalıdır.

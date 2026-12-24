@@ -194,6 +194,7 @@ npx.cmd playwright install chromium
 | `npm.cmd test` | Birim ve entegrasyon testleri, gerçek PostgreSQL üzerinde |
 | `npm.cmd run test:e2e` | Tarayıcı testleri, masaüstü ve telefon boyutunda |
 | `npm.cmd run typecheck` | Tip kontrolü |
+| `npm.cmd run lint` | Kod kuralları ve biçim kontrolü |
 | `npm.cmd run build`, ardından `npm.cmd run test:perf` | Yük testi |
 
 Tip kontrolü ile birim, entegrasyon ve tarayıcı testleri, `main` dalına her gönderimde GitHub Actions'ta da çalışır. Sonuçlar [test raporunda](docs/test-raporu.md).

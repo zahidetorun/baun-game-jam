@@ -277,12 +277,11 @@ Başvuru sahibi yalnızca kendi başvurusunu görür. Bir kişi birden çok role
 ## Bilinen sınırlılıklar
 
 - `APP_SECRET` değişirse kişisel bilgisi silinmiş eski başvurular aynı öğrencinin yeni başvurusuyla eşleşmez.
-- CSP'de `style-src 'unsafe-inline'` açıktır; temalar satır içi CSS değişkeni kullanır. Renkler bu yüzden yalnızca `#RRGGBB` kabul eder.
+- CSP'de `style-src-attr 'unsafe-inline'` açıktır; temalar `style` özniteliğinde CSS değişkeni kullanır. Renkler bu yüzden yalnızca `#RRGGBB` kabul eder.
 - `TRUST_PROXY=0` iken IP bazlı sınır çalışmaz, yalnızca hesap bazlı sınır çalışır. Canlıda vekil arkasında `1` yapılmalıdır.
 - Gönderilmeyi bekleyen e-postanın gövdesi (bağlantı dahil) veritabanında durur; gönderilince silinir.
 - E-posta en az bir kez gönderilir: işçi gönderimden hemen sonra çökerse aynı e-posta yinelenebilir.
-- Sıkıştırılmış nesne içine gizlenmiş PDF betiklerini imza taraması yakalamaz; canlıda `CLAMAV_HOST` tanımlanmalıdır. Gerçek clamd ile denenmedi, protokol taklit sunucuyla test edildi.
-- GitHub özeti sahte yanıtlarla test edildi; gerçek API ile henüz denenmedi.
+- Sıkıştırılmış nesne içine gizlenmiş PDF betiklerini imza taraması yakalamaz; canlıda `CLAMAV_HOST` tanımlanmalıdır.
 - Seçim ön izlemesi sıralamayı, kendi puanını henüz vermemiş organizatöre de gösterir.
 - `npm audit`, yalnızca geliştirmede kullanılan `drizzle-kit` altındaki eski `esbuild` için orta düzey uyarı verir; üretim bağımlılıklarında uyarı yoktur.
 - İşlem önbelleği süreç içindedir; uygulama birden çok kopya çalışırsa diğer kopyalar değişikliği en geç 10 saniyede görür.
