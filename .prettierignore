@@ -1,0 +1,14 @@
+node_modules
+.next
+drizzle
+public
+tasarim
+docs
+*.md
+package-lock.json
+playwright-report
+test-results
+test-results-storage
+storage
+deploy
+next-env.d.ts

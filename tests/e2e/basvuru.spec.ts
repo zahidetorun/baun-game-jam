@@ -5,11 +5,25 @@ import { samplePdf } from "../../src/lib/sample-pdf";
 const sqlOne = async (query: string, values: unknown[]) => {
   const client = new Client(process.env.TEST_DATABASE_URL ?? "postgres://jam:jam@localhost:5432/jam_test");
   await client.connect();
-  try { return (await client.query(query, values)).rows[0]; } finally { await client.end(); }
+  try {
+    return (await client.query(query, values)).rows[0];
+  } finally {
+    await client.end();
+  }
 };
 async function linkFor(email: string) {
   let body: string | undefined;
-  await expect.poll(async () => (body = (await sqlOne("select body from email_outbox where recipient = $1 and subject like '%bağlantınız' order by created_at desc limit 1", [email]))?.body)).toBeTruthy();
+  await expect
+    .poll(
+      async () =>
+        (body = (
+          await sqlOne(
+            "select body from email_outbox where recipient = $1 and subject like '%bağlantınız' order by created_at desc limit 1",
+            [email],
+          )
+        )?.body),
+    )
+    .toBeTruthy();
   return body!.match(/http\S+/)![0];
 }
 async function signIn(page: Page, who: string) {
@@ -43,8 +57,11 @@ test("aday bağlantıyla başvurur, hatada yazdıkları kalır, 9,9 MB transkrip
   await page.getByLabel("Fakülte ve bölüm").selectOption({ label: "Bilgisayar Mühendisliği" });
   await page.getByLabel("Sınıf").selectOption("2");
   await page.getByLabel(/Genel not/).fill("3,10");
-  await page.getByLabel("Transkript", { exact: true }).setInputFiles({ name: "t.pdf", mimeType: "application/pdf", buffer: Buffer.from("<script>alert(1)</script>") });
-  await next.click(); await next.click();
+  await page
+    .getByLabel("Transkript", { exact: true })
+    .setInputFiles({ name: "t.pdf", mimeType: "application/pdf", buffer: Buffer.from("<script>alert(1)</script>") });
+  await next.click();
+  await next.click();
   await expect(page.getByRole("definition").filter({ hasText: "Bilgisayar Mühendisliği" })).toBeVisible();
   await page.getByLabel(/kabul ediyorum/).check();
   await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
@@ -52,21 +69,37 @@ test("aday bağlantıyla başvurur, hatada yazdıkları kalır, 9,9 MB transkrip
   await expect(page.getByText("Telefonu 05xx xxx xx xx biçiminde yazın.")).toBeVisible();
   await expect(page.getByLabel("Ad soyad")).toHaveValue("Deneme Aday");
   await page.getByLabel("Telefon").fill("0555 111 22 33");
-  await next.click(); await next.click(); await next.click();
+  await next.click();
+  await next.click();
+  await next.click();
   await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
   await expect(page.getByText("Transkript geçerli bir PDF dosyası olmalı.").first()).toBeVisible();
 
-  const body = samplePdf("Transkript"), big = Buffer.concat([body.subarray(0, 9), Buffer.from(`%${" ".repeat(9.9 * 1024 * 1024 - body.length)}\n`), body.subarray(9)]);
-  await page.getByLabel("Transkript", { exact: true }).setInputFiles({ name: "transkript.pdf", mimeType: "application/pdf", buffer: big });
-  await next.click(); await next.click();
+  const body = samplePdf("Transkript"),
+    big = Buffer.concat([
+      body.subarray(0, 9),
+      Buffer.from(`%${" ".repeat(9.9 * 1024 * 1024 - body.length)}\n`),
+      body.subarray(9),
+    ]);
+  await page
+    .getByLabel("Transkript", { exact: true })
+    .setInputFiles({ name: "transkript.pdf", mimeType: "application/pdf", buffer: big });
+  await next.click();
+  await next.click();
   await page.getByRole("button", { name: "Başvuruyu gönder" }).click();
   await expect(page.getByRole("heading", { name: "Değerlendiriliyor" })).toBeVisible();
-  const row = await sqlOne("select a.student_no, f.size from applications a join files f on f.id = a.transcript_id where a.email = $1", [email]);
+  const row = await sqlOne(
+    "select a.student_no, f.size from applications a join files f on f.id = a.transcript_id where a.email = $1",
+    [email],
+  );
   expect(row).toEqual({ student_no: email.split("@")[0], size: big.length });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
-test("organizatör kontrolü tamamlar, listeleri uygular; transkript yetkisize kapalıdır", async ({ page, browser }, info) => {
+test("organizatör kontrolü tamamlar, listeleri uygular; transkript yetkisize kapalıdır", async ({
+  page,
+  browser,
+}, info) => {
   test.skip(info.project.name === "mobil", "Durumu değiştirdiği için bir kez çalışır.");
   await signIn(page, "organizator");
   await page.getByRole("link", { name: /BAÜN Mini Jam/ }).click();

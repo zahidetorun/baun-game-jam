@@ -3,20 +3,29 @@ import sharp from "sharp";
 import { signIn } from "./yardimci";
 
 test("katılımcı fotoğraf paylaşır, organizatör gizler, dosya adresi de kapanır", async ({ page, browser }) => {
-  const photo = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#5685FF" } }).png().toBuffer();
+  const photo = await sharp({ create: { width: 800, height: 600, channels: 3, background: "#5685FF" } })
+    .png()
+    .toBuffer();
   await signIn(page, "katilimci");
   await page.goto("/panel/etkinlikler");
-  await page.getByRole("main").getByRole("link", { name: /Oyun Kampı/ }).first().click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Oyun Kampı/ })
+    .first()
+    .click();
   await page.waitForURL(/etkinlikler\/[0-9a-f-]{36}$/);
   await page.goto(`${page.url()}/medya`);
   await page.getByText("Fotoğraf veya video paylaş", { exact: true }).click();
-  await page.getByLabel("Fotoğraf", { exact: true }).setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
+  await page
+    .getByLabel("Fotoğraf", { exact: true })
+    .setInputFiles({ name: "foto.png", mimeType: "image/png", buffer: photo });
   await expect(page.getByText(/foto.png yüklendi/)).toBeVisible();
   await page.getByLabel("Açıklama").fill("Deneme karesi");
   await page.getByLabel("Kimler görebilir").selectOption("public");
   await page.getByRole("button", { name: "Paylaş", exact: true }).click();
   await expect(page).toHaveURL(/medya\/[0-9a-f-]{36}$/);
-  const post = page.url(), src = (await page.getByRole("img", { name: "Deneme karesi" }).getAttribute("src"))!;
+  const post = page.url(),
+    src = (await page.getByRole("img", { name: "Deneme karesi" }).getAttribute("src"))!;
 
   const guest = await (await browser.newContext()).newPage();
   expect((await guest.request.get(src)).status()).toBe(200);
@@ -50,12 +59,21 @@ test("belge doğrulanır, sahibi PDF'i indirir, başkası indiremez", async ({ p
 test("rapor üç biçimde iner, yetkisiz rol rapora ulaşamaz", async ({ page, browser }) => {
   await signIn(page, "organizator2");
   await page.goto("/panel/etkinlikler");
-  await page.getByRole("main").getByRole("link", { name: /Oyun Kampı/ }).first().click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /Oyun Kampı/ })
+    .first()
+    .click();
   await page.waitForURL(/etkinlikler\/[0-9a-f-]{36}$/);
   const base = new URL(page.url()).pathname;
-  for (const [format, type] of [["xlsx", "spreadsheetml"], ["csv", "text/csv"], ["pdf", "application/pdf"]]) {
+  for (const [format, type] of [
+    ["xlsx", "spreadsheetml"],
+    ["csv", "text/csv"],
+    ["pdf", "application/pdf"],
+  ]) {
     const r = await page.request.get(`${base}/rapor?tur=devam&bicim=${format}`);
-    expect(r.status()).toBe(200); expect(r.headers()["content-type"]).toContain(type);
+    expect(r.status()).toBe(200);
+    expect(r.headers()["content-type"]).toContain(type);
   }
   const other = await (await browser.newContext()).newPage();
   await signIn(other, "egitmen");

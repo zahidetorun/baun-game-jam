@@ -2,7 +2,11 @@ import type { Role } from "@/lib/roles";
 import { AppError } from "@/server/errors";
 
 export type Actor = {
-  id: string; email: string; name: string; mustChangePassword: boolean; sessionId: string;
+  id: string;
+  email: string;
+  name: string;
+  mustChangePassword: boolean;
+  sessionId: string;
   roles: { role: Role; eventId: string | null }[];
 };
 

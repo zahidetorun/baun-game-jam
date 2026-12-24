@@ -20,12 +20,25 @@ export async function saveSection(actor: Actor | null, eventId: string, section:
     if (!event || event.status === "archived") throw new AppError("CONFLICT", "Arşivlenen etkinlik değiştirilemez.");
     const current = await loadEventSettings(tx, eventId);
     const config = { ...current, [section]: value };
-    await tx.insert(eventSettings).values({ eventId, config }).onConflictDoUpdate({ target: eventSettings.eventId, set: { config, updatedAt: new Date() } });
-    await audit(tx, { actorId: actor.id, action: "event.settings_changed", entityType: "event", entityId: eventId, eventId, data: { section, from: current[section], to: value } });
+    await tx
+      .insert(eventSettings)
+      .values({ eventId, config })
+      .onConflictDoUpdate({ target: eventSettings.eventId, set: { config, updatedAt: new Date() } });
+    await audit(tx, {
+      actorId: actor.id,
+      action: "event.settings_changed",
+      entityType: "event",
+      entityId: eventId,
+      eventId,
+      data: { section, from: current[section], to: value },
+    });
   });
 }
 /** Tarihler etkinliğe özeldir; kopyada boş kalır. */
 export async function copySettings(tx: Executor, eventId: string, fromId: string) {
   const s = await loadEventSettings(tx, fromId);
-  await tx.insert(eventSettings).values({ eventId, config: { ...s, creative: { ...s.creative, deadline: null }, voting: { ...s.voting, start: null, end: null } } });
+  await tx.insert(eventSettings).values({
+    eventId,
+    config: { ...s, creative: { ...s.creative, deadline: null }, voting: { ...s.voting, start: null, end: null } },
+  });
 }

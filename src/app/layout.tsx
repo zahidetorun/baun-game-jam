@@ -22,32 +22,91 @@ export const metadata: Metadata = {
   title: { default: "BAÜN Game Jam", template: "%s | BAÜN Game Jam" },
   description: "Balıkesir Üniversitesi oyun geliştirme kampları ve Game Jam etkinlikleri.",
 };
-const LINKS = [["/#etkinlikler", "Etkinlikler"], ["/oyunlar", "Oyunlar"], ["/medya", "Fotoğraflar"], ["/arsiv", "Arşiv"]] as const;
+const LINKS = [
+  ["/#etkinlikler", "Etkinlikler"],
+  ["/oyunlar", "Oyunlar"],
+  ["/medya", "Fotoğraflar"],
+  ["/arsiv", "Arşiv"],
+] as const;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const light = (await cookies()).get("tema")?.value === "light", actor = await getActor();
-  const account = actor ? <Link href="/panel" className="btn btn-plain px-3.5! sm:px-5!">Panele git</Link> : <Link href="/giris" className="btn btn-plain px-3.5! sm:px-5!">Giriş yap</Link>;
+  const light = (await cookies()).get("tema")?.value === "light",
+    actor = await getActor();
+  const account = actor ? (
+    <Link href="/panel" className="btn btn-plain px-3.5! sm:px-5!">
+      Panele git
+    </Link>
+  ) : (
+    <Link href="/giris" className="btn btn-plain px-3.5! sm:px-5!">
+      Giriş yap
+    </Link>
+  );
   return (
     <html lang="tr" data-theme={light ? "light" : "dark"}>
       <body className="min-h-dvh flex flex-col">
-        <Suspense><NavProgress /></Suspense>
-        <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">İçeriğe geç</a>
+        <Suspense>
+          <NavProgress />
+        </Suspense>
+        <a href="#icerik" className="sr-only focus:not-sr-only focus:p-3">
+          İçeriğe geç
+        </a>
         <HideInPanel>
           <header className="sticky top-0 z-20 px-3 pt-3">
             <div className="glass max-w-[72rem] mx-auto rounded-full flex items-center gap-1 sm:gap-2 h-16 pl-2.5 pr-2 sm:pr-2.5">
-              <Link href="/" className="mr-auto flex items-center min-h-11"><Brand /></Link>
-              <nav aria-label="Ana menü" className="hidden md:flex items-center gap-1 mr-3">{LINKS.map(([href, label]) => <Link key={href} href={href} className="px-3 min-h-11 inline-flex items-center rounded-lg font-medium text-muted hover:text-ink">{label}</Link>)}</nav>
-              <div className="hidden md:block"><ThemeToggle light={light} /></div>{account}
-              <div className="md:hidden"><Drawer label="Menü"><nav aria-label="Site menüsü" className="grid gap-1 mt-2">{LINKS.map(([href, label]) => <Link key={href} href={href} className="side-link text-base!">{label}</Link>)}<div className="pt-3 mt-3 border-t border-line"><ThemeToggle light={light} /></div></nav></Drawer></div>
+              <Link href="/" className="mr-auto flex items-center min-h-11">
+                <Brand />
+              </Link>
+              <nav aria-label="Ana menü" className="hidden md:flex items-center gap-1 mr-3">
+                {LINKS.map(([href, label]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="px-3 min-h-11 inline-flex items-center rounded-lg font-medium text-muted hover:text-ink"
+                  >
+                    {label}
+                  </Link>
+                ))}
+              </nav>
+              <div className="hidden md:block">
+                <ThemeToggle light={light} />
+              </div>
+              {account}
+              <div className="md:hidden">
+                <Drawer label="Menü">
+                  <nav aria-label="Site menüsü" className="grid gap-1 mt-2">
+                    {LINKS.map(([href, label]) => (
+                      <Link key={href} href={href} className="side-link text-base!">
+                        {label}
+                      </Link>
+                    ))}
+                    <div className="pt-3 mt-3 border-t border-line">
+                      <ThemeToggle light={light} />
+                    </div>
+                  </nav>
+                </Drawer>
+              </div>
             </div>
           </header>
         </HideInPanel>
-        <main id="icerik" className="flex-1 flex flex-col">{children}</main>
+        <main id="icerik" className="flex-1 flex flex-col">
+          {children}
+        </main>
         <HideInPanel>
           <footer className="border-t border-line">
             <div className="wrap py-10 grid gap-8 md:grid-cols-[1fr_auto] md:items-center">
-              <div className="flex flex-wrap items-center gap-5"><Brand size="lg" /><p className="text-sm text-muted max-w-[46ch]">Oyun geliştirme kampları ve Game Jam etkinlikleri. İleri İnternet Programlama dönem projesi.</p></div>
-              <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5">{LINKS.map(([href, label]) => <Link key={href} href={href} className="py-2 text-sm font-medium text-muted hover:text-ink">{label}</Link>)}</nav>
+              <div className="flex flex-wrap items-center gap-5">
+                <Brand size="lg" />
+                <p className="text-sm text-muted max-w-[46ch]">
+                  Oyun geliştirme kampları ve Game Jam etkinlikleri. İleri İnternet Programlama dönem projesi.
+                </p>
+              </div>
+              <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5">
+                {LINKS.map(([href, label]) => (
+                  <Link key={href} href={href} className="py-2 text-sm font-medium text-muted hover:text-ink">
+                    {label}
+                  </Link>
+                ))}
+              </nav>
             </div>
           </footer>
           <CursorTrail />

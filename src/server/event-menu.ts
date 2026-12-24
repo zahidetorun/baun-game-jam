@@ -3,7 +3,8 @@ import { can, type Actor } from "@/server/auth/permissions";
 
 /** Etkinlik içi menü; yalnızca kişinin yetkisi olan bölümleri gösterir. Yetki yine serviste denetlenir. */
 export function eventMenu(actor: Actor, eventId: string): NavItem[] {
-  const has = (...roles: string[]) => actor.roles.some((r) => r.role === "admin" || (r.eventId === eventId && roles.includes(r.role)));
+  const has = (...roles: string[]) =>
+    actor.roles.some((r) => r.role === "admin" || (r.eventId === eventId && roles.includes(r.role)));
   const items: [boolean, NavItem][] = [
     [true, { href: "", label: "Etkinlik", icon: "calendar" }],
     [can(actor, "application.review", eventId), { href: "/basvurular", label: "Başvurular", icon: "clipboard" }],
@@ -21,7 +22,10 @@ export function eventMenu(actor: Actor, eventId: string): NavItem[] {
     [can(actor, "budget.manage", eventId), { href: "/organizasyon", label: "Organizasyon", icon: "box" }],
     [can(actor, "report.view", eventId), { href: "/raporlar", label: "Raporlar", icon: "chart" }],
     [can(actor, "event.update", eventId), { href: "/icerik", label: "Sayfa içeriği", icon: "form" }],
-    [can(actor, "application.configure", eventId), { href: "/basvuru-ayarlari", label: "Başvuru ayarları", icon: "sliders" }],
+    [
+      can(actor, "application.configure", eventId),
+      { href: "/basvuru-ayarlari", label: "Başvuru ayarları", icon: "sliders" },
+    ],
     [can(actor, "event.update", eventId), { href: "/kurallar", label: "Kurallar", icon: "sliders" }],
   ];
   return items.filter(([show]) => show).map(([, item]) => item);

@@ -26,6 +26,6 @@ Her maddenin nerede karşılandığı. `…` = `/panel/etkinlikler/{etkinlik}`.
 | 20 Yapılandırma | `…/kurallar`, `…/basvuru-ayarlari`, `…/juri`, `…/hakedis` | Kurallar panelden değişir |
 | 21 Mimari | [mimari.md](mimari.md) | |
 | 22–24 Güvenlik | [tehdit-analizi.md](tehdit-analizi.md) | Transkript ve kişisel bilgi için ayrı saklama süreleri |
-| 25 UI, performans, test | [tasarim.md](tasarim.md), [test-raporu.md](test-raporu.md) | İki temada WCAG 2.1 AA otomatik taraması |
+| 25 UI, performans, test | [tasarim.md](tasarim.md), [test-raporu.md](test-raporu.md) | Bütün rollerin sayfalarında WCAG 2.1 AA otomatik taraması |
 | 26 Kabul testleri | [kabul-testleri.md](kabul-testleri.md) | |
 | 27 Git ve canlı | [dagitim.md](dagitim.md), [sürüm notları](../SURUM_NOTLARI.md) | **Canlı adres bekleniyor** |

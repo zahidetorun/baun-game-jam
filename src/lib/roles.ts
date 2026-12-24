@@ -2,8 +2,13 @@ export const ROLES = ["admin", "organizer", "instructor", "assistant", "jury", "
 export type Role = (typeof ROLES)[number];
 
 export const ROLE_LABELS: Record<Role, string> = {
-  admin: "Sistem yöneticisi", organizer: "Organizatör", instructor: "Eğitmen", assistant: "Yardımcı eğitmen",
-  jury: "Jüri", participant: "Katılımcı", applicant: "Başvuru sahibi",
+  admin: "Sistem yöneticisi",
+  organizer: "Organizatör",
+  instructor: "Eğitmen",
+  assistant: "Yardımcı eğitmen",
+  jury: "Jüri",
+  participant: "Katılımcı",
+  applicant: "Başvuru sahibi",
 };
 /** Elle atanabilen ekip rolleri. Katılımcı ve başvuru sahibi, başvuru sürecinin sonucudur. */
 export const STAFF_ROLES = ["organizer", "instructor", "assistant", "jury"] as const;

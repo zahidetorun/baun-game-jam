@@ -1,5 +1,13 @@
 # Sürüm notları
 
+## 1.1.3 (24 Aralık 2026)
+- Kod biçimi Prettier ve ESLint ile denetleniyor; uzun SQL sorguları satırlara bölündü
+- ClamAV, SMTP ve GitHub gerçek servislerle test ediliyor
+- OWASP ZAP taramasıyla bulunanlar: boş bayt içeren adres 500 yerine 400 döner; sorgu değerleri sunucu günlüğüne yazılmaz; stil politikası daraltıldı
+- Katılımcı aday listesinin adresini açarsa 500 yerine 404 alır
+- Dar ekranda kayan tablolar klavyeyle kaydırılabiliyor
+- Azure ve DuckDNS kurulum betiği; örnek veri üretim imajında da kurulabiliyor
+
 ## 1.1.2 (23 Aralık 2026)
 - Etkinlik kopyalanınca jüri kriterleri, ödüller, SSS, belge ve e-posta şablonları ile görev tarifeleri de kopyalanıyor
 - İptal edilen eğitimin açık QR kodu hemen kapanıyor; o kodla yoklama verilemiyor

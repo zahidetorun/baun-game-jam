@@ -6,6 +6,12 @@ export const createdAt = () => at().notNull().defaultNow();
 
 // "Ziyaretçi" bir kayıt değildir: oturumu olmayan herkes ziyaretçidir.
 export const roleEnum = pgEnum("role", [
-  "admin", "organizer", "instructor", "assistant", "jury", "participant", "applicant",
+  "admin",
+  "organizer",
+  "instructor",
+  "assistant",
+  "jury",
+  "participant",
+  "applicant",
 ]);
 export const categoryEnum = pgEnum("application_category", ["programmer", "designer"]);

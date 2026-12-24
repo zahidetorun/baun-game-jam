@@ -9,7 +9,11 @@ import { login, requestPasswordReset, revokeOwnSession, setPasswordWithToken } f
 
 export async function toggleThemeAction() {
   const jar = await cookies();
-  jar.set("tema", jar.get("tema")?.value === "light" ? "dark" : "light", { path: "/", maxAge: 31_536_000, sameSite: "lax" });
+  jar.set("tema", jar.get("tema")?.value === "light" ? "dark" : "light", {
+    path: "/",
+    maxAge: 31_536_000,
+    sameSite: "lax",
+  });
 }
 
 export async function loginAction(_: FormState, data: FormData) {
@@ -28,10 +32,14 @@ export async function logoutAction() {
 }
 
 export async function requestResetAction(_: FormState, data: FormData) {
-  const input = Object.fromEntries(data), { ip } = await clientInfo();
+  const input = Object.fromEntries(data),
+    { ip } = await clientInfo();
   // Yanıttan sonra çalışır: yanıt süresi hesabın var olup olmadığını ele vermez.
   after(() => requestPasswordReset(input, ip).catch((e) => console.error("Sıfırlama isteği:", e?.code ?? "hata")));
-  return { ok: true, message: "Bu adresle bir hesap varsa bağlantıyı gönderdik. Gelen kutunuzu ve istenmeyen klasörünü kontrol edin." };
+  return {
+    ok: true,
+    message: "Bu adresle bir hesap varsa bağlantıyı gönderdik. Gelen kutunuzu ve istenmeyen klasörünü kontrol edin.",
+  };
 }
 
 export async function setPasswordAction(_: FormState, data: FormData) {

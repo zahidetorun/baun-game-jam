@@ -25,7 +25,15 @@ test("yönetici etkinliği kopyalar, düzenler, yayınlar", async ({ page }) => 
   await expect(page.getByRole("heading", { name: "Bahar Jam 2031" })).toBeVisible();
   expect((await page.request.get("/etkinlik/bahar-jam")).status()).toBe(404);
 
-  const dates = ["2031-01-01T09:00", "2031-01-20T18:00", "2031-02-01T09:00", "2031-02-10T18:00", "2031-02-12T09:00", "2031-02-14T09:00", "2031-02-15T18:00"];
+  const dates = [
+    "2031-01-01T09:00",
+    "2031-01-20T18:00",
+    "2031-02-01T09:00",
+    "2031-02-10T18:00",
+    "2031-02-12T09:00",
+    "2031-02-14T09:00",
+    "2031-02-15T18:00",
+  ];
   const inputs = page.locator("input[type=datetime-local]");
   for (const [i, d] of dates.entries()) await inputs.nth(i).fill(d);
   await page.getByRole("button", { name: "Bilgileri kaydet" }).click();
