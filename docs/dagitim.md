@@ -18,6 +18,8 @@ Docker olmayan bir barındırmada da çalışır: PostgreSQL 16, kalıcı disk v
 
 ## Azure ve DuckDNS ile örnek kurulum
 
+Windows'ta bu adımların hepsini tek betik yapar: `az` kurulu ve duckdns.org'da iki ad alınmışken PowerShell'de `powershell -ExecutionPolicy Bypass -File .\deploy\azure-kur.ps1`. Betik aboneliğin izin verdiği bir bölgede sunucuyu açar, adresleri yönlendirir, siteyi ve örnek veriyi kurar. Sırlar komut satırında sorulur, depoya yazılmaz. Sunucudaki klasör `/opt/baun-game-jam`, kurulum günlüğü `/var/log/baun-kurulum.log`. Elle kurmak için:
+
 1. duckdns.org'da iki adres alın; biri site, biri oyunlar için.
 2. Azure'da Ubuntu 24.04 LTS sanal makine açın: 2 çekirdek, 4 GB bellek, 22, 80 ve 443 numaralı bağlantı noktaları açık, sabit genel IP.
 3. IP adresini iki DuckDNS adresine de yazın.
