@@ -27,11 +27,13 @@ export default async function ApplicationsPage({
     KEYS.flatMap((k) => (typeof raw[k] === "string" && raw[k] ? [[k, raw[k]]] : [])),
   ) as Record<string, string>;
   const page = pageNumber(raw.sayfa);
-  const [{ rows, total, pageSize }, stats, faculties] = await Promise.all([
-    orNotFound(listApplications(actor, id, { ...query, page } as ApplicationFilters)),
-    applicationStats(actor, id),
-    listActiveDepartments(),
-  ]);
+  const [{ rows, total, pageSize }, stats, faculties] = await orNotFound(
+    Promise.all([
+      listApplications(actor, id, { ...query, page } as ApplicationFilters),
+      applicationStats(actor, id),
+      listActiveDepartments(),
+    ]),
+  );
   const filter = (name: string, label: string, options: Record<string, string>) => (
     <label className="grid gap-1 text-sm font-semibold">
       {label}
@@ -125,7 +127,7 @@ export default async function ApplicationsPage({
       {rows.length === 0 ? (
         <Empty>{Object.keys(query).length ? "Bu süzgeçlerle eşleşen başvuru yok." : "Henüz başvuru yok."}</Empty>
       ) : (
-        <div className="sheet sheet-flush">
+        <div className="sheet sheet-flush" tabIndex={0} role="region" aria-label="Tablo">
           <table className="table">
             <thead>
               <tr>
