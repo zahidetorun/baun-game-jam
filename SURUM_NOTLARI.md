@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 1.2.0 (26 Aralık 2026)
+- Okul e-postasıyla kayıt: gelen kutusuna giden 6 haneli kod doğrulanınca hesap açılır, sonra normal giriş yapılır
+- `npm run eposta:kur`: Gmail uygulama şifresiyle gerçek e-posta gönderimini ayarlar
+
 ## 1.1.4 (24 Aralık 2026)
 - `npm run yonetici` komutu: kendi e-postanızla yönetici hesabı açar, parola belirleme bağlantısı verir
 

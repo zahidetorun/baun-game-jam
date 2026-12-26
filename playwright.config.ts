@@ -20,7 +20,7 @@ export default defineConfig({
     {
       name: "mobil",
       use: { ...devices["Pixel 7"], launchOptions },
-      testMatch: /public|izolasyon|basvuru|topluluk|gezinti|yoklama/,
+      testMatch: /public|kayit|izolasyon|basvuru|topluluk|gezinti|yoklama/,
     },
   ],
   webServer: [

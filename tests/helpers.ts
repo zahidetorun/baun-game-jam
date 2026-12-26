@@ -81,6 +81,7 @@ export const resetDb = () =>
       rate_limits,
       role_assignments,
       one_time_tokens,
+      signups,
       sessions,
       events,
       users cascade

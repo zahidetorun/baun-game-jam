@@ -8,6 +8,16 @@ const schema = z.object({
     .optional()
     .transform((v) => v || undefined),
   MAIL_FROM: z.string().default("BAÜN Game Jam <jam@example.test>"),
+  /** Kayıt olabilen e-posta alan adları, virgülle ayrılır. */
+  SIGNUP_DOMAINS: z
+    .string()
+    .default("ogr.balikesir.edu.tr,balikesir.edu.tr")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((d) => d.trim().toLowerCase())
+        .filter(Boolean),
+    ),
   STORAGE_DIR: z.string().default("./storage"),
   USER_QUOTA_MB: z.coerce.number().positive().default(500),
   STORAGE_QUOTA_MB: z.coerce.number().positive().default(20_000),

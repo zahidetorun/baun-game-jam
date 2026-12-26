@@ -28,6 +28,11 @@ Servisler Next.js'i bilmez; testler onları doğrudan çağırır. Yetki kontrol
 erDiagram
   users ||--o{ sessions : acar
   users ||--o{ one_time_tokens : alir
+  signups { uuid id PK
+    text token_hash UK
+    text email
+    text code_hash
+    int attempts }
   users ||--o{ role_assignments : ustlenir
   events ||--o{ role_assignments : kapsar
   users ||--o{ audit_logs : yapar

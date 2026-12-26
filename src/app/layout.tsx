@@ -37,9 +37,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       Panele git
     </Link>
   ) : (
-    <Link href="/giris" className="btn btn-plain px-3.5! sm:px-5!">
-      Giriş yap
-    </Link>
+    <>
+      <Link href="/giris" className="btn btn-plain px-3.5! sm:px-5! hidden! sm:inline-flex!">
+        Giriş yap
+      </Link>
+      <Link href="/kayit" className="btn btn-primary px-3.5! sm:px-5!">
+        Kayıt ol
+      </Link>
+    </>
   );
   return (
     <html lang="tr" data-theme={light ? "light" : "dark"}>
@@ -79,6 +84,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                         {label}
                       </Link>
                     ))}
+                    {!actor && (
+                      <Link href="/giris" className="side-link text-base!">
+                        Giriş yap
+                      </Link>
+                    )}
                     <div className="pt-3 mt-3 border-t border-line">
                       <ThemeToggle light={light} />
                     </div>

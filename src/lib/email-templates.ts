@@ -15,6 +15,20 @@ export const EMAIL_TEMPLATES = {
     subject: "Hesabınızı etkinleştirin",
     body: "Merhaba {{ad}},\n\nBAÜN Game Jam hesabınız açıldı. Parolanızı belirlemek için:\n{{baglanti}}\n\nBağlantı {{sure}} geçerlidir ve bir kez kullanılabilir.",
   }),
+  // Adı bilerek içermez: kaydı başlatan kişi, başkasının adresine istediği metni göndertemesin.
+  signup_code: t({
+    label: "Kayıt kodu",
+    vars: ["kod", "sure"],
+    required: "kod",
+    subject: "BAÜN Game Jam doğrulama kodunuz",
+    body: "Merhaba,\n\nKaydınızı tamamlamak için doğrulama kodunuz: {{kod}}\n\nKod {{sure}} geçerlidir. Kayıt olmak istemediyseniz bir şey yapmanız gerekmez; kodu kimseyle paylaşmayın.",
+  }),
+  signup_exists: t({
+    label: "Kayıt: hesap zaten var",
+    vars: ["baglanti"],
+    subject: "Bu e-postayla bir hesabınız var",
+    body: "Merhaba,\n\nBu adresle kayıt olunmak istendi ama zaten bir hesabınız var. Giriş yapmak ya da parolanızı yenilemek için:\n{{baglanti}}\n\nBu isteği siz yapmadıysanız bir şey yapmanız gerekmez.",
+  }),
   password_reset: t({
     label: "Parola sıfırlama",
     vars: ["ad", "baglanti", "sure"],

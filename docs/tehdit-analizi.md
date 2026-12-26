@@ -28,6 +28,7 @@ flowchart LR
 |---|---|---|---|
 | Kimlik taklidi | Parola deneme, çerez çalma | Argon2id; kişi ve IP başına deneme sınırı; `HttpOnly`, `Secure`, `__Host-` çerez; veritabanında yalnızca özet; parola değişince diğer oturumlar kapanır | `auth.test.ts` |
 | Kimlik taklidi | Öğrenci olmayanın başvurması | Üniversite e-postasına tek kullanımlık bağlantı, numara e-postadan alınır, transkript elle doğrulanır | `applications.test.ts` |
+| Kimlik taklidi | Başkasının e-postasıyla kayıt | Yalnızca okul alan adları; 6 haneli kod 15 dakika ve 5 deneme geçerli; kod, kaydı başlatan tarayıcının çerezi olmadan işe yaramaz; kayıtlı adres ekranda belli edilmez | `signup.test.ts` |
 | Kurcalama | Form alanına `status`, `userId` ekleme | Zod şeması yalnızca beklenen alanları alır | `applications.test.ts` |
 | Kurcalama | Onaylı puanı, hakedişi veya arşivi değiştirme | Servis kuralı ve veritabanı trigger'ı birlikte | `jam`, `camp`, `events` |
 | Kurcalama | SQL enjeksiyonu | Bütün değerler parametredir; birleştirilmiş SQL yok | `selection.test.ts` |

@@ -10,6 +10,7 @@ import { expireInvitations } from "@/server/modules/invitations";
 import { announceThemes } from "@/server/modules/jam";
 import { announceResults } from "@/server/modules/jury";
 import { processOutbox } from "@/server/modules/mail";
+import { purgeSignups } from "@/server/modules/signup";
 import { eraseExpiredApplications } from "@/server/modules/privacy";
 
 /** Web sunucusundan ayrı süreç: yavaş işler istekleri bekletmez. Her iş tekrar çalışmaya dayanıklıdır; biri hata verse de diğerleri sürer. */
@@ -27,6 +28,7 @@ const JOBS: [string, number, () => Promise<unknown>][] = [
   ["transkript saklama", 600, purgeTranscripts],
   ["kişisel veri saklama", 600, eraseExpiredApplications],
   ["sahipsiz dosyalar", 600, purgeUnattached],
+  ["yarım kalan kayıtlar", 600, purgeSignups],
   ["hız sınırı kayıtları", 600, purgeRateLimits],
 ];
 const once = process.argv.includes("--once"),

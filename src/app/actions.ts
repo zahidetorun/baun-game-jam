@@ -4,7 +4,16 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import type { FormState } from "@/lib/form-state";
 import { runAction } from "@/server/action";
-import { clearSessionCookie, clientInfo, getActor, setSessionCookie } from "@/server/auth/session";
+import {
+  clearSessionCookie,
+  clientInfo,
+  getActor,
+  setSessionCookie,
+  setSignupCookie,
+  signupToken,
+} from "@/server/auth/session";
+import { processOutbox } from "@/server/modules/mail";
+import { resendCode, startSignup, verifySignup } from "@/server/modules/signup";
 import { login, requestPasswordReset, revokeOwnSession, setPasswordWithToken } from "@/server/modules/auth";
 
 export async function toggleThemeAction() {
@@ -21,6 +30,33 @@ export async function loginAction(_: FormState, data: FormData) {
     const session = await login(Object.fromEntries(data), await clientInfo());
     await setSessionCookie(session.token, session.expiresAt);
     redirect("/panel");
+  });
+}
+
+/** Kod beklenirken arka plan işçisinin sırası beklenmez. */
+const deliverNow = () => after(() => processOutbox().catch(() => console.error("Kayıt e-postası gönderilemedi.")));
+
+export async function signupAction(_: FormState, data: FormData) {
+  return runAction(async () => {
+    await setSignupCookie(await startSignup(Object.fromEntries(data), (await clientInfo()).ip));
+    deliverNow();
+    redirect("/kayit/dogrula");
+  });
+}
+
+export async function resendCodeAction(_: FormState, _data: FormData) {
+  return runAction(async () => {
+    await resendCode(await signupToken());
+    deliverNow();
+    return "Yeni kod gönderdik. Önceki kod artık geçmez.";
+  });
+}
+
+export async function verifySignupAction(_: FormState, data: FormData) {
+  return runAction(async () => {
+    await verifySignup(await signupToken(), Object.fromEntries(data));
+    await setSignupCookie(null);
+    redirect("/giris?durum=kayit-tamam");
   });
 }
 
