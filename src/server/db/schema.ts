@@ -83,6 +83,24 @@ export const oneTimeTokens = pgTable(
   (t) => [index("one_time_tokens_user_idx").on(t.userId)],
 );
 
+/** Doğrulanmamış kayıtlar. Kod doğrulanmadan hesap açılmaz; süresi dolan satırı işçi siler. */
+export const signups = pgTable(
+  "signups",
+  {
+    id: id(),
+    /** Kaydı başlatan tarayıcının çerezi. Kod tek başına yetmez: başkasının başlattığı kayıt onaylanamaz. */
+    tokenHash: text().notNull().unique(),
+    email: text().notNull(),
+    name: text().notNull(),
+    passwordHash: text().notNull(),
+    codeHash: text().notNull(),
+    attempts: integer().notNull().default(0),
+    expiresAt: at().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("signups_expires_idx").on(t.expiresAt)],
+);
+
 export const rateLimits = pgTable("rate_limits", {
   key: text().primaryKey(),
   count: integer().notNull(),

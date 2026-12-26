@@ -10,6 +10,7 @@ x-app: &app
     APP_SECRET: ${APP_SECRET:?}
     SMTP_URL: ${SMTP_URL:-}
     MAIL_FROM: ${MAIL_FROM:-BAÜN Game Jam <jam@example.test>}
+    SIGNUP_DOMAINS: ${SIGNUP_DOMAINS:-ogr.balikesir.edu.tr,balikesir.edu.tr}
     CLAMAV_HOST: clamav:3310
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     STORAGE_DIR: /data/storage

@@ -142,7 +142,15 @@ npm.cmd run games
 
 Uygulama http://localhost:3000 adresinde açılır. SMTP tanımlı değilse e-postalar gönderilmez, `.mail/` klasörüne yazılır.
 
-**5. Kendi e-postanızla girin** (isteğe bağlı). Komut, yazdığınız adresi yönetici yapar ve parolanızı belirleyeceğiniz bir bağlantı verir:
+**5. Kayıt kodlarının gerçekten gelmesi için** (isteğe bağlı) bir Gmail adresi ve o hesabın [uygulama şifresi](https://myaccount.google.com/apppasswords) ile gönderimi açın. Kod, okul e-postasının Outlook gelen kutusuna düşer:
+
+```powershell
+npm.cmd run eposta:kur
+```
+
+Kayıt sayfası http://localhost:3000/kayit adresindedir. `SIGNUP_DOMAINS` ayarındaki alan adları kabul edilir.
+
+**6. Kendinizi yönetici yapın** (isteğe bağlı). Komut, yazdığınız adresi yönetici yapar ve parolanızı belirleyeceğiniz bir bağlantı verir:
 
 ```powershell
 npm.cmd run yonetici -- ad.soyad@ornek.edu.tr "Ad Soyad"
@@ -154,10 +162,11 @@ npm.cmd run yonetici -- ad.soyad@ornek.edu.tr "Ad Soyad"
 |---|---|
 | `db:migrate` veritabanına bağlanamıyor | Docker Desktop'ın açık olduğuna bakın, birkaç saniye sonra yeniden deneyin |
 | Demo hesabı "hatalı" diyor | `SEED_PASSWORD` yalnızca örnek veri kurulurken okunur. Sonradan değiştirdiyseniz `npm.cmd run db:reset` çalıştırın |
+| Kayıt kodu gelmiyor | `npm.cmd run eposta:kur` çalıştırıldı mı bakın; Outlook'ta Önemsiz klasörünü kontrol edin |
 | E-posta gelmiyor, duyuru çıkmıyor | `worker` penceresi kapalı olabilir |
 | Oyun tarayıcıda açılmıyor | `games` ya da yüklenen oyunu açan `worker` penceresi kapalı olabilir |
 
-`db:reset`, yerel veritabanındaki **her şeyi siler** ve örnek verileri baştan kurar. Kendi hesabınızı da siler; 5. adımı yeniden çalıştırın.
+`db:reset`, yerel veritabanındaki **her şeyi siler** ve örnek verileri baştan kurar. Kendi hesabınızı da siler; 6. adımı yeniden çalıştırın.
 
 ## Demo
 

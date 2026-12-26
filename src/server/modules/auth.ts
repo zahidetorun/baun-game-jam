@@ -16,7 +16,7 @@ const RESET_MINUTES = 30;
 
 export const emailField = z.string().trim().toLowerCase().pipe(z.email("Geçerli bir e-posta adresi yazın.").max(200));
 const COMMON = ["password", "parola", "sifre", "qwerty", "123456", "balikesir"];
-const passwordField = z
+export const passwordField = z
   .string()
   .min(10, "Parola en az 10 karakter olmalı.")
   .max(128, "Parola en fazla 128 karakter olabilir.")
@@ -32,7 +32,7 @@ const passwordField = z
     "Bu parola kolay tahmin edilir; daha uzun bir cümle deneyin.",
   );
 
-const userByEmail = (email: string) => eq(sql`lower(${users.email})`, email);
+export const userByEmail = (email: string) => eq(sql`lower(${users.email})`, email);
 
 export async function login(input: unknown, client: { ip: string | null; userAgent: string | null }) {
   const { email, password } = z
@@ -176,9 +176,9 @@ export async function requestPasswordReset(input: unknown, ip: string | null) {
   });
 }
 
-const newPasswordShape = { password: passwordField, passwordAgain: z.string() };
-const same = (v: { password: string; passwordAgain: string }) => v.password === v.passwordAgain;
-const mismatch = { path: ["passwordAgain"], message: "Parolalar aynı değil." };
+export const newPasswordShape = { password: passwordField, passwordAgain: z.string() };
+export const same = (v: { password: string; passwordAgain: string }) => v.password === v.passwordAgain;
+export const mismatch = { path: ["passwordAgain"], message: "Parolalar aynı değil." };
 
 export async function setPasswordWithToken(input: unknown) {
   const { token, password } = z

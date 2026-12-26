@@ -38,6 +38,20 @@ export async function clearSessionCookie() {
   });
 }
 
+const signupCookie = () => (production() ? "__Host-kayit" : "kayit");
+
+export const signupToken = async () => (await cookies()).get(signupCookie())?.value;
+/** Yarım kalan kaydı, onu başlatan tarayıcıya bağlar. */
+export async function setSignupCookie(token: string | null) {
+  (await cookies()).set(signupCookie(), token ?? "", {
+    httpOnly: true,
+    secure: production(),
+    sameSite: "lax",
+    path: "/",
+    maxAge: token ? 3600 : 0,
+  });
+}
+
 export async function clientInfo() {
   const h = await headers();
   // X-Forwarded-For istemci tarafından uydurulabilir; yalnızca güvenilir vekilin eklediği son değere bakılır.

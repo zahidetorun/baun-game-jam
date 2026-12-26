@@ -8,7 +8,7 @@ import { AppError } from "@/server/errors";
 import { audit } from "./audit";
 import { ACTIVATION_HOURS, emailField, issueToken, revokeSessions, sendActivation } from "./auth";
 
-const nameField = z.string().trim().min(3, "Ad ve soyadı yazın.").max(120);
+export const nameField = z.string().trim().min(3, "Ad ve soyadı yazın.").max(120);
 
 export async function listUsers(actor: Actor | null, query: { q?: string; page?: number }, pageSize = 20) {
   authorize(actor, "user.manage");

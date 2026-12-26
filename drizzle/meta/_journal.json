@@ -57,6 +57,13 @@
       "when": 1798043045377,
       "tag": "0007_kisisel_veri_saklama",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798316761879,
+      "tag": "0008_okul_kaydi",
+      "breakpoints": true
     }
   ]
 }
