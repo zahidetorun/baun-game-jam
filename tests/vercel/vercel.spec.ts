@@ -27,11 +27,15 @@ test("oyun ikinci adresten açılır; uygulama o adreste, oyunlar uygulama adres
   expect((await request.get(`/oynat${pathname}`)).status()).toBe(404);
 });
 
-test("görseller depodan gelir", async ({ page }) => {
+test("görseller depodan gelir; aralık isteği çalışır, Vercel ara belleğinde kalmaz", async ({ page, request }) => {
   await page.goto("/medya");
   const image = page.locator("main img").first();
   await expect(image).toBeVisible();
   expect(await image.evaluate((el) => (el as HTMLImageElement).decode().then(() => true))).toBe(true);
+  const reply = await request.get((await image.getAttribute("src"))!, { headers: { range: "bytes=0-3" } });
+  expect(reply.status()).toBe(206);
+  expect(await reply.text()).toBe("RIFF");
+  expect(reply.headers()["vercel-cdn-cache-control"]).toBe("no-store");
 });
 
 test("4 MB'tan büyük görsel tarayıcıdan doğrudan depoya yüklenir", async ({ page }) => {

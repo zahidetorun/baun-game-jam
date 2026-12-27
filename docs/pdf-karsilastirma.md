@@ -28,4 +28,4 @@ Her maddenin nerede karşılandığı. `…` = `/panel/etkinlikler/{etkinlik}`.
 | 22–24 Güvenlik | [tehdit-analizi.md](tehdit-analizi.md) | Transkript ve kişisel bilgi için ayrı saklama süreleri |
 | 25 UI, performans, test | [tasarim.md](tasarim.md), [test-raporu.md](test-raporu.md) | Bütün rollerin sayfalarında WCAG 2.1 AA otomatik taraması |
 | 26 Kabul testleri | [kabul-testleri.md](kabul-testleri.md) | |
-| 27 Git ve canlı | [dagitim.md](dagitim.md), [sürüm notları](../SURUM_NOTLARI.md) | **Canlı adres bekleniyor** |
+| 27 Git ve canlı | [vercel.md](vercel.md), [dagitim.md](dagitim.md), [sürüm notları](../SURUM_NOTLARI.md) | Canlı: [baun-game-jam-henna.vercel.app](https://baun-game-jam-henna.vercel.app) |

@@ -20,6 +20,8 @@ export const GET = (request: Request, { params }: { params: Promise<{ fileId: st
       "Content-Security-Policy": "default-src 'none'; sandbox",
       "Content-Disposition": `${inline ? "inline" : "attachment"}; filename*=UTF-8''${encodeURIComponent(file.originalName)}`,
       "Cache-Control": file.scope === "public" ? "public, max-age=86400" : "private, no-store",
+      // Vercel'in ara belleği aralık isteğine dosyanın tamamını verir ve yayından kaldırılan dosyayı tutar; atlanır.
+      "Vercel-CDN-Cache-Control": "no-store",
       ETag: `"${file.sha256.slice(0, 16)}${small ? "k" : ""}"`,
     });
     if (file.scope === "public" && request.headers.get("if-none-match") === headers.get("etag"))

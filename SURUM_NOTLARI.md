@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 1.3.1 (27 Aralık 2026)
+- Site yayında: [baun-game-jam-henna.vercel.app](https://baun-game-jam-henna.vercel.app)
+- Vercel'de videolar ileri sarılabiliyor; yayından kaldırılan dosya Vercel'in ara belleğinde kalmıyor
+- `APP_URL` eksikse Vercel derlemesi nedenini yazıp duruyor
+
 ## 1.3.0 (27 Aralık 2026)
 - Vercel'de çalışır: dosyalar özel Vercel Blob'da, arka plan işleri ziyaretlerle ve günlük zamanlanmış istekle, oyunlar projenin ikinci adresinde ([adımlar](docs/vercel.md))
 - Büyük dosyalar Vercel'de tarayıcıdan doğrudan depoya yüklenir, kaydedilmeden önce sunucuda denetlenir
