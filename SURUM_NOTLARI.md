@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 1.3.0 (27 Aralık 2026)
+- Vercel'de çalışır: dosyalar özel Vercel Blob'da, arka plan işleri ziyaretlerle ve günlük zamanlanmış istekle, oyunlar projenin ikinci adresinde ([adımlar](docs/vercel.md))
+- Büyük dosyalar Vercel'de tarayıcıdan doğrudan depoya yüklenir, kaydedilmeden önce sunucuda denetlenir
+- `npm run vercel:ayar`: Vercel'e aktarılacak ayar dosyasını hazırlar
+
 ## 1.2.1 (27 Aralık 2026)
 - Üst menü dar telefonda (320-360 px) ve tablette ekrandan taşmıyor; tablette bağlantılar yan menüde açılıyor
 - Organizasyon, ön izleme ve yarışma sayfaları telefonda sağa kaymıyor; tutarlar kutularına sığıyor; oyun kartında etkinlik adı kesilmiyor

@@ -33,7 +33,8 @@ import {
   verifyCertificate,
 } from "@/server/modules/certificates";
 import { publicSponsors, readAssets, saveSponsor, setAsset } from "@/server/modules/content";
-import { locate, readableFile, receiveUpload } from "@/server/modules/files";
+import { readableFile, receiveUpload } from "@/server/modules/files";
+import { locate } from "@/server/storage";
 import {
   createPost,
   deletePost,

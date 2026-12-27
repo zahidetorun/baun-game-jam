@@ -216,7 +216,9 @@ Tip kontrolü ile birim, entegrasyon ve tarayıcı testleri, `main` dalına her 
 
 ## Canlıya alma
 
-`deploy/` klasörü; uygulamayı, işçiyi, oyun sunucusunu, veritabanını, virüs taramasını ve otomatik HTTPS'i tek komutla kurar. Adımlar, yedekleme ve geri yükleme [dağıtım belgesinde](docs/dagitim.md). Canlı adres, yayına alındığında buraya eklenecek.
+**Vercel:** uygulama tek projede, Neon PostgreSQL ve özel Vercel Blob ile yayınlanır. Adımlar ve sınırlar [Vercel belgesinde](docs/vercel.md).
+
+**Kendi sunucunuz:** `deploy/` klasörü; uygulamayı, işçiyi, oyun sunucusunu, veritabanını, virüs taramasını ve otomatik HTTPS'i tek komutla kurar. Adımlar, yedekleme ve geri yükleme [dağıtım belgesinde](docs/dagitim.md). Canlı adres, yayına alındığında buraya eklenecek.
 
 ## Üniversite logosu
 
@@ -230,6 +232,7 @@ Mühür `public/baun-logo.png` dosyasından gelir. Daha yüksek çözünürlükl
 - [Ödev metniyle madde madde karşılaştırma](docs/pdf-karsilastirma.md)
 - [24 kabul testinin eşleştirmesi](docs/kabul-testleri.md)
 - [Test ve performans raporu](docs/test-raporu.md)
+- [Vercel'de yayınlama](docs/vercel.md)
 - [Canlıya alma, yedekleme ve geri yükleme](docs/dagitim.md)
 - [Tasarım sistemi](docs/tasarim.md)
 - [Sürüm notları](SURUM_NOTLARI.md)

@@ -1,20 +1,31 @@
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
-import { mkdir, open, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
+import { open, readFile, rm, stat } from "node:fs/promises";
 import { connect } from "node:net";
-import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { and, eq, isNull, lt, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, lt, sql } from "drizzle-orm";
+import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 import sharp from "sharp";
 import { can, type Actor } from "@/server/auth/permissions";
-import { db, type Executor } from "@/server/db";
+import { db, isUniqueViolation, type Executor } from "@/server/db";
 import { files } from "@/server/db/schema";
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
+import {
+  INCOMING,
+  openObject,
+  readObject,
+  removeObject,
+  saveObject,
+  staleIncoming,
+  temporaryPath,
+  usesBlob,
+} from "@/server/storage";
 
 const MB = 1024 * 1024;
-export const MAX_TRANSCRIPT = 10 * MB;
+/** Transkript formla birlikte gider; Vercel 4,5 MB'tan büyük istek gövdesini kabul etmez. */
+export const maxTranscript = () => (usesBlob() ? 4 : 10) * MB;
 export type Upload = { name: string; bytes: Buffer };
 export type FileRow = typeof files.$inferSelect;
 type Kind = "image" | "video" | "document" | "game";
@@ -40,10 +51,8 @@ const MIME: Record<string, string> = {
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 };
 
-export const locate = (key: string) => path.join(path.resolve(env().STORAGE_DIR), key);
 const cleanName = (name: string, fallback: string) =>
   name.replace(/[^\p{L}\p{N}. _-]/gu, "_").slice(0, 120) || fallback;
-const ensureStorage = () => mkdir(locate(""), { recursive: true, mode: 0o700 });
 
 /** Uzantıya ya da tarayıcının bildirdiği türe güvenilmez; içeriğe bakılır. */
 export function assertSafePdf(
@@ -109,15 +118,14 @@ async function assertClean(source: Buffer | string, invalid: (m: string) => AppE
   if (!clean) throw invalid("Dosya zararlı içerik nedeniyle reddedildi.");
 }
 
-/** Transkript: önce diske yazar, sonra kaydı döndürür. Çağıran taraf transaction geri alınırsa discard() çağırır. */
+/** Transkript: önce depoya yazar, sonra kaydı döndürür. Çağıran taraf transaction geri alınırsa discard() çağırır. */
 export async function storePdf(upload: Upload) {
   const invalid = (message: string) => new AppError("INVALID", message, { transcript: message });
-  if (upload.bytes.length > MAX_TRANSCRIPT) throw invalid("Transkript en fazla 10 MB olabilir.");
+  if (upload.bytes.length > maxTranscript()) throw invalid(`Transkript en fazla ${maxTranscript() / MB} MB olabilir.`);
   assertSafePdf(upload, invalid);
   await assertClean(upload.bytes, invalid);
   const storageKey = `${randomUUID()}.pdf`;
-  await ensureStorage();
-  await writeFile(locate(storageKey), upload.bytes, { mode: 0o600, flag: "wx" });
+  await saveObject(storageKey, upload.bytes, "application/pdf");
   return {
     record: {
       storageKey,
@@ -126,7 +134,7 @@ export async function storePdf(upload: Upload) {
       sha256: createHash("sha256").update(upload.bytes).digest("hex"),
       originalName: cleanName(upload.name, "transkript.pdf"),
     },
-    discard: () => rm(locate(storageKey), { force: true }),
+    discard: () => removeObject(storageKey),
   };
 }
 
@@ -162,13 +170,8 @@ async function inspect(kind: Kind, extension: string, file: string) {
   } else if (!zip) throw bad("Dosyanın içeriği uzantısıyla uyuşmuyor.");
 }
 
-/** Genel yükleme: gövde diske akar, denetlenir ve "owner" kapsamında, henüz bağlanmamış olarak kaydedilir. */
-export async function receiveUpload(
-  actor: Actor,
-  kind: Kind,
-  name: string,
-  body: ReadableStream<Uint8Array> | Readable,
-) {
+/** Uzantı ve kota denetimi; dosya alınmadan önce yapılır. */
+async function assertAllowed(actor: Actor, kind: Kind, name: string) {
   const limit = LIMITS[kind];
   const extension = name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
   if (!limit.extensions.includes(extension)) throw bad(`İzin verilen türler: ${limit.label}.`);
@@ -181,11 +184,26 @@ export async function receiveUpload(
     .from(files);
   if (usage!.own >= USER_QUOTA_MB * MB) throw bad(`Yükleme kotanız (${USER_QUOTA_MB} MB) doldu.`);
   if (usage!.all >= STORAGE_QUOTA_MB * MB) throw bad("Depolama alanı doldu. Yöneticinize haber verin.");
+  return extension;
+}
 
-  await ensureStorage();
-  const base = randomUUID(),
-    temporary = locate(`${base}.tmp`),
-    hash = createHash("sha256");
+/**
+ * Genel yükleme: gövde geçici dosyaya akar, denetlenir ve "owner" kapsamında, henüz bağlanmamış olarak kaydedilir.
+ * storedKey verilirse içerik depoda zaten vardır; görsel dışındaki dosyalar ikinci kez yazılmaz.
+ */
+export async function receiveUpload(
+  actor: Actor,
+  kind: Kind,
+  name: string,
+  body: ReadableStream<Uint8Array> | Readable,
+  storedKey?: string,
+) {
+  const limit = LIMITS[kind],
+    extension = await assertAllowed(actor, kind, name),
+    base = randomUUID(),
+    temporary = await temporaryPath(),
+    hash = createHash("sha256"),
+    written: string[] = [];
   let size = 0;
   const meter = new Transform({
     transform(chunk: Buffer, _, done) {
@@ -203,7 +221,7 @@ export async function receiveUpload(
     );
     if (!size) throw bad("Dosya boş.");
     await assertClean(temporary, bad);
-    let storageKey = `${base}.${extension}`,
+    let storageKey = storedKey ?? `${base}.${extension}`,
       thumbKey: string | null = null,
       mime = MIME[extension] ?? "application/octet-stream";
     if (kind === "image") {
@@ -212,25 +230,30 @@ export async function receiveUpload(
       thumbKey = `${base}-k.webp`;
       mime = "image/webp";
       try {
-        const image = () => sharp(temporary, { limitInputPixels: 50_000_000 }).rotate();
         const meta = await sharp(temporary).metadata();
         if (!["png", "jpeg", "webp"].includes(meta.format ?? "")) throw new Error("biçim");
-        await image()
-          .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 82 })
-          .toFile(locate(storageKey));
-        await image()
-          .resize(640, 640, { fit: "inside", withoutEnlargement: true })
-          .webp({ quality: 76 })
-          .toFile(locate(thumbKey));
+        const fit = (side: number, quality: number) =>
+          sharp(temporary, { limitInputPixels: 50_000_000 })
+            .rotate()
+            .resize(side, side, { fit: "inside", withoutEnlargement: true })
+            .webp({ quality })
+            .toFile(`${temporary}-${side}`);
+        await fit(2000, 82);
+        await fit(640, 76);
       } catch {
-        await rm(locate(storageKey), { force: true });
         throw bad("Görsel açılamadı. PNG, JPEG veya WebP yükleyin.");
       }
-      size = (await stat(locate(storageKey))).size;
+      size = (await stat(`${temporary}-2000`)).size;
+      await saveObject(storageKey, `${temporary}-2000`, mime);
+      written.push(storageKey);
+      await saveObject(thumbKey, `${temporary}-640`, mime);
+      written.push(thumbKey);
     } else {
       await inspect(kind, extension, temporary);
-      await rename(temporary, locate(storageKey));
+      if (!storedKey) {
+        await saveObject(storageKey, temporary, mime);
+        written.push(storageKey);
+      }
     }
     const [row] = await db()
       .insert(files)
@@ -247,9 +270,58 @@ export async function receiveUpload(
       })
       .returning();
     return row!;
+  } catch (error) {
+    for (const key of written) await removeObject(key);
+    throw error;
   } finally {
-    await rm(temporary, { force: true });
+    for (const suffix of ["", "-2000", "-640"]) await rm(temporary + suffix, { force: true });
   }
+}
+
+/** Vercel'de istek gövdesi 4,5 MB'ı geçemez; büyük dosya, tek kullanımlık izinle tarayıcıdan depoya gider. */
+export async function directUploadTicket(actor: Actor, kind: Kind, name: string, size: number) {
+  if (!usesBlob()) throw bad("Doğrudan yükleme bu kurulumda kapalı.");
+  const limit = LIMITS[kind];
+  if (!(size > 0 && size <= limit.max)) throw bad(`Dosya çok büyük. ${limit.label}.`);
+  const extension = await assertAllowed(actor, kind, name),
+    key = `${INCOMING}${actor.id}/${randomUUID()}.${extension}`;
+  const token = await generateClientTokenFromReadWriteToken({
+    token: env().BLOB_READ_WRITE_TOKEN,
+    pathname: key,
+    maximumSizeInBytes: limit.max,
+    validUntil: Date.now() + 30 * 60_000,
+    addRandomSuffix: false,
+    // Denetimden geçen dosya sonradan değiştirilemez.
+    allowOverwrite: false,
+  });
+  return { key, token };
+}
+/** Depoya doğrudan yüklenen dosyayı, sunucudan geçen dosyalarla aynı denetimden geçirip kaydeder. */
+export async function finishDirectUpload(actor: Actor, kind: Kind, name: string, key: string) {
+  const extension = name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
+  if (!usesBlob() || !new RegExp(`^${INCOMING}${actor.id}/[0-9a-f-]{36}\\.${extension}$`).test(key))
+    throw new AppError("NOT_FOUND", "Yüklenen dosya bulunamadı. Yeniden yükleyin.");
+  if (await db().$count(files, eq(files.storageKey, key))) throw bad("Bu dosya zaten kaydedildi.");
+  const found = await openObject(key);
+  if (!found || found === "range") throw new AppError("NOT_FOUND", "Yüklenen dosya bulunamadı. Yeniden yükleyin.");
+  try {
+    const row = await receiveUpload(actor, kind, name, found.stream, key);
+    if (row.storageKey !== key) await removeObject(key);
+    return row;
+  } catch (error) {
+    if (isUniqueViolation(error)) throw bad("Bu dosya zaten kaydedildi.");
+    if (error instanceof AppError) await removeObject(key);
+    throw error;
+  }
+}
+/** Tamamlanmadan bırakılan doğrudan yüklemeleri siler. */
+export async function purgeIncoming() {
+  const keys = await staleIncoming();
+  if (!keys.length) return 0;
+  const kept = await db().select({ key: files.storageKey }).from(files).where(inArray(files.storageKey, keys));
+  const orphans = keys.filter((key) => !kept.some((k) => k.key === key));
+  for (const key of orphans) await removeObject(key);
+  return orphans.length;
 }
 
 /** Yüklenen dosyayı bir kayda bağlar. Yalnızca yükleyen, yalnızca bir kez bağlayabilir. */
@@ -303,18 +375,16 @@ export async function readableFile(
 export async function readStored(fileId: string) {
   const [file] = await db().select().from(files).where(eq(files.id, fileId));
   if (!file) throw new AppError("NOT_FOUND", "Dosya bulunamadı.");
-  try {
-    return { file, bytes: await readFile(locate(file.storageKey)) };
-  } catch {
-    throw new AppError("NOT_FOUND", "Dosya bulunamadı.");
-  }
+  const bytes = await readObject(file.storageKey);
+  if (!bytes) throw new AppError("NOT_FOUND", "Dosya bulunamadı.");
+  return { file, bytes };
 }
 
-/** Kaydı siler; diskteki dosya, transaction tamamlandıktan sonra dönen işlevle silinir. */
+/** Kaydı siler; depodaki dosya, transaction tamamlandıktan sonra dönen işlevle silinir. */
 export async function deleteRecord(tx: Executor, fileId: string) {
   const [file] = await tx.delete(files).where(eq(files.id, fileId)).returning();
   return async () => {
-    if (file) for (const key of [file.storageKey, file.thumbKey]) if (key) await rm(locate(key), { force: true });
+    if (file) for (const key of [file.storageKey, file.thumbKey]) if (key) await removeObject(key);
   };
 }
 /** Bir gün içinde hiçbir kayda bağlanmayan yüklemeleri temizler. */

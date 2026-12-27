@@ -64,6 +64,13 @@
       "when": 1798316761879,
       "tag": "0008_okul_kaydi",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798393319487,
+      "tag": "0009_is_sirasi",
+      "breakpoints": true
     }
   ]
 }

@@ -36,6 +36,9 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      # Vercel düzeni: işçi ve oyun süreci yok, dosyalar Blob'da
+      - run: npm run test:vercel
+        env: { VERCEL_TEST_DATABASE_URL: "postgres://jam:jam@localhost:5432/jam_test" }
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: playwright-raporu, path: playwright-report, retention-days: 14 }

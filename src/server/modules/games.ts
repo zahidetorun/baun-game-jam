@@ -1,3 +1,5 @@
+import { stat } from "node:fs/promises";
+import path from "node:path";
 import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { authorize, can, type Actor } from "@/server/auth/permissions";
@@ -6,7 +8,8 @@ import { events, files, games, gameShots, gameVersions, teamMembers, teams, user
 import { env } from "@/server/env";
 import { AppError } from "@/server/errors";
 import { audit } from "./audit";
-import { attachFile, deleteRecord, locate } from "./files";
+import { borrowObject, clearPlayCache, playRoot } from "@/server/storage";
+import { attachFile, deleteRecord } from "./files";
 import { deadlineFor } from "./jam";
 import { requireMember, teamAccess } from "./membership";
 import { notify } from "./notifications";
@@ -253,6 +256,39 @@ export async function closeSubmissions() {
     });
   return rows.length;
 }
+/** Arşivi oyun klasörüne açar. Geçici alan dolduysa önbellekteki öbür oyunları silip bir kez daha dener. */
+async function unpackVersion(versionId: string, storageKey: string) {
+  const { file, release } = await borrowObject(storageKey),
+    target = path.join(playRoot(), versionId);
+  try {
+    return await unpackGame(file, target);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOSPC") throw error;
+    await clearPlayCache(versionId);
+    return await unpackGame(file, target);
+  } finally {
+    await release();
+  }
+}
+const opening = new Map<string, Promise<unknown>>();
+/** Vercel'de açılmış klasör kalıcı değildir; oyun istenince arşivden yeniden açılır. Oynanamayan sürümde false döner. */
+export async function ensureUnpacked(versionId: string) {
+  if (await stat(path.join(playRoot(), versionId)).catch(() => null)) return true;
+  const [row] = await db()
+    .select({ key: files.storageKey })
+    .from(gameVersions)
+    .innerJoin(files, eq(files.id, gameVersions.fileId))
+    .where(and(eq(gameVersions.id, versionId), eq(gameVersions.play, "ready")));
+  if (!row) return false;
+  // Oyunun dosyaları aynı anda istenir; arşiv bir kez açılır.
+  if (!opening.has(versionId))
+    opening.set(
+      versionId,
+      unpackVersion(versionId, row.key).finally(() => opening.delete(versionId)),
+    );
+  await opening.get(versionId);
+  return true;
+}
 /** Bekleyen HTML5 arşivlerini açar. Uzun sürebildiği için istek içinde değil işçi sürecinde çalışır. */
 export async function unpackPending(limit = 3) {
   const rows = await db()
@@ -264,7 +300,7 @@ export async function unpackPending(limit = 3) {
     .limit(limit);
   for (const row of rows) {
     try {
-      const index = await unpackGame(locate(row.key), locate(`play/${row.id}`));
+      const index = await unpackVersion(row.id, row.key);
       await db().update(gameVersions).set({ play: "ready", playInfo: index }).where(eq(gameVersions.id, row.id));
     } catch (error) {
       await db()

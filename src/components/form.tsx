@@ -183,7 +183,7 @@ export function PdfField({
         onChange={(e) => {
           // Sunucu yeniden denetler; buradaki kontrol büyük dosyanın boşuna yüklenmesini önler.
           const tooBig = (e.target.files?.[0]?.size ?? 0) > maxBytes;
-          setProblem(tooBig ? "Dosya çok büyük. En fazla 10 MB olabilir." : "");
+          setProblem(tooBig ? `Dosya çok büyük. En fazla ${maxBytes / 1024 / 1024} MB olabilir.` : "");
           if (tooBig) e.target.value = "";
         }}
       />

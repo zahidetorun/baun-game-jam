@@ -1,8 +1,9 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { PgPreparedQuery } from "drizzle-orm/pg-core";
 import { Pool } from "pg";
-import { env } from "@/server/env";
+import { env, onVercel } from "@/server/env";
 import * as schema from "./schema";
 
 type Database = NodePgDatabase<typeof schema> & { $client: Pool };
@@ -36,10 +37,11 @@ if (!prepared.__hidesValues) {
 const holder = globalThis as unknown as { __db?: Database };
 
 export function db(): Database {
-  return (holder.__db ??= drizzle(new Pool({ connectionString: env().DATABASE_URL, max: 10 }), {
-    schema,
-    casing: "snake_case",
-  }));
+  if (holder.__db) return holder.__db;
+  const pool = new Pool({ connectionString: env().DATABASE_URL, max: 10 });
+  // Vercel işlevi uyutmadan önce boştaki bağlantılar kapanır; veritabanının bağlantı sınırı dolmaz.
+  if (onVercel) attachDatabasePool(pool);
+  return (holder.__db = drizzle(pool, { schema, casing: "snake_case" }));
 }
 
 /** PostgreSQL 23505: benzersizlik ihlali. */

@@ -31,7 +31,8 @@ export async function unpackGame(zipFile: string, target: string): Promise<strin
     await new Promise<void>((resolve, reject) => {
       const fail = (error: unknown) => {
         zip.close();
-        reject(error instanceof UnpackError ? error : new UnpackError("Arşiv açılamadı."));
+        const full = (error as NodeJS.ErrnoException).code === "ENOSPC";
+        reject(error instanceof UnpackError || full ? error : new UnpackError("Arşiv açılamadı."));
       };
       zip.on("error", fail);
       zip.on("end", resolve);
