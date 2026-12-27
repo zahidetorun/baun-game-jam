@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn, wcagProblems } from "./yardimci";
+import { overflowingWidths, signIn, wcagProblems } from "./yardimci";
 
 /** Her rol, menüsünde gördüğü her sayfayı hatasız, taşmadan ve erişilebilirlik ihlali olmadan açabilmelidir. */
 for (const who of ["yonetici", "organizator2", "egitmen", "yardimci", "juri", "katilimci", "basvuran"]) {
@@ -33,10 +33,7 @@ for (const who of ["yonetici", "organizator2", "egitmen", "yardimci", "juri", "k
       const response = await page.goto(path);
       expect(response!.status(), path).toBe(200);
       await expect(page.getByRole("heading", { level: 1 }).first(), path).toBeVisible();
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth - innerWidth),
-        `${path} taşıyor`,
-      ).toBeLessThanOrEqual(0);
+      errors.push(...(await overflowingWidths(page)));
       errors.push(...(await wcagProblems(page)));
       queue.push(...(await links()));
       if (/(egitimler|takimlar|oyunlar|juri)$/.test(path))

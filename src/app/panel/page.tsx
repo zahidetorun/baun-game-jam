@@ -112,7 +112,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
                 key={e.id}
                 href={`/panel?etkinlik=${e.id}`}
                 aria-current={e.id === event!.id ? "true" : undefined}
-                className="px-3 min-h-10 inline-flex items-center rounded-md text-sm font-medium whitespace-nowrap text-muted hover:text-ink aria-[current]:bg-surface aria-[current]:text-ink"
+                className="px-3 min-h-11 lg:min-h-10 inline-flex items-center rounded-md text-sm font-medium whitespace-nowrap text-muted hover:text-ink aria-[current]:bg-surface aria-[current]:text-ink"
               >
                 {e.name}
               </Link>

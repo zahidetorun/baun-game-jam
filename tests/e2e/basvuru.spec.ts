@@ -93,7 +93,9 @@ test("aday bağlantıyla başvurur, hatada yazdıkları kalır, 9,9 MB transkrip
     [email],
   );
   expect(row).toEqual({ student_no: email.split("@")[0], size: big.length });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
+  ).toBeLessThanOrEqual(0);
 });
 
 test("organizatör kontrolü tamamlar, listeleri uygular; transkript yetkisize kapalıdır", async ({

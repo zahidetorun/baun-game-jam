@@ -44,7 +44,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
               {!n.readAt && (
                 <ActionForm action={readNotificationsAction}>
                   <input type="hidden" name="id" value={n.id} />
-                  <Submit className="link py-1">Okundu</Submit>
+                  <Submit className="link min-h-11">Okundu</Submit>
                 </ActionForm>
               )}
             </li>

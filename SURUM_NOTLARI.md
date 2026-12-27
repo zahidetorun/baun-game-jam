@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## 1.2.1 (27 Aralık 2026)
+- Üst menü dar telefonda (320-360 px) ve tablette ekrandan taşmıyor; tablette bağlantılar yan menüde açılıyor
+- Organizasyon, ön izleme ve yarışma sayfaları telefonda sağa kaymıyor; tutarlar kutularına sığıyor; oyun kartında etkinlik adı kesilmiyor
+- Telefonda form alanına dokununca sayfa yakınlaşmıyor; küçük bağlantılar 44 px dokunma alanına çıkarıldı
+- Uçtan uca testler sayfaları 320, 360, 768 ve 1024 px genişlikte de taşma için denetliyor
+
 ## 1.2.0 (26 Aralık 2026)
 - Okul e-postasıyla kayıt: gelen kutusuna giden 6 haneli kod doğrulanınca hesap açılır, sonra normal giriş yapılır
 - `npm run eposta:kur`: Gmail uygulama şifresiyle gerçek e-posta gönderimini ayarlar
