@@ -9,6 +9,8 @@
 Başvurudan arşive kadar bütün süreç tek yerde.<br>
 Balıkesir Üniversitesi, İleri İnternet Programlama dönem projesi
 
+**Canlı site:** <https://baun-game-jam-henna.vercel.app>
+
 [![Kalite](https://github.com/zahidetorun/baun-game-jam/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zahidetorun/baun-game-jam/actions/workflows/ci.yml)
 
 [Özellikler](#özellikler) · [Ekranlar](#ekranlar) · [Mimari](#mimari) · [Kurulum](#kurulum) · [Demo](#demo) · [Testler](#testler) · [Belgeler](#belgeler)
