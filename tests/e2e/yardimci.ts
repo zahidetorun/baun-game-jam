@@ -22,3 +22,18 @@ export async function wcagProblems(page: Page) {
   );
   return found.map((v) => `${new URL(page.url()).pathname} ${v.id}: ${v.nodes[0]!.html.slice(0, 160)}`);
 }
+
+/** Sayfanın hangi genişliklerde yatay taştığını döndürür; sonra ekranı eski boyutuna getirir. */
+export async function overflowingWidths(page: Page) {
+  const original = page.viewportSize()!,
+    found: string[] = [];
+  for (const width of [320, 360, 768, 1024, original.width]) {
+    await page.setViewportSize({ width, height: original.height });
+    // Mobil öykünmede innerWidth taşan içerikle birlikte büyür; clientWidth büyümez.
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    if (extra > 0) found.push(`${new URL(page.url()).pathname} ${width} px genişlikte ${extra} px taşıyor`);
+  }
+  return found;
+}

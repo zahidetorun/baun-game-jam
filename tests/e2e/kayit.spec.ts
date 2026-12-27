@@ -40,6 +40,7 @@ test("ziyaretçi okul e-postasıyla kayıt olur, kodu doğrular ve giriş yapar"
   await page.getByLabel("Okul e-postası").fill(email);
   await page.getByRole("button", { name: "Kod gönder" }).click();
   await expect(page.getByRole("heading", { name: "E-postanızı doğrulayın" })).toBeVisible();
+  await expect(page).toHaveTitle(/\S/); // sayfa geçişinde başlık, içerikten bir an sonra gelir
   expect(await wcagProblems(page)).toEqual([]);
   const code = await codeFor(email);
   await page.getByLabel("Doğrulama kodu").fill(code === "000000" ? "000001" : "000000");

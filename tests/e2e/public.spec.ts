@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { overflowingWidths } from "./yardimci";
 
 test("ana sayfa açık etkinliği gösterir; konsol hatası ve yatay taşma yoktur", async ({ page }) => {
   const errors: string[] = [];
@@ -7,9 +8,24 @@ test("ana sayfa açık etkinliği gösterir; konsol hatası ve yatay taşma yokt
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("BAÜN Game Jam");
   await expect(page.getByText("Şu an buradayız")).toBeVisible();
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-  expect(overflow).toBeLessThanOrEqual(0);
+  expect(await overflowingWidths(page)).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test("ziyaretçi sayfaları telefon, tablet ve masaüstünde ekrana sığar", async ({ page }) => {
+  for (const path of [
+    "/kayit",
+    "/giris",
+    "/parolami-unuttum",
+    "/oyunlar",
+    "/medya",
+    "/arsiv",
+    "/belge",
+    "/etkinlik/baun-kis-jam",
+  ]) {
+    await page.goto(path);
+    expect(await overflowingWidths(page)).toEqual([]);
+  }
 });
 
 test("güvenlik başlıkları eklenir", async ({ request }) => {

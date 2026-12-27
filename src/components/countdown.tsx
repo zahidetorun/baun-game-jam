@@ -22,7 +22,10 @@ export function Countdown({ label, at, now }: { label: string; at: string; now: 
       <p className="text-sm font-medium opacity-85">{label} kalan süre</p>
       <p className="mt-3 flex gap-2">
         {parts.map(([n, unit]) => (
-          <span key={unit} className="w-[4.25rem] rounded-lg border border-current/20 py-2.5 text-center">
+          <span
+            key={unit}
+            className="flex-1 min-w-0 max-w-[4.25rem] rounded-lg border border-current/20 py-2.5 text-center"
+          >
             <span className="block font-display text-3xl font-semibold tabular-nums leading-none">
               {String(n).padStart(2, "0")}
             </span>

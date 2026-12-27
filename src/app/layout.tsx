@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const light = (await cookies()).get("tema")?.value === "light",
     actor = await getActor();
   const account = actor ? (
-    <Link href="/panel" className="btn btn-plain px-3.5! sm:px-5!">
+    <Link href="/panel" className="btn btn-plain px-2.5! sm:px-5! max-[22.4375rem]:hidden!">
       Panele git
     </Link>
   ) : (
@@ -41,7 +41,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <Link href="/giris" className="btn btn-plain px-3.5! sm:px-5! hidden! sm:inline-flex!">
         Giriş yap
       </Link>
-      <Link href="/kayit" className="btn btn-primary px-3.5! sm:px-5!">
+      <Link href="/kayit" className="btn btn-primary px-3! sm:px-5! max-[22.4375rem]:hidden!">
         Kayıt ol
       </Link>
     </>
@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/" className="mr-auto flex items-center min-h-11">
                 <Brand />
               </Link>
-              <nav aria-label="Ana menü" className="hidden md:flex items-center gap-1 mr-3">
+              <nav aria-label="Ana menü" className="hidden lg:flex items-center gap-1 mr-3">
                 {LINKS.map(([href, label]) => (
                   <Link
                     key={href}
@@ -72,11 +72,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   </Link>
                 ))}
               </nav>
-              <div className="hidden md:block">
+              <div className="hidden lg:block">
                 <ThemeToggle light={light} />
               </div>
               {account}
-              <div className="md:hidden">
+              <div className="lg:hidden">
                 <Drawer label="Menü">
                   <nav aria-label="Site menüsü" className="grid gap-1 mt-2">
                     {LINKS.map(([href, label]) => (
@@ -84,11 +84,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                         {label}
                       </Link>
                     ))}
-                    {!actor && (
-                      <Link href="/giris" className="side-link text-base!">
-                        Giriş yap
+                    {(actor
+                      ? [["/panel", "Panele git"]]
+                      : [
+                          ["/giris", "Giriş yap"],
+                          ["/kayit", "Kayıt ol"],
+                        ]
+                    ).map(([href, label]) => (
+                      <Link key={href} href={href!} className="side-link text-base!">
+                        {label}
                       </Link>
-                    )}
+                    ))}
                     <div className="pt-3 mt-3 border-t border-line">
                       <ThemeToggle light={light} />
                     </div>
@@ -112,7 +118,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
               <nav aria-label="Alt menü" className="flex flex-wrap gap-x-5">
                 {LINKS.map(([href, label]) => (
-                  <Link key={href} href={href} className="py-2 text-sm font-medium text-muted hover:text-ink">
+                  <Link
+                    key={href}
+                    href={href}
+                    className="inline-flex items-center min-h-11 text-sm font-medium text-muted hover:text-ink"
+                  >
                     {label}
                   </Link>
                 ))}

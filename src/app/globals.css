@@ -186,6 +186,12 @@
     background: var(--ground);
     color: var(--ink);
   }
+  /* iOS, 16 px'ten küçük yazılı alana dokununca sayfayı yakınlaştırır. */
+  @media (max-width: 63.9375rem) {
+    .input {
+      font-size: 1rem;
+    }
+  }
   .input::placeholder {
     color: var(--muted);
     opacity: 0.85;
@@ -229,6 +235,7 @@
     padding: clamp(1.125rem, 2.5vw, 1.625rem);
   }
   .sheet-flush {
+    position: relative; /* tablodaki .sr-only öğeler sayfayı genişletmesin */
     padding: 0;
     overflow-x: auto;
   }
@@ -281,7 +288,6 @@
     font-weight: 600;
     background: var(--info-tint);
     color: var(--info-ink);
-    white-space: nowrap;
   }
   .badge-ok {
     background: var(--ok-tint);

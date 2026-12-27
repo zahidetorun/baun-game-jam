@@ -10,7 +10,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   const { id } = await params;
   const event = await orNotFound(getManagedEvent(await requireActor(), id));
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-4 grid-cols-[minmax(0,1fr)]">
       <p>
         Kaydedilmiş bilgilerin ön izlemesi.{" "}
         <Link className="link" href={`/panel/etkinlikler/${id}`}>

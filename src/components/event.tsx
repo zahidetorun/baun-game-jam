@@ -100,7 +100,7 @@ export function EventHero({
   const open = isOpen(event, now),
     closed = event.status === "published" && event.applicationEnd && now >= event.applicationEnd;
   return (
-    <div className="themed border-b border-line" style={themeStyle(theme)}>
+    <div className="themed @container border-b border-line" style={themeStyle(theme)}>
       {assets.background && (
         <>
           <FileImage id={assets.background} alt="" className="absolute inset-0 -z-20 w-full h-full object-cover" />
@@ -112,7 +112,7 @@ export function EventHero({
         className="glow absolute -z-10 right-[-12%] bottom-[-45%] w-[62rem] max-w-[120vw] aspect-square opacity-60"
       />
       <div
-        className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : aside ? "pt-12 pb-16 md:pt-16 md:pb-24" : "pt-14 pb-32 md:pt-20 md:pb-40"} ${aside ? "grid gap-12 lg:grid-cols-[1fr_31rem] items-center" : ""}`}
+        className={`wrap ${theme.layout === "compact" ? "pt-12 pb-20" : aside ? "pt-12 pb-16 md:pt-16 md:pb-24" : "pt-14 pb-32 md:pt-20 md:pb-40"} ${aside ? "grid gap-12 grid-cols-[minmax(0,1fr)] @min-[60rem]:grid-cols-[minmax(0,1fr)_31rem] items-center" : ""}`}
       >
         <div>
           {assets.logo && (
