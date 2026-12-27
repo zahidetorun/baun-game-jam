@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import { and, eq } from "drizzle-orm";
 import sharp from "sharp";
 import { rng } from "@/lib/team-builder";
@@ -29,7 +28,7 @@ import {
   trainingStaff,
   workspaces,
 } from "@/server/db/schema";
-import { locate } from "@/server/modules/files";
+import { saveObject } from "@/server/storage";
 
 type Scene = "lab" | "masa" | "sunum" | "sahne" | "gece" | "mola";
 type Palette = { wall: string; floor: string; dark: string; light: string; accent: string };
@@ -174,12 +173,9 @@ const PALETTES: Palette[] = [
 async function store(tx: Tx, svg: Buffer, ownerId: string, eventId: string, scope: "public" | "event" | "owner") {
   const base = randomUUID(),
     bytes = await sharp(svg).webp({ lossless: true }).toBuffer();
-  await mkdir(locate(""), { recursive: true });
-  await writeFile(locate(`${base}.webp`), bytes);
-  await sharp(svg)
-    .resize(640)
-    .webp({ lossless: true })
-    .toFile(locate(`${base}-k.webp`));
+  const small = await sharp(svg).resize(640).webp({ lossless: true }).toBuffer();
+  await saveObject(`${base}.webp`, bytes, "image/webp");
+  await saveObject(`${base}-k.webp`, small, "image/webp");
   const [f] = await tx
     .insert(files)
     .values({

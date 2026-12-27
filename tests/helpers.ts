@@ -21,7 +21,7 @@ import {
 } from "@/server/db/schema";
 import { initSettings } from "@/server/modules/application-settings";
 import { login, resolveSession } from "@/server/modules/auth";
-import { locate } from "@/server/modules/files";
+import { locate } from "@/server/storage";
 
 export const PASSWORD = "uzun-bir-parola-7";
 const passwordHash = hashPassword(PASSWORD);

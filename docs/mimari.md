@@ -15,6 +15,10 @@ Her değerlendirme için `toplam(puan / en yüksek puan × ağırlık)` hesaplan
 
 Servisler Next.js'i bilmez; testler onları doğrudan çağırır. Yetki kontrolü servisin ilk satırındadır, bu yüzden arayüz atlanıp eylem doğrudan çağrılsa da geçerlidir.
 
+## Vercel düzeni
+
+Kod tek, düzen ikidir. `src/server/storage.ts` dosyaları `BLOB_READ_WRITE_TOKEN` varsa özel Vercel Blob'a, yoksa diske yazar; servisler farkı bilmez. İşlerin listesi `src/server/jobs.ts` içindedir: sunucuda `scripts/worker.ts` sürekli döner, Vercel'de `kick.ts` yanıttan sonra zamanı gelenleri başlatır. Sıra `job_runs` tablosunda tek SQL ifadesiyle alınır, bu yüzden aynı iş iki istekte birden çalışmaz. Oyunları iki düzende de `src/server/play.ts` sunar; Vercel'de `proxy.ts` oyun adresine gelen isteği çerezlerini atarak oraya yönlendirir. Ayrıntı: [Vercel'de yayınlama](vercel.md).
+
 ## Teknoloji gerekçeleri
 
 - **Next.js + TypeScript:** arayüz ve sunucu tek projede, uçtan uca tip güvenliği.
@@ -267,7 +271,7 @@ Başvuru sahibi yalnızca kendi başvurusunu görür. Bir kişi birden çok role
 | Son kontenjana iki kabul aynı anda gelirse? | Kontenjanı değiştiren her işlem önce etkinlik satırını `FOR UPDATE` ile kilitler; ikincisi güncel sayıyı görür ve reddedilir. |
 | Ön izlemeden sonra puan değişirse? | Ön izleme listelerin özetini taşır; uygularken özet farklıysa işlem durur. |
 | Organizatörler birbirinden etkilenir mi? | Kendi puanını vermeyen, diğerlerinin puanını ve ortalamayı görmez. Özel notu yalnızca yazan görür. |
-| Zararlı transkript | İçerik imzası, 10 MB sınırı, etkin PDF içeriği taraması, isteğe bağlı ClamAV; rastgele adla web kökü dışında saklanır, yalnızca indirilir, her açılış kaydedilir. |
+| Zararlı transkript | İçerik imzası, 10 MB sınırı (Vercel'de 4 MB), etkin PDF içeriği taraması, isteğe bağlı ClamAV; rastgele adla web kökü dışında saklanır, yalnızca indirilir, her açılış kaydedilir. |
 | GitHub kapalıysa? | Yalnızca düğmeyle çağrılır, 5 saniyede vazgeçer, son özet durur. |
 | Excel'de formül enjeksiyonu | `=`, `+`, `-`, `@` ile başlayan CSV hücreleri metne çevrilir. |
 | Süre bitiminde gelen teslim kabul edilir mi? | Saat veritabanındadır; son tarih hem serviste hem trigger'da denetlenir. |

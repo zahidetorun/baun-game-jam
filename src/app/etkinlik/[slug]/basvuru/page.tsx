@@ -13,7 +13,7 @@ import { loadSettings } from "@/server/modules/application-settings";
 import { getOwnApplication, isOpen, resolveAccess } from "@/server/modules/applications";
 import { listActiveDepartments } from "@/server/modules/catalog";
 import { getPublicEvent } from "@/server/modules/events";
-import { MAX_TRANSCRIPT } from "@/server/modules/files";
+import { maxTranscript } from "@/server/modules/files";
 import { requestLinkAction, submitAction, withdrawAction } from "./actions";
 
 export const metadata: Metadata = { title: "Başvuru" };
@@ -193,12 +193,12 @@ export default async function ApplyPage({ params }: { params: Promise<{ slug: st
                   <PdfField
                     label="Transkript"
                     name="transcript"
-                    maxBytes={MAX_TRANSCRIPT}
+                    maxBytes={maxTranscript()}
                     required={!app?.transcriptName}
                     hint={
                       app?.transcriptName
                         ? `Yüklü: ${app.transcriptName}. Değiştirmek için yeni dosya seçin.`
-                        : "OBS'den aldığınız PDF, en fazla 10 MB."
+                        : `OBS'den aldığınız PDF, en fazla ${maxTranscript() / 1024 / 1024} MB.`
                     }
                   />
                 </div>

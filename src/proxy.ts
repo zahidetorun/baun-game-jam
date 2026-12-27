@@ -1,9 +1,24 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Oyun isteği oturum bilgisi taşımaz; taşısa da işleyiciye ulaşmaz. */
+function withoutSession(request: NextRequest) {
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  return headers;
+}
+
 /** Her yanıta, o isteğe özel nonce ile İçerik Güvenliği Politikası ekler. */
 export function proxy(request: NextRequest) {
   // PostgreSQL boş baytı (%00) kabul etmez; böyle bir istek sayfaya ulaşıp 500 üretmesin.
   if (/%00/i.test(request.url)) return new NextResponse("Geçersiz istek.", { status: 400 });
+  const games = new URL(process.env.GAME_ORIGIN || "http://127.0.0.1:3001"),
+    { pathname } = request.nextUrl;
+  // Oyun adresi aynı dağıtıma bağlıysa (Vercel) yalnızca oyun dosyası verir; uygulamanın sayfaları orada açılmaz.
+  if (request.headers.get("host") === games.host)
+    return NextResponse.rewrite(new URL(`/oynat${pathname}`, request.url), {
+      request: { headers: withoutSession(request) },
+    });
+  if (/^\/oynat(\/|$)/.test(pathname)) return new NextResponse("Bulunamadı.", { status: 404 });
   const nonce = btoa(crypto.randomUUID());
   const dev = process.env.NODE_ENV === "development";
   const csp = [
@@ -15,8 +30,9 @@ export function proxy(request: NextRequest) {
       : [`style-src 'self' 'nonce-${nonce}'`, "style-src-attr 'unsafe-inline'"]),
     "img-src 'self' data: blob:",
     "font-src 'self'",
-    `connect-src 'self'${dev ? " ws:" : ""}`,
-    `frame-src ${new URL(process.env.GAME_ORIGIN || "http://127.0.0.1:3001").origin} https://www.youtube-nocookie.com`,
+    // Vercel'de büyük dosyalar tarayıcıdan doğrudan depoya gider.
+    `connect-src 'self'${dev ? " ws:" : ""}${process.env.BLOB_READ_WRITE_TOKEN ? " https://vercel.com" : ""}`,
+    `frame-src ${games.origin} https://www.youtube-nocookie.com`,
     "media-src 'self'",
     "object-src 'none'",
     "base-uri 'none'",

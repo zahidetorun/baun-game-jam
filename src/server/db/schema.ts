@@ -107,6 +107,12 @@ export const rateLimits = pgTable("rate_limits", {
   resetAt: at().notNull(),
 });
 
+/** İşçi süreci olmayan kurulumda (Vercel) arka plan işlerinin sıradaki çalışma anı. */
+export const jobRuns = pgTable("job_runs", {
+  name: text().primaryKey(),
+  nextRunAt: at().notNull(),
+});
+
 export const events = pgTable(
   "events",
   {

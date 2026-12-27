@@ -1,8 +1,18 @@
 import { z } from "zod";
 
+/** Vercel bu değişkeni derlemede ve çalışırken kendisi tanımlar. */
+export const onVercel = process.env.VERCEL === "1";
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
-  APP_URL: z.url().default("http://localhost:3000"),
+  /** Vercel'de boş bırakılırsa projenin canlı adresi kullanılır. */
+  APP_URL: z
+    .url()
+    .default(
+      process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+        : "http://localhost:3000",
+    ),
   SMTP_URL: z
     .string()
     .optional()
@@ -20,7 +30,21 @@ const schema = z.object({
     ),
   STORAGE_DIR: z.string().default("./storage"),
   USER_QUOTA_MB: z.coerce.number().positive().default(500),
-  STORAGE_QUOTA_MB: z.coerce.number().positive().default(20_000),
+  /** Vercel Blob'un ücretsiz alanı 1 GB'tır; aşılırsa depo 30 gün kapanır. */
+  STORAGE_QUOTA_MB: z.coerce
+    .number()
+    .positive()
+    .default(onVercel ? 800 : 20_000),
+  /** Vercel Blob deposunun anahtarı. Tanımlıysa dosyalar STORAGE_DIR yerine orada durur. */
+  BLOB_READ_WRITE_TOKEN: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
+  /** Günlük zamanlanmış işin anahtarı; Vercel isteğe kendisi ekler. */
+  CRON_SECRET: z
+    .string()
+    .optional()
+    .transform((v) => v || undefined),
   /** Oyunların sunulduğu ayrı köken. Uygulamayla aynı alan adında olmamalıdır. */
   GAME_ORIGIN: z.url().default("http://127.0.0.1:3001"),
   GAME_PORT: z.coerce.number().int().default(3001),
@@ -41,7 +65,7 @@ const schema = z.object({
     .transform((v) => v || undefined),
   TRUST_PROXY: z
     .enum(["0", "1"])
-    .default("0")
+    .default(onVercel ? "1" : "0")
     .transform((v) => v === "1"),
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
 });

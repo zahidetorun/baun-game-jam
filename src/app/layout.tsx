@@ -15,8 +15,11 @@ import { CursorTrail } from "@/components/cursor-trail";
 import { NavProgress } from "@/components/nav-progress";
 import { Drawer, HideInPanel } from "@/components/shell";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { DirectUploadProvider } from "@/components/upload";
 import { Brand } from "@/components/uni-logo";
 import { getActor } from "@/server/auth/session";
+import { kickJobs } from "@/server/kick";
+import { usesBlob } from "@/server/storage";
 
 export const metadata: Metadata = {
   title: { default: "BAÜN Game Jam", template: "%s | BAÜN Game Jam" },
@@ -32,6 +35,7 @@ const LINKS = [
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const light = (await cookies()).get("tema")?.value === "light",
     actor = await getActor();
+  kickJobs();
   const account = actor ? (
     <Link href="/panel" className="btn btn-plain px-2.5! sm:px-5! max-[22.4375rem]:hidden!">
       Panele git
@@ -105,7 +109,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </header>
         </HideInPanel>
         <main id="icerik" className="flex-1 flex flex-col">
-          {children}
+          <DirectUploadProvider value={usesBlob()}>{children}</DirectUploadProvider>
         </main>
         <HideInPanel>
           <footer className="border-t border-line">

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import yazl from "yazl";
 import { rng } from "@/lib/team-builder";
@@ -29,7 +28,7 @@ import {
   votes,
   applications,
 } from "@/server/db/schema";
-import { locate } from "@/server/modules/files";
+import { saveObject, usesBlob } from "@/server/storage";
 
 type Ctx = { passwordHash: string; id: (key: string) => string };
 type Spec = {
@@ -254,12 +253,9 @@ async function art(s: Spec, variant: number) {
 async function image(tx: Tx, svg: Buffer, ownerId: string, eventId: string, teamId: string, scope: "public" | "team") {
   const base = randomUUID(),
     bytes = await sharp(svg).webp({ lossless: true }).toBuffer();
-  await mkdir(locate(""), { recursive: true });
-  await writeFile(locate(`${base}.webp`), bytes);
-  await sharp(svg)
-    .resize(640)
-    .webp({ lossless: true })
-    .toFile(locate(`${base}-k.webp`));
+  const small = await sharp(svg).resize(640).webp({ lossless: true }).toBuffer();
+  await saveObject(`${base}.webp`, bytes, "image/webp");
+  await saveObject(`${base}-k.webp`, small, "image/webp");
   const [f] = await tx
     .insert(files)
     .values({
@@ -556,7 +552,7 @@ export async function seedJam(
     const html = MINI.replaceAll("Zeytin Hasadı", s.title),
       bytes = await zip({ "index.html": html }),
       key = `${randomUUID()}.zip`;
-    await writeFile(locate(key), bytes);
+    await saveObject(key, bytes, "application/zip");
     const [file] = await tx
       .insert(files)
       .values({
@@ -585,10 +581,8 @@ export async function seedJam(
         createdAt: at(2),
       })
       .returning();
-    if (s.playable) {
-      await mkdir(locate(`play/${v!.id}`), { recursive: true });
-      await writeFile(locate(`play/${v!.id}/index.html`), html);
-    }
+    // Blob kullanılırken oyun, ilk açılışta arşivinden hazırlanır.
+    if (s.playable && !usesBlob()) await saveObject(`play/${v!.id}/index.html`, Buffer.from(html), "text/html");
     await tx.execute(`update games set final_version_id = '${v!.id}' where id = '${game!.id}'`);
     await tx.insert(teamTasks).values(
       [

@@ -14,7 +14,7 @@ Docker kurulu bir Linux sunucu (en az 2 çekirdek, 4 GB bellek; ClamAV yaklaşı
 
 Güncelleme: `git pull`, ardından 3. adım. Migrasyonlar uygulama başlamadan çalışır.
 
-Docker olmayan bir barındırmada da çalışır: PostgreSQL 16, kalıcı disk ve üç süreç (`next start`, `scripts/worker.ts`, `scripts/game-server.ts`) gerekir. Yalnızca sunucusuz işlev sunan servisler, kalıcı disk ve işçi olmadığı için uygun değildir.
+Docker olmayan bir barındırmada da çalışır: PostgreSQL 16, kalıcı disk ve üç süreç (`next start`, `scripts/worker.ts`, `scripts/game-server.ts`) gerekir. Sunucusuz çalışan Vercel için ayrı bir düzen vardır: [Vercel'de yayınlama](vercel.md).
 
 ## Azure ve DuckDNS ile örnek kurulum
 

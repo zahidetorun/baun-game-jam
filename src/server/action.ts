@@ -3,9 +3,11 @@ import { unstable_rethrow } from "next/navigation";
 import { ZodError } from "zod";
 import type { FormState } from "@/lib/form-state";
 import { AppError } from "@/server/errors";
+import { kickJobs } from "@/server/kick";
 
 /** Bütün sunucu işlemlerinin ortak hata sınırı: beklenmeyen hatanın ayrıntısı istemciye gitmez. */
 export async function runAction(work: () => Promise<string | void>): Promise<FormState> {
+  kickJobs(true);
   try {
     return { ok: true, message: (await work()) ?? "" };
   } catch (error) {
