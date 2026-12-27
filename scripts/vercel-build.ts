@@ -17,6 +17,11 @@ else {
     console.error(`Eksik ortam değişkeni: ${missing.map(([name]) => name).join(", ")}. Bkz. docs/vercel.md`);
     process.exit(1);
   }
+  // APP_URL yazılmazsa Vercel en kısa canlı adresi verir; bu, oyun adresi olabilir.
+  if (!process.env.APP_URL && GAME_ORIGIN === `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) {
+    console.error("APP_URL ortam değişkenine sitenin adresini yazın. Bkz. docs/vercel.md");
+    process.exit(1);
+  }
   run(tsx, "scripts/migrate.ts");
   if (SEED_PASSWORD) run(tsx, "scripts/seed.ts");
 }

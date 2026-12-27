@@ -76,6 +76,27 @@ describe("Vercel Blob deposu", () => {
     expect(await openObject(record.storageKey, { start: 9_999_999 })).toBe("range");
     expect(await openObject("yok.pdf")).toBeNull();
   });
+  it("depo aralığı uygulamasa da istenen bölüm verilir", async () => {
+    const pdf = samplePdf("aralık"),
+      { record } = await storePdf({ name: "t.pdf", bytes: pdf });
+    process.env.BLOB_TAKLIT_ARALIKSIZ = "1";
+    try {
+      for (const [start, end] of [
+        [0, 4],
+        [10, 25],
+        [7, undefined],
+      ] as const) {
+        const part = await openObject(record.storageKey, { start, end });
+        if (!part || part === "range") throw new Error("açılmadı");
+        expect(part.partial).toBe(true);
+        const bytes = Buffer.from(await new Response(part.stream).arrayBuffer());
+        expect(bytes.equals(pdf.subarray(start, end === undefined ? undefined : end + 1))).toBe(true);
+      }
+      expect(await openObject(record.storageKey, { start: 9_999_999 })).toBe("range");
+    } finally {
+      delete process.env.BLOB_TAKLIT_ARALIKSIZ;
+    }
+  });
   it("büyük dosya doğrudan depoya gider, denetlenip kaydedilir", async () => {
     const actor = await actorWith(),
       { key } = await uploadDirect(actor, "video", "tanitim.mp4", MP4),

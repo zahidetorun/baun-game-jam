@@ -58,7 +58,7 @@ export function blobReply(method, url, headers, body) {
   } catch {
     return new Response("Not found", { status: 404 });
   }
-  const range = headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/);
+  const range = process.env.BLOB_TAKLIT_ARALIKSIZ ? null : headers.get("range")?.match(/^bytes=(\d+)-(\d*)$/);
   if (!range) return new Response(bytes, { headers: { "content-length": String(bytes.length) } });
   const start = Number(range[1]),
     end = Math.min(range[2] ? Number(range[2]) : Infinity, bytes.length - 1);

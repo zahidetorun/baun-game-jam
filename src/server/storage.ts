@@ -36,6 +36,21 @@ export async function saveObject(key: string, source: Buffer | string, mime: str
   }
 }
 
+/** Akışın start ile end (dahil) arasındaki baytları. */
+function slice(stream: ReadableStream<Uint8Array>, start: number, end: number) {
+  let at = 0;
+  return stream.pipeThrough(
+    new TransformStream<Uint8Array, Uint8Array>({
+      transform(chunk, controller) {
+        const part = chunk.subarray(Math.max(0, start - at), Math.max(0, end + 1 - at));
+        at += chunk.length;
+        if (part.length) controller.enqueue(part);
+        if (at > end) controller.terminate();
+      },
+    }),
+  );
+}
+
 type Opened = { stream: ReadableStream<Uint8Array>; size: number; start: number; end: number; partial: boolean };
 /** Dosyayı akış olarak açar; yoksa null döner. Aralık dosyanın dışındaysa "range" döner. */
 export async function openObject(
@@ -63,6 +78,16 @@ export async function openObject(
   if (!found || found === "range") return found;
   if (found.statusCode !== 200) return null;
   const part = found.headers.get("content-range")?.match(/^bytes (\d+)-(\d+)\/(\d+)$/);
+  if (!part && range) {
+    // Depo aralığı uygulamadıysa istenen bölüm burada kesilir; video ileri sarma buna dayanır.
+    const size = found.blob.size,
+      end = Math.min(range.end ?? size - 1, size - 1);
+    if (range.start > end) {
+      await found.stream.cancel();
+      return "range";
+    }
+    return { stream: slice(found.stream, range.start, end), start: range.start, end, size, partial: true };
+  }
   return part
     ? { stream: found.stream, start: Number(part[1]), end: Number(part[2]), size: Number(part[3]), partial: true }
     : { stream: found.stream, start: 0, end: found.blob.size - 1, size: found.blob.size, partial: false };

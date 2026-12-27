@@ -1,5 +1,7 @@
 # Vercel'de yayınlama
 
+Canlı site: [baun-game-jam-henna.vercel.app](https://baun-game-jam-henna.vercel.app)
+
 Vercel sürekli çalışan süreç ve kalıcı disk sunmaz. Aynı kod orada şu düzenle çalışır; başka sunucularda ve geliştirmede hiçbir şey değişmez.
 
 | Parça | Kendi sunucunuzda | Vercel'de |
@@ -17,12 +19,11 @@ Vercel sürekli çalışan süreç ve kalıcı disk sunmaz. Aynı kod orada şu 
 3. Projenin **Storage** sekmesinden **Neon** (bölge Frankfurt, plan Free, Auth kapalı) oluşturup projeye bağlayın. Değişken adlarına ön ek vermeyin.
 4. Aynı sekmeden **Blob** oluşturun: erişim **Private**, **Add a read-write token env var to this connection** işaretli.
 5. **Settings → Domains** bölümünden `baun-game-jam-oyun.vercel.app` adresini projeye ekleyin. Ad alınmışsa başka bir ad ekleyip `GAME_ORIGIN` değişkenini ona göre değiştirin.
-6. **Deployments** sekmesinde son dağıtımı **Redeploy** edin. Derleme tabloları kurar ve boş veritabanına örnek veriyi ekler.
-7. `/api/saglik` adresinin `calisiyor` dediğini görün.
+6. **Environment Variables** sayfasında `APP_URL` değişkenine sitenin adresini yazın (ör. `https://baun-game-jam-henna.vercel.app`). Yazılmazsa Vercel en kısa canlı adresi bildirir; bu, oyun adresi olabilir.
+7. **Deployments** sekmesinde son dağıtımı **Redeploy** edin. Derleme tabloları kurar ve boş veritabanına örnek veriyi ekler.
+8. `/api/saglik` adresinin `calisiyor` dediğini görün.
 
 Sonraki güncellemeler için `git push` yeterlidir. Yalnızca `main` dalı yayınlanır. Örnek veri, veritabanı boşsa eklenir; dolu veritabanına dokunulmaz.
-
-Site adresi özel bir alan adıysa `APP_URL` değişkenine yazın; yazılmazsa projenin canlı adresi kullanılır.
 
 ## Sınırlar
 
