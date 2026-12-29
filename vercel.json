@@ -3,6 +3,6 @@
   "framework": "nextjs",
   "regions": ["fra1"],
   "buildCommand": "npm run vercel-build",
-  "ignoreCommand": "[ \"$VERCEL_ENV\" != \"production\" ]",
+  "git": { "deploymentEnabled": { "**": false, "main": true } },
   "crons": [{ "path": "/api/isler", "schedule": "0 3 * * *" }]
 }

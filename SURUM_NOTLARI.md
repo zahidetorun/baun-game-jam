@@ -1,5 +1,8 @@
 # Sürüm notları
 
+## 1.3.3 (29 Aralık 2026)
+- `main` dalına gönderilen güncelleme Vercel'de atlanmıyor; diğer dallar yine yayınlanmıyor
+
 ## 1.3.2 (29 Aralık 2026)
 - Örnek hesapların `.test` adreslerine gerçek e-posta gönderilmez; gönderen hesaba "teslim edilemedi" iletileri dönmez. Gerçek adreslere gönderim aynıdır
 
