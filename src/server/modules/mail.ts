@@ -15,9 +15,15 @@ export const MAX_ATTEMPTS = 5;
 /** Asıl işlemle aynı transaction'da kuyruğa yazar; SMTP arızası asıl kaydı bozamaz. */
 export const enqueueMail = (tx: Executor, mail: Mail) => tx.insert(emailOutbox).values(mail);
 
+/** Gerçek posta kutusu olamayacak, ayrılmış alan adları (RFC 2606). Örnek veriler `.test` kullanır. */
+const isReserved = (recipient: string) => /\.(test|example|invalid|localhost)$/i.test(recipient.trim());
+class UndeliverableAddress extends Error {}
+
 const defaultTransport: Transport = async (mail) => {
   const { SMTP_URL, MAIL_FROM, NODE_ENV } = env();
   if (SMTP_URL) {
+    // SMTP sunucusuna verilirse her ileti için gönderen hesaba "teslim edilemedi" postası döner.
+    if (isReserved(mail.recipient)) throw new UndeliverableAddress("Örnek adres: gerçek e-posta gönderilmedi.");
     const smtp = nodemailer.createTransport(SMTP_URL, { connectionTimeout: 10_000, socketTimeout: 15_000 } as object);
     await smtp.sendMail({ from: MAIL_FROM, to: mail.recipient, subject: mail.subject, text: mail.body });
   } else if (NODE_ENV === "production") {
@@ -70,7 +76,8 @@ export async function processOutbox(transport: Transport = defaultTransport, lim
         .where(eq(emailOutbox.id, mail.id));
       sent++;
     } catch (error) {
-      const giveUp = mail.attempts >= MAX_ATTEMPTS;
+      // Örnek adres yeniden denenmez; sonuç değişmez.
+      const giveUp = error instanceof UndeliverableAddress || mail.attempts >= MAX_ATTEMPTS;
       await db()
         .update(emailOutbox)
         .set({
