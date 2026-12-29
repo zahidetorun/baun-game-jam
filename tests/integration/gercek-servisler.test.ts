@@ -48,7 +48,7 @@ describe.skipIf(!CLAMAV)("gerçek ClamAV", () => {
 
 describe.skipIf(!MAILPIT)("gerçek SMTP", () => {
   it("kuyruktaki e-posta Türkçe karakterleri bozulmadan alıcıya ulaşır", async () => {
-    const recipient = `${randomUUID()}@ogr.jam.test`,
+    const recipient = `${randomUUID()}@ogr.balikesir.edu.tr`,
       subject = "Başvurunuz kabul edildi: ğüşıöç İĞÜŞÖÇ",
       body = "Merhaba Çağrı,\n\nKatılımınızı onaylayın: http://localhost:3000/onay?token=abc";
     await enqueueMail(db(), { recipient, subject, body });

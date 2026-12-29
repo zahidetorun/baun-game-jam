@@ -1,5 +1,8 @@
 # Sürüm notları
 
+## 1.3.2 (29 Aralık 2026)
+- Örnek hesapların `.test` adreslerine gerçek e-posta gönderilmez; gönderen hesaba "teslim edilemedi" iletileri dönmez. Gerçek adreslere gönderim aynıdır
+
 ## 1.3.1 (27 Aralık 2026)
 - Site yayında: [baun-game-jam-henna.vercel.app](https://baun-game-jam-henna.vercel.app)
 - Vercel'de videolar ileri sarılabiliyor; yayından kaldırılan dosya Vercel'in ara belleğinde kalmıyor
